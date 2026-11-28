@@ -1,0 +1,20 @@
+{
+  "name": "udm-language",
+  "displayName": "UDM",
+  "version": "0.0.1",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [{
+      "id": "udm",
+      "aliases": ["UDM"],
+      "extensions": [".udm", ".pmap", ".pmdl", ".pmat", ".pfmp"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "udm",
+      "scopeName": "source.udm",
+      "path": "./syntaxes/udm.tmLanguage.json"
+    }]
+  }
+}

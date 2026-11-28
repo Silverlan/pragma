@@ -1,0 +1,71 @@
+{
+  "scopeName": "source.udm",
+  "name": "UDM",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#typed-decl" },
+    { "include": "#selector" },
+    { "include": "#property" },
+    { "include": "#value" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.udm", "match": "//.*$" },
+        { "name": "comment.block.udm", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "typed-decl": {
+      "match": "(\\$[A-Za-z_]\\w*)\\s+([A-Za-z_]\\w*)",
+      "captures": {
+        "1": { "name": "storage.type.udm" },
+        "2": { "name": "variable.other.udm" }
+      }
+    },
+    "selector": {
+      "match": "(\"[^\"]*\")(?=\\s*:?\\s*\\{)",
+      "captures": { "1": { "name": "entity.name.tag.udm" } }
+    },
+    "property": {
+      "match": "([A-Za-z_][\\w-]*)\\s*(:)",
+      "captures": {
+        "1": { "name": "support.type.property-name.udm" },
+        "2": { "name": "punctuation.separator.key-value.udm" }
+      }
+    },
+    "value": {
+      "patterns": [
+        { "include": "#type-spec" },
+        { "include": "#string" },
+        { "include": "#constants" },
+        { "include": "#number" }
+      ]
+    },
+    "type-spec": {
+      "match": "(\\[)([A-Za-z_]\\w*)(?:(<)([^>]*)(>))?(;)(\\d+)(\\])",
+      "captures": {
+        "2": { "name": "storage.type.udm" },
+        "4": { "name": "meta.struct-fields.udm" },
+        "7": { "name": "constant.numeric.udm" }
+      }
+    },
+    "string": {
+      "name": "string.quoted.double.udm",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        { "match": "\\\\.", "name": "constant.character.escape.udm" },
+        { "match": "\\$[A-Za-z_]\\w*", "name": "variable.other.constant.udm" },
+        { "match": "#[0-9a-fA-F]{3,8}\\b", "name": "constant.other.color.udm" }
+      ]
+    },
+    "constants": {
+      "match": "\\b(true|false|null)\\b",
+      "name": "constant.language.udm"
+    },
+    "number": {
+      "match": "(?<![\\w.])-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?(?![\\w.])",
+      "name": "constant.numeric.udm"
+    }
+  }
+}

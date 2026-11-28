@@ -701,6 +701,15 @@ if platform == "linux":
 					"pkg-config",
 					"gperf"
 				]
+
+				# lua-debug
+				packages += [
+					"binutils-dev",
+					"libiberty-dev",
+					"libunwind-dev",
+					"libzstd-dev",
+					"zlib1g-dev"
+				]
 			commands.append("apt update")
 			commands.append("apt install " +" ".join(packages))
 		install_system_packages(commands, no_confirm)

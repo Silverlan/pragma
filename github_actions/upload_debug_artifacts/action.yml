@@ -52,7 +52,7 @@ runs:
           if [[ "$RUNNER_OS" == "Windows" ]]; then
             tree --dirsfirst > "$curDir/files_pragma_install.txt"
           else
-            sudo tree --dirsfirst > "$curDir/files_pragma_deps.txt"
+            sudo tree --dirsfirst > "$curDir/files_pragma_install.txt"
           fi
           cd "$curDir"
         fi

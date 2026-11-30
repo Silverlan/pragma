@@ -44,7 +44,7 @@ if(PRAGMA_WITH_PFM)
         pr_fetch_module("pr_xatlas"                "https://github.com/Silverlan/pr_xatlas.git"           "06013606c4efa7a9e7e96fc61af59d142c494daf")
         pr_fetch_module("pr_davinci"               "https://github.com/Silverlan/pr_davinci.git"          "8235a3e9159cb7fe7861da91dcc8f235af1a88a9")
         pr_fetch_module("pr_opencv"                "https://github.com/Silverlan/pr_opencv.git"           "d03fd8b40e81ec4874f28bc4d6471844b1f5681b")
-        pr_fetch_module("pr_servo"                 "https://github.com/Silverlan/pr_servo.git"            "b7535270db6fa5b4e32dd938c61150aaf93dcb7d")
+        pr_fetch_module("pr_servo"                 "https://github.com/Silverlan/pr_servo.git"            "52b9429a5f70b729e6df48ae66b5659427be743b")
     endif()
 endif()
 

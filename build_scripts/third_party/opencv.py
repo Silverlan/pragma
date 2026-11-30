@@ -20,7 +20,7 @@ def main():
 		print_msg("Build opencv")
 		mkdir("build",cd=True)
 
-		cmake_configure("..",generator)
+		cmake_configure("..",generator,["-DWITH_WEBP=OFF"])
 		cmake_build("Release",["opencv_imgproc","opencv_imgcodecs"])
 
 		lib_dir = opencv_root +"/build"

@@ -6,12 +6,12 @@ function(pr_fetch_clang)
 		# Note: clang-22 causes build errors on Windows.
 		# TODO: Investigate this further once a stable version of clang-22 has been released.
 		set(minimum_required_version "21.1.8")
-		set(install_version "21.1.8")
+		set(install_version "23.1.6")
 	else()
 		set(minimum_required_version "22.1.0")
 
 		# Install the latest version if no supported version of clang was found (this should be updated from time to time)
-		set(install_version "22.1.8")
+		set(install_version "23.1.6")
 	endif()
 
 	find_program(CLANG_EXECUTABLE clang)

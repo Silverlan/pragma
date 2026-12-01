@@ -9,8 +9,6 @@ int main(int argc, char *argv[])
 	std::vector<std::string> extraArgs {
 	  "-title",
 	  "Pragma Filmmaker",
-	  "-auto_exec",
-	  "pfm/startup.lua",
 	  "-icon",
 	  "materials/pfm/logo/icon_window.png",
 	  "-title_bar_color",

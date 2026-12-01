@@ -200,7 +200,7 @@ void pragma::register_client_launch_parameters(LaunchParaMap &map)
 	map.RegisterParameterHelp("-enable_gfx_diagnostics", &launch_options::enable_gfx_diagnostics, "<1/0>", "Enables or disables GPU diagnostics mode.");
 	map.RegisterParameterHelp("-graphics_api", &launch_options::render_api, "<moduleName>", "Changes the graphics API to use for rendering.");
 	map.RegisterParameterHelp("-audio_api", &launch_options::audio_api, "<moduleName>", "Changes the audio API to use for audio playback.");
-	map.RegisterParameterHelp("-auto_exec", &launch_options::auto_exec, "<script>", "Auto-execute this Lua-script on launch.");
+	// map.RegisterParameterHelp("-auto_exec", &launch_options::auto_exec, "<script>", "Auto-execute this Lua-script on launch.");
 	map.RegisterParameterHelp("-windowless", &launch_options::windowless, "<1/0>", "If enabled, Pragma will be launched without a visible window.");
 	map.RegisterParameterHelp("-force_single_threaded_rendering", &launch_options::force_single_threaded_mode, "<1/0>", "If enabled, render command buffers will be filled sequentially. This will significantly hurt frame rate and should only be used for debugging purposes.");
 	map.RegisterParameterHelp("-wait_idle_between_frames", &launch_options::wait_idle_between_frames, "<1/0>", "If enabled, the GPU will be forced to wait idle between frames, clearing out the queue. This will significantly hurt frame rate and should only be used for debugging purposes.");

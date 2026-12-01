@@ -9,16 +9,7 @@ function InfoBox:OnInitialize()
 	gui.Base.OnInitialize(self)
 
 	self:SetSize(128, 128)
-	self:SetAutoSizeToContents(true)
-
-	self.m_btClose = gui.PFMButton.create(self, "clear", function()
-		self:CallCallbacks("OnClose")
-		if self.m_removeOnClose then
-			self:RemoveSafely()
-			return
-		end
-		self:SetVisible(false)
-	end)
+	self:SetAutoSizeToContents(false, true)
 
 	local contents = gui.create_vbox(self)
 		:AddStyleClass("info-box")
@@ -31,6 +22,23 @@ function InfoBox:OnInitialize()
 	contents:AddCallback("OnSizeChanged", function()
 		text:SetSize(contents:GetSize())
 	end)
+
+	local btClose = gui.create("WIBase", self)
+		:SetBackgroundElement(true)
+		:SetSize(self:GetWidth(), self:GetHeight())
+		:SetAnchor(0, 0, 1, 1)
+		:AddStyleClass("link")
+	btClose:SetMouseInputEnabled(true)
+	btClose:SetZPos(10)
+	btClose:AddCallback("OnMouseEvent", function(el, button, state, mods)
+		if button == input.MOUSE_BUTTON_LEFT and state == input.STATE_PRESS then
+			self:CallCallbacks("OnClose")
+			if self.m_removeOnClose then self:RemoveSafely()
+			else self:SetVisible(false) end
+			return util.EVENT_REPLY_HANDLED
+		end
+	end)
+	self.m_btClose = btClose
 
 	self:SetType(InfoBox.TYPE_INFO)
 end
@@ -85,43 +93,3 @@ gui.create_info_box = function(parent, text, type)
 	end)
 	return infoBox
 end
-
-gui.register_default_skin(
-	[[{}]],
-	[[{
-	["infobox"] = {
-		children = {
-			["bg_info"] = {
-				Initialize = function(GUI,pElement)
-					pElement:SetColor(Color(0,21,32))
-				end
-			},
-			["bg_warning"] = {
-				Initialize = function(GUI,pElement)
-					pElement:SetColor(Color(26,32,0))
-				end
-			},
-			["bg_error"] = {
-				Initialize = function(GUI,pElement)
-					pElement:SetColor(Color(26,10,0))
-				end
-			},
-			["fg_info"] = {
-				Initialize = function(GUI,pElement)
-					pElement:SetColor(Color(2,136,209))
-				end
-			},
-			["fg_warning"] = {
-				Initialize = function(GUI,pElement)
-					pElement:SetColor(Color(207,212,0))
-				end
-			},
-			["fg_error"] = {
-				Initialize = function(GUI,pElement)
-					pElement:SetColor(Color(207,77,3))
-				end
-			}
-		}
-	}
-}]]
-)

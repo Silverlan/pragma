@@ -409,7 +409,7 @@ static void register_gui(Lua::Interface &lua)
 				return luabind::object {l, val};
 			}
 			else
-				return Lua::nil;
+				return luabind::object {}; // Using Lua::nil here causes linker errors with MSVC (compiler bug)
 		});
 	});
 	defStyle.def("LogInvalidProperty", +[](lua::State *l, const pragma::gui::Style &style, std::string_view name) {

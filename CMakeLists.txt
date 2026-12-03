@@ -12,24 +12,13 @@ if(CMAKE_VERSION VERSION_LESS "4.3.0")
     set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "d0edc3af-4c50-42ea-a356-e2862fe7a444")
 elseif(CMAKE_VERSION VERSION_LESS "4.4.0")
     set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "451f2fe2-a8a2-47c3-bc32-94786d8fc91b")
-elseif(CMAKE_VERSION VERSION_LESS "4.5.0")
+elseif(CMAKE_VERSION VERSION_LESS "4.5.1")
     set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "f35a9ac6-8463-4d38-8eec-5d6008153e7d")
-else()
-    # CMake is a newer version than is available at the time of writing
-    message(WARNING 
-        "CMake version ${CMAKE_VERSION} is newer than this script was updated for "
-        "(tested up to ${LATEST_KNOWN_CMAKE_VERSION}). The experimental UUID for "
-        "CMAKE_EXPERIMENTAL_CXX_IMPORT_STD might have changed, or the feature might "
-        "now be officially supported without a UUID. If your build fails, please update "
-        "the CMakeLists.txt with the new UUID."
-        "See https://github.com/Kitware/CMake/blob/master/Help/dev/experimental.rst#c-import-std-support for more information."
-    )
-    
-    # Just try the latest ID as fallback.
-    set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD "f35a9ac6-8463-4d38-8eec-5d6008153e7d")
-endif()
+endif() # Starting with CMake 4.5.1 the import std experimental gate is no longer needed
 
-message("CMAKE_EXPERIMENTAL_CXX_IMPORT_STD has been set to ${CMAKE_EXPERIMENTAL_CXX_IMPORT_STD}.")
+if(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD)
+    message("CMAKE_EXPERIMENTAL_CXX_IMPORT_STD has been set to ${CMAKE_EXPERIMENTAL_CXX_IMPORT_STD}.")
+endif()
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_MODULE_STD 1)

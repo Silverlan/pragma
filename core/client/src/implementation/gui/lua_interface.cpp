@@ -205,7 +205,7 @@ void pragma::gui::WGUILuaInterface::OnGameLuaReleased(lua::State *)
 	auto *el = WGUI::GetInstance().GetBaseElement();
 	if(el == nullptr)
 		return;
-	ClearLuaObjects(el);
+	ClearLuaObjects(*el);
 }
 
 void pragma::gui::WGUILuaInterface::ClearGUILuaObjects(types::WIBase &el)
@@ -219,14 +219,14 @@ void pragma::gui::WGUILuaInterface::ClearGUILuaObjects(types::WIBase &el)
 	}
 }
 
-void pragma::gui::WGUILuaInterface::ClearLuaObjects(types::WIBase *el)
+void pragma::gui::WGUILuaInterface::ClearLuaObjects(types::WIBase &el)
 {
-	el->SetUserData2(nullptr);
-	std::vector<WIHandle> *children = el->GetChildren();
+	el.SetUserData2(nullptr);
+	std::vector<WIHandle> *children = el.GetChildren();
 	for(unsigned int i = 0; i < children->size(); i++) {
 		WIHandle &hChild = (*children)[i];
 		if(hChild.IsValid())
-			ClearLuaObjects(hChild.get());
+			ClearLuaObjects(*hChild.get());
 	}
 }
 

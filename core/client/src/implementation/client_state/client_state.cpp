@@ -364,11 +364,14 @@ void pragma::ClientState::Close()
 #ifdef ENABLE_GUI_LUA_STATE
 	auto *state = m_luaGUI->GetState();
 	Lua::gui::clear_lua_callbacks(state);
-#endif
-	auto *guiBaseEl = gui::WGUI::GetInstance().GetBaseElement();
-	if(guiBaseEl != nullptr)
-		gui::WGUILuaInterface::ClearGUILuaObjects(*guiBaseEl);
-#ifdef ENABLE_GUI_LUA_STATE
+
+	for (auto &hEl : gui::WGUI::GetInstance().GetBaseElements())
+	{
+		if (!hEl.IsValid())
+			continue;
+		gui::WGUILuaInterface::ClearGUILuaObjects(*const_cast<gui::types::WIBase*>(hEl.get()));
+	}
+
 	auto identifier = m_luaGUI->GetIdentifier();
 	TerminateLuaModules(state);
 	m_luaGUI = nullptr;

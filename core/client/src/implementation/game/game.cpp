@@ -226,6 +226,12 @@ void pragma::CGame::OnRemove()
 			hElement->Remove();
 		m_luaGUIObjects.pop();
 	}
+	for (auto &hEl : gui::WGUI::GetInstance().GetBaseElements())
+	{
+		if (!hEl.IsValid())
+			continue;
+		gui::WGUILuaInterface::ClearLuaObjects(*const_cast<gui::types::WIBase*>(hEl.get()));
+	}
 	Lua::gui::clear_lua_callbacks(GetLuaState());
 
 	// This will make sure all lua-created input binding layers have been destroyed

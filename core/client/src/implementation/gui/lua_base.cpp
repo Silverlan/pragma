@@ -185,7 +185,7 @@ void pragma::gui::types::WILuaBase::Render(const DrawInfo &drawInfo, DrawState &
 		drawArgs.SetArgumentValue(string::string_switch::hash("stencilPipeline"), math::to_integral(stencilPipeline));
 		drawArgs.SetArgumentValue(string::string_switch::hash("testStencilLevel"), testStencilLevel);
 		drawArgs.SetArgumentValue(string::string_switch::hash("msaa"), math::is_flag_set(drawInfo.flags, DrawInfo::Flags::Msaa));
-		drawArgs.SetArgumentValue(string::string_switch::hash("matDraw"), matDraw);
+		drawArgs.SetArgumentValue(string::string_switch::hash("matDraw"), Mat3x4 {matDraw[0], matDraw[1], matDraw[3]});
 		drawArgs.SetArgumentValue(string::string_switch::hash("scale"), scale);
 		drawArgs.SetArgumentValue(string::string_switch::hash("viewportSize"), ElementData::ToViewportSize(drawInfo.size));
 		m_renderData->userData.Set(string::string_switch::hash("guiDrawState"), drawState);

@@ -45,7 +45,7 @@ export namespace pragma::gui::types {
 	  protected:
 		void DoUpdate() override;
 	    void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
-		void UpdateScrollBars();
+		void UpdateScrollBars(const Vector2i &content);
 		StateFlags m_scFlags = StateFlags::None;
 		WIHandle m_hScrollBarH = {};
 		WIHandle m_hScrollBarV = {};

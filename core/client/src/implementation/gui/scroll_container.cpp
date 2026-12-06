@@ -202,32 +202,53 @@ void pragma::gui::types::WIScrollContainer::Initialize()
 		OnWrapperChildRemoved(el);
 	}));
 
-	UpdateScrollBars();
-	auto updateScrollBars = FunctionCallback<>::Create([this, hThis]() {
-		if(!hThis.IsValid())
-			return;
-		UpdateScrollBars();
+	auto scheduleUpdate = FunctionCallback<>::Create([this, hThis]()
+	{
+		if(hThis.IsValid())
+			ScheduleUpdate();
 	});
-	m_contentsWindow->AddCallback("OnSizeChanged", updateScrollBars);
-	m_contentsWrapper->AddCallback("OnSizeChanged", updateScrollBars);
+	m_contentsWindow->AddCallback("OnSizeChanged", scheduleUpdate);
+	m_contentsWrapper->AddCallback("OnSizeChanged", scheduleUpdate);
 }
-void pragma::gui::types::WIScrollContainer::UpdateScrollBars() {
-	if (!m_contentsWindow.IsValid() || !m_contentsWrapper.IsValid())
+void pragma::gui::types::WIScrollContainer::UpdateScrollBars(const Vector2i &content)
+{
+	auto *barH = GetHorizontalScrollBar();
+	auto *barV = GetVerticalScrollBar();
+	if(!barH || !barV)
 		return;
-	if (auto *pScrollBarH = m_hScrollBarH.get<WIScrollBar>(); pScrollBarH) {
-		pScrollBarH->SetScrollAmount(m_scrollAmountX);
-		pScrollBarH->SetUp(m_contentsWindow->GetWidth(), m_contentsWrapper->GetWidth());
-		pScrollBarH->SetVisible(m_contentsWrapper->GetWidth() > m_contentsWindow->GetWidth());
+	auto size = GetSize();
+	auto thicknessV = barV->GetWidth();
+	auto thicknessH = barH->GetHeight();
+	auto fixedW = IsContentsWidthFixed();
+	auto fixedH = IsContentsHeightFixed();
+
+	auto needH = false, needV = false;
+	for(auto i = 0; i < 2; ++i) {
+		needH = !fixedW && content.x > size.x - (needV ? thicknessV : 0);
+		needV = !fixedH && content.y > size.y - (needH ? thicknessH : 0);
 	}
 
-	if (auto *pScrollBarV = m_hScrollBarV.get<WIScrollBar>(); pScrollBarV) {
-		auto atBottom = pScrollBarV->GetBottomScrollOffset() == pScrollBarV->GetElementCount();
-		pScrollBarV->SetScrollAmount(m_scrollAmountY);
-		pScrollBarV->SetUp(m_contentsWindow->GetHeight(), m_contentsWrapper->GetHeight());
-		pScrollBarV->SetVisible(m_contentsWrapper->GetHeight() > m_contentsWindow->GetHeight());
-		if(atBottom == true && ShouldAutoStickToBottom())
-			ScrollToBottom();
-	}
+	auto showH = needH && !barH->IsSelfVisible();
+	auto showV = needV && !barV->IsSelfVisible();
+	barH->SetVisible(needH);
+	barV->SetVisible(needV);
+
+	Vector2i viewport {size.x - (needV ? thicknessV : 0), size.y - (needH ? thicknessH : 0)};
+	auto contentW = fixedW ? viewport.x : content.x;
+	auto contentH = fixedH ? viewport.y : content.y;
+
+	barH->SetScrollAmount(m_scrollAmountX);
+	barH->SetUp(viewport.x, contentW);
+	if(showH || !needH)
+		barH->SetScrollOffset(0);
+
+	auto atBottom = barV->GetBottomScrollOffset() == barV->GetElementCount();
+	barV->SetScrollAmount(m_scrollAmountY);
+	barV->SetUp(viewport.y, contentH);
+	if(showV || !needV)
+		barV->SetScrollOffset(0);
+	if(needV && atBottom && ShouldAutoStickToBottom())
+		ScrollToBottom();
 }
 pragma::util::EventReply pragma::gui::types::WIScrollContainer::ScrollCallback(Vector2 offset, bool offsetAsPixels)
 {
@@ -281,7 +302,7 @@ void pragma::gui::types::WIScrollContainer::OnWrapperChildAdded(WIBase *child)
 	it->second.push_back(hCallbackOnRemove);
 	CallbackHandle hCallbackSetSize = child->AddCallback("OnSizeChanged", FunctionCallback<>::Create(std::bind(&WIScrollContainer::OnChildSetSize, child)));
 	it->second.push_back(hCallbackSetSize);
-	Update();
+	ScheduleUpdate();
 }
 void pragma::gui::types::WIScrollContainer::OnWrapperChildRemoved(WIBase *child)
 {
@@ -295,7 +316,7 @@ void pragma::gui::types::WIScrollContainer::OnWrapperChildRemoved(WIBase *child)
 		}
 		m_childCallbackHandles.erase(it);
 	}
-	Update();
+	ScheduleUpdate();
 }
 void pragma::gui::types::WIScrollContainer::OnChildAdded(WIBase *child)
 {
@@ -332,39 +353,14 @@ void pragma::gui::types::WIScrollContainer::SetScrollAmountY(int32_t amY)
 void pragma::gui::types::WIScrollContainer::DoUpdate()
 {
 	if(m_contentsWrapper.IsValid()) {
-		WIBase *pWrapper = m_contentsWrapper.get();
-		int w = 0;
-		int h = 0;
-		std::vector<WIHandle> *children = pWrapper->GetChildren();
-		std::vector<WIHandle>::iterator it;
-		for(it = children->begin(); it != children->end(); it++) {
-			WIHandle &hChild = *it;
-			if(hChild.IsValid() == false || hChild->IsBackgroundElement())
+		Vector2i content {0, 0};
+		for(auto &hChild : *m_contentsWrapper->GetChildren()) {
+			if(!hChild.IsValid() || hChild->IsBackgroundElement())
 				continue;
-			const Vector2i &posChild = hChild->GetPos();
-			const Vector2i &sizeChild = hChild->GetSize();
-			if(posChild.x + sizeChild.x > w)
-				w = posChild.x + sizeChild.x;
-			if(posChild.y + sizeChild.y > h)
-				h = posChild.y + sizeChild.y;
+			content.x = std::max(content.x, hChild->GetX() + hChild->GetWidth());
+			content.y = std::max(content.y, hChild->GetY() + hChild->GetHeight());
 		}
-		Vector2i size = GetSize();
-		if(IsContentsWidthFixed())
-			w = size.x;
-		if(IsContentsHeightFixed())
-			h = size.y;
-		if(m_hScrollBarH.IsValid()) {
-			WIScrollBar *pScrollBar = m_hScrollBarH.get<WIScrollBar>();
-			pScrollBar->SetHorizontal(true);
-			pScrollBar->SetVisible(w > size.x);
-		}
-		if(m_hScrollBarV.IsValid()) {
-			WIScrollBar *pScrollBar = m_hScrollBarV.get<WIScrollBar>();
-			auto bAtBottom = pScrollBar->GetBottomScrollOffset() == pScrollBar->GetElementCount();
-			if(bAtBottom == true && ShouldAutoStickToBottom())
-				ScrollToBottom();
-			pScrollBar->SetVisible(h > size.y);
-		}
+		UpdateScrollBars(content);
 	}
 	WIBase::DoUpdate();
 }

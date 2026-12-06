@@ -438,8 +438,8 @@ function gui.WIContextMenu:AddSubMenu(name, onClick, fPopulate)
 	table.insert(self.m_subMenues, pSubMenu)
 	self.m_itemToSubMenu[pItem] = pSubMenu
 
-	local pIcon = gui.create("wiarrow", pItem:GetContents())
-	pIcon:SetDirection(gui.Arrow.DIRECTION_RIGHT)
+	local pIcon = gui.create("WITexturedRect", pItem:GetContents())
+		:AddStyleClass("context-menu__arrow")
 
 	return pItem, pSubMenu
 end

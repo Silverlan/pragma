@@ -3,7 +3,7 @@
 
 include("wimenuitem.lua")
 
-util.register_class("gui.WIContextMenu", gui.Base)
+local ContextMenu = util.register_class("gui.WIContextMenu", gui.Base)
 
 gui.impl = gui.impl or {}
 gui.impl.contextMenu = gui.impl.contextMenu or {
@@ -13,13 +13,13 @@ gui.impl.contextMenu = gui.impl.contextMenu or {
 
 local MAX_HEIGHT = 512
 
-function gui.WIContextMenu:OnRemove()
+function ContextMenu:OnRemove()
 	gui.impl.contextMenu.activeMenuCount = gui.impl.contextMenu.activeMenuCount - 1
 	if gui.impl.contextMenu.activeMenuCount == 0 and util.is_valid(gui.impl.cbMouseInput) == true then
 		gui.impl.cbMouseInput:Remove()
 	end
 end
-function gui.WIContextMenu:OnInitialize()
+function ContextMenu:OnInitialize()
 	gui.impl.contextMenu.activeMenuCount = gui.impl.contextMenu.activeMenuCount + 1
 	gui.Base.OnInitialize(self)
 
@@ -60,15 +60,15 @@ function gui.WIContextMenu:OnInitialize()
 	self:SetSkinCallbacksEnabled(true)
 	self:SetVisibleItemCount(15)
 end
-function gui.WIContextMenu:SetVisibleItemCount(count) self.m_visibleItemCount = count end
-function gui.WIContextMenu:OnSkinApplied()
+function ContextMenu:SetVisibleItemCount(count) self.m_visibleItemCount = count end
+function ContextMenu:OnSkinApplied()
 	local item = self.m_tItems[1]
 	if(util.is_valid(item) == false) then return end
 	local numItems = #self.m_tItems
 	numItems = math.min(numItems, self.m_visibleItemCount)
 	self.m_scrollContainer:SetHeight(item:GetHeight() *numItems)
 end
-function gui.WIContextMenu:UpdateCompactHeight(h, dontApply)
+function ContextMenu:UpdateCompactHeight(h, dontApply)
 	--[[h = h or self.m_contents:GetHeight()
 	if self.m_contents:GetHeight() >= MAX_HEIGHT then
 		if(dontApply ~= false) then
@@ -81,10 +81,10 @@ function gui.WIContextMenu:UpdateCompactHeight(h, dontApply)
 	end]]
 	return h
 end
-function gui.WIContextMenu:IsPopulated()
+function ContextMenu:IsPopulated()
 	return self:GetItemCount() > 0
 end
-function gui.WIContextMenu:IsCursorInMenuBounds()
+function ContextMenu:IsCursorInMenuBounds()
 	if self:IsCursorInBounds() == true then
 		return true
 	end
@@ -95,7 +95,7 @@ function gui.WIContextMenu:IsCursorInMenuBounds()
 	end
 	return false
 end
-function gui.WIContextMenu:GetSelectedItem()
+function ContextMenu:GetSelectedItem()
 	for _, pItem in ipairs(self.m_tItems) do
 		if pItem:IsValid() == true and pItem:IsSelected() == true then
 			return pItem
@@ -110,7 +110,7 @@ function gui.WIContextMenu:GetSelectedItem()
 		end
 	end
 end
-function gui.WIContextMenu:KeyboardCallback(key, scanCode, action, mods)
+function ContextMenu:KeyboardCallback(key, scanCode, action, mods)
 	local pItem = self:GetSelectedItem()
 	if pItem == nil then
 		return
@@ -123,10 +123,10 @@ function gui.WIContextMenu:KeyboardCallback(key, scanCode, action, mods)
 	engine.bind_key(keyStr, cmd)
 	pItem:SetRightText(keyStr)
 end
-function gui.WIContextMenu:AddLine()
+function ContextMenu:AddLine()
 	-- TODO
 end
-function gui.WIContextMenu:OnUpdate()
+function ContextMenu:OnUpdate()
 	--[[local updateItems = {}
 	local function updateAutoSize(item)
 		for _, menu in ipairs(item.m_subMenues) do
@@ -164,7 +164,7 @@ function gui.WIContextMenu:OnUpdate()
 
 	self:UpdateFlipState()]]
 end
-function gui.WIContextMenu:SetOriginPos(origPos, y)
+function ContextMenu:SetOriginPos(origPos, y)
 	if(y ~= nil) then
 		self:SetOriginPos(Vector2(origPos, y))
 		return
@@ -172,7 +172,7 @@ function gui.WIContextMenu:SetOriginPos(origPos, y)
 	self.m_origCoords = origPos
 	self:SetPos(origPos)
 end
-function gui.WIContextMenu:UpdateFlipState()
+function ContextMenu:UpdateFlipState()
 	local xBase = (self.m_origCoords ~= nil and self.m_origCoords.x) or self:GetLeft()
 	local yBase = (self.m_origCoords ~= nil and self.m_origCoords.y) or self:GetTop()
 
@@ -199,15 +199,15 @@ function gui.WIContextMenu:UpdateFlipState()
 		self:SetX(xBase)
 	end
 end
-function gui.WIContextMenu:GetItemCount()
+function ContextMenu:GetItemCount()
 	return #self.m_tItems
 end
-function gui.WIContextMenu:Clear()
+function ContextMenu:Clear()
 	for _, item in ipairs(self.m_tItems) do
 		util.remove(item)
 	end
 end
-function gui.WIContextMenu:ScrollToItem(el)
+function ContextMenu:ScrollToItem(el)
 	local elWrapper = self.m_scrollContainer:GetWrapperElement()
 	local scrlBar = self.m_scrollContainer:GetVerticalScrollBar()
 	if util.is_valid(elWrapper) == false or util.is_valid(scrlBar) == false then
@@ -250,7 +250,7 @@ local function get_base_element(window)
 	end
 	return elBase
 end
-function gui.WIContextMenu:AddItem(name, fcOnClick, keybind)
+function ContextMenu:AddItem(name, fcOnClick, keybind)
 	local pItem = gui.create("menu_item", self.m_contents)
 	if pItem == nil then
 		return
@@ -282,20 +282,20 @@ function gui.WIContextMenu:AddItem(name, fcOnClick, keybind)
 	table.insert(self.m_tItems, pItem)
 	return pItem
 end
-function gui.WIContextMenu:GetContents()
+function ContextMenu:GetContents()
 	return self.m_contents
 end
-function gui.WIContextMenu:SetParentMenu(menu, parentItem)
+function ContextMenu:SetParentMenu(menu, parentItem)
 	self.m_parentMenu = menu
 	self.m_parentItem = parentItem
 end
-function gui.WIContextMenu:GetParentMenu()
+function ContextMenu:GetParentMenu()
 	return self.m_parentMenu
 end
-function gui.WIContextMenu:GetParentItem()
+function ContextMenu:GetParentItem()
 	return self.m_parentItem
 end
-function gui.WIContextMenu:CloseActiveSubMenu()
+function ContextMenu:CloseActiveSubMenu()
 	if util.is_valid(self.m_activeSubMenu) == false then
 		return
 	end
@@ -306,7 +306,7 @@ function gui.WIContextMenu:CloseActiveSubMenu()
 	self.m_activeSubMenu = nil
 	self.m_hoverItem = nil
 end
-function gui.WIContextMenu:RemoveItem(item)
+function ContextMenu:RemoveItem(item)
 	for i, el in ipairs(self.m_tItems) do
 		if el:IsValid() and el == item then
 			el:Remove()
@@ -315,7 +315,7 @@ function gui.WIContextMenu:RemoveItem(item)
 		end
 	end
 end
-function gui.WIContextMenu:RemoveSubMenu(menu)
+function ContextMenu:RemoveSubMenu(menu)
 	for i, el in ipairs(self.m_subMenues) do
 		if el:IsValid() and el == menu then
 			el:Remove()
@@ -328,11 +328,11 @@ function gui.WIContextMenu:RemoveSubMenu(menu)
 		self:RemoveItem(item)
 	end
 end
-function gui.WIContextMenu:FindItemByName(name)
+function ContextMenu:FindItemByName(name)
 	local children = self.m_contents:FindChildrenByName(name)
 	return children[1]
 end
-function gui.WIContextMenu:FindSubMenuByName(name)
+function ContextMenu:FindSubMenuByName(name)
 	local item = self:FindItemByName(name)
 	if util.is_valid(item) == false then
 		return
@@ -343,7 +343,7 @@ function gui.WIContextMenu:FindSubMenuByName(name)
 	end
 	return item, subMenu
 end
-function gui.WIContextMenu:OnThink()
+function ContextMenu:OnThink()
 	if(self.m_hoverItem == nil) then
 		self:DisableThinking()
 		return
@@ -397,7 +397,7 @@ function gui.WIContextMenu:OnThink()
 		end
 	end
 end
-function gui.WIContextMenu:AddSubMenu(name, onClick, fPopulate)
+function ContextMenu:AddSubMenu(name, onClick, fPopulate)
 	local pSubMenu
 	local pItem = self:AddItem(name, onClick or function()
 		return false
@@ -490,4 +490,4 @@ end
 gui.is_context_menu_open = function(elBase)
 	return util.is_valid(gui.get_context_menu(elBase))
 end
-gui.register("context_menu", gui.WIContextMenu)
+gui.register("context_menu", ContextMenu)

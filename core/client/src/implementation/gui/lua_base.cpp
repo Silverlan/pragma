@@ -144,7 +144,7 @@ void pragma::gui::types::WILuaBase::SetAlpha(float alpha)
 	if(math::equals(alpha, GetAlpha())) // See explanation in pragma::gui::types::WILuaBase::SetSize
 		CallLuaMember<void, float>("OnAlphaChanged", alpha);
 }
-bool pragma::gui::types::WILuaBase::DoPosInBounds(const Vector2i &pos) const
+bool pragma::gui::types::WILuaBase::DoPosInBounds(const Vector2 &pos) const
 {
 	bool res = false;
 	auto r = const_cast<WILuaBase *>(this)->CallLuaMember<bool, Vector2i>("CheckPosInBounds", &res, pos);
@@ -303,5 +303,5 @@ void pragma::gui::types::WILuaBase::default_OnFocusKilled(lua::State *, WILuaBas
 void pragma::gui::types::WILuaBase::Lua_OnRemove() {}
 void pragma::gui::types::WILuaBase::default_OnRemove(lua::State *, WILuaBase &) {}
 
-bool pragma::gui::types::WILuaBase::Lua_CheckPosInBounds(const Vector2i &pos) { return WIBase::DoPosInBounds(pos); }
-bool pragma::gui::types::WILuaBase::default_CheckPosInBounds(lua::State *l, WILuaBase &hElement, const Vector2i &pos) { return hElement.WIBase::DoPosInBounds(pos); }
+bool pragma::gui::types::WILuaBase::Lua_CheckPosInBounds(const Vector2 &pos) { return WIBase::DoPosInBounds(pos); }
+bool pragma::gui::types::WILuaBase::default_CheckPosInBounds(lua::State *l, WILuaBase &hElement, const Vector2 &pos) { return hElement.WIBase::DoPosInBounds(pos); }

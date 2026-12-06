@@ -101,8 +101,8 @@ export namespace pragma::gui::types {
 		void Lua_OnSetAlpha(float alpha);
 		static void default_OnSetAlpha(lua::State *l, WILuaBase &hElement, float alpha);
 
-		bool Lua_CheckPosInBounds(const Vector2i &pos);
-		static bool default_CheckPosInBounds(lua::State *l, WILuaBase &hElement, const Vector2i &pos);
+		bool Lua_CheckPosInBounds(const Vector2 &pos);
+		static bool default_CheckPosInBounds(lua::State *l, WILuaBase &hElement, const Vector2 &pos);
 
 		void Lua_Render(const DrawInfo &drawInfo, const Mat4 &matDraw, const Vector2 &scale);
 		static void default_Render(lua::State *l, WILuaBase &hElement, const DrawInfo &drawInfo, const Mat4 &matDraw, const Vector2 &scale);
@@ -132,7 +132,7 @@ export namespace pragma::gui::types {
 		static void default_OnRemove(lua::State *l, WILuaBase &hElement);
 	  protected:
 		virtual void DoUpdate() override;
-		virtual bool DoPosInBounds(const Vector2i &pos) const override;
+		virtual bool DoPosInBounds(const Vector2 &pos) const override;
 		virtual void OnSkinApplied() override;
 
 		struct RenderData {

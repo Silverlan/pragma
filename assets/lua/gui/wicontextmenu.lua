@@ -61,12 +61,24 @@ function ContextMenu:OnInitialize()
 	self:SetVisibleItemCount(15)
 end
 function ContextMenu:SetVisibleItemCount(count) self.m_visibleItemCount = count end
+function ContextMenu:UpdateScrollHeight()
+	local items = self.m_tItems
+	local numVisible = math.min(#items, self.m_visibleItemCount)
+	if numVisible == 0 then return end
+
+	local contents = self.m_contents
+	contents:Update()
+
+	local h
+	if #items <= self.m_visibleItemCount then
+		h = contents:GetHeight()
+	else
+		h = items[numVisible]:GetBottom()
+	end
+	self.m_scrollContainer:SetHeight(h)
+end
 function ContextMenu:OnSkinApplied()
-	local item = self.m_tItems[1]
-	if(util.is_valid(item) == false) then return end
-	local numItems = #self.m_tItems
-	numItems = math.min(numItems, self.m_visibleItemCount)
-	self.m_scrollContainer:SetHeight(item:GetHeight() *numItems)
+	self:UpdateScrollHeight()
 end
 function ContextMenu:UpdateCompactHeight(h, dontApply)
 	--[[h = h or self.m_contents:GetHeight()

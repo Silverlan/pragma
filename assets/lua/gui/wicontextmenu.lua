@@ -124,45 +124,9 @@ function ContextMenu:KeyboardCallback(key, scanCode, action, mods)
 	pItem:SetRightText(keyStr)
 end
 function ContextMenu:AddLine()
-	-- TODO
-end
-function ContextMenu:OnUpdate()
-	--[[local updateItems = {}
-	local function updateAutoSize(item)
-		for _, menu in ipairs(item.m_subMenues) do
-			updateAutoSize(menu)
-		end
-		for _, subItem in ipairs(item.m_tItems) do
-			if subItem:IsValid() then
-				subItem:Update()
-			end
-		end
-
-		item.m_contents:SetAutoSizeToContents(true, false)
-		item.m_contents:Update()
-
-		table.insert(updateItems, item.m_scrollContainer)
-	end
-	updateAutoSize(self)
-
-	local w = 108
-	local h = self:GetHeight()
-	for _, item in ipairs(self.m_tItems) do
-		item:SizeToContents()
-		if item:IsValid() then
-			w = math.max(w, item:GetWidth())
-		end
-	end
-	w = w + 20
-	h = self:UpdateCompactHeight(h, true)
-	self.m_updateHeightOnContainerChange = true
-	self:ApplySize(w, h)
-
-	for _, item in ipairs(updateItems) do
-		item:Update()
-	end
-
-	self:UpdateFlipState()]]
+	local el = gui.create("wibase", self.m_contents)
+	el:SetHeight(1)
+	el:AddStyleClass("context-menu__line")
 end
 function ContextMenu:SetOriginPos(origPos, y)
 	if(y ~= nil) then

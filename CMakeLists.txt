@@ -568,3 +568,8 @@ if(DEFINED ENV{CLION_IDE})
         message(STATUS "CLion: Configuration files deployed to .idea/runConfigurations")
     endif()
 endif()
+
+get_filename_component(_cxx_real "${CMAKE_CXX_COMPILER}" REALPATH)
+if(_cxx_real MATCHES "ccache")
+    message(WARNING "ccache compiler wrapper is being used (${CMAKE_CXX_COMPILER}). This is known to cause issues on re-compilation. If you run into such problems, run `ccache -C`, or use the compiler without the ccache wrapper.")
+endif()

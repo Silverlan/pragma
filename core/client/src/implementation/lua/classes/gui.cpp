@@ -870,11 +870,13 @@ void Lua::WIFrame::register_class(luabind::class_<pragma::gui::types::WIFrame, l
 	classDef.def("SetDetachButtonEnabled", &pragma::gui::types::WIFrame::SetDetachButtonEnabled, luabind::return_self {});
 }
 
-void Lua::WIDropDownMenu::register_class(luabind::class_<pragma::gui::types::WIDropDownMenu, luabind::bases<pragma::gui::types::WITextEntry, pragma::gui::types::WIBase>> &classDef)
+void Lua::WIDropDownMenu::register_class(luabind::class_<pragma::gui::types::WIDropDownMenu, pragma::gui::types::WIBase> &classDef)
 {
 	classDef.def("SelectOption", static_cast<void (pragma::gui::types::WIDropDownMenu::*)(uint32_t)>(&pragma::gui::types::WIDropDownMenu::SelectOption));
 	classDef.def("SelectOption", static_cast<void (pragma::gui::types::WIDropDownMenu::*)(const std::string &)>(&pragma::gui::types::WIDropDownMenu::SelectOption));
 	classDef.def("ClearOptions", &pragma::gui::types::WIDropDownMenu::ClearOptions);
+	classDef.def("IsEditable", &pragma::gui::types::WIDropDownMenu::IsEditable);
+	classDef.def("SetEditable", &pragma::gui::types::WIDropDownMenu::SetEditable);
 	classDef.def("SelectOptionByText", +[](pragma::gui::types::WIDropDownMenu &menu, const std::string &text) { return menu.SelectOptionByText(text); });
 	classDef.def("GetOptionText", +[](pragma::gui::types::WIDropDownMenu &menu, uint32_t idx) { return menu.GetOptionText(idx).cpp_str(); });
 	classDef.def(

@@ -680,7 +680,7 @@ static void register_gui(Lua::Interface &lua)
 	Lua::WINumericEntry::register_class(wiNumericEntryClassDef);
 	guiMod[wiNumericEntryClassDef];
 
-	auto wiDropDownMenuClassDef = luabind::class_<pragma::gui::types::WIDropDownMenu, luabind::bases<pragma::gui::types::WITextEntry, pragma::gui::types::WIBase>>("DropDownMenu");
+	auto wiDropDownMenuClassDef = luabind::class_<pragma::gui::types::WIDropDownMenu, pragma::gui::types::WIBase>("DropDownMenu");
 	Lua::WIDropDownMenu::register_class(wiDropDownMenuClassDef);
 	guiMod[wiDropDownMenuClassDef];
 

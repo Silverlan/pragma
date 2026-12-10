@@ -144,7 +144,7 @@ export namespace Lua {
 	};
 
 	namespace WIDropDownMenu {
-		DLLCLIENT void register_class(luabind::class_<pragma::gui::types::WIDropDownMenu, luabind::bases<pragma::gui::types::WITextEntry, pragma::gui::types::WIBase>> &classDef);
+		DLLCLIENT void register_class(luabind::class_<pragma::gui::types::WIDropDownMenu, pragma::gui::types::WIBase> &classDef);
 	};
 
 	namespace WICheckbox {

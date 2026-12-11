@@ -451,6 +451,7 @@ static void debug_dump_font_glyph_map(pragma::NetworkState *state, pragma::BaseP
 		Con::CWAR << "Failed to save glyph map as '" << fileName << "'!" << Con::endl;
 		return;
 	}
+	Con::COUT<<"Saved glyph map as '"<<fileName<<"'!"<<Con::endl;
 }
 namespace {
 	auto UVN = pragma::console::client::register_command("debug_dump_font_glyph_map", &debug_dump_font_glyph_map, pragma::console::ConVarFlags::None, "Dumps the glyph map for the specified font to an image file.");

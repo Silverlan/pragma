@@ -116,7 +116,7 @@ void pragma::gui::ConfigSkinWithLua::Initialize(StyleProperty& rootStyle, const 
                 }
             }
 
-            Lua::engine::create_font(nullptr, std::string{fontName}, fontSet, featureFlags, size, false);
+            Lua::gui::create_font(nullptr, std::string{fontName}, fontSet, featureFlags, size, false);
         }
     }
 }

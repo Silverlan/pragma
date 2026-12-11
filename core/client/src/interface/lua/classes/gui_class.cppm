@@ -10,6 +10,9 @@ export import pragma.gui;
 export namespace Lua {
 	namespace gui {
 		DLLCLIENT void clear_lua_callbacks(lua::State *l);
+		DLLCLIENT std::shared_ptr<const pragma::gui::FontInfo> create_font(lua::State *l, const std::string &identifier, const std::string &font, pragma::FontSetFlag features, uint32_t size, bool reload);
+		DLLCLIENT std::shared_ptr<const pragma::gui::FontInfo> create_font(lua::State *l, const std::string &identifier, const std::string &font, pragma::FontSetFlag features, uint32_t size);
+		DLLCLIENT std::shared_ptr<const pragma::gui::FontInfo> get_font(lua::State *l, const std::string &identifier);
 	};
 	namespace WIBase {
 		DLLCLIENT void register_class(luabind::class_<pragma::gui::types::WIBase> &classDef);

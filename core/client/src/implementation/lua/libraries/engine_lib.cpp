@@ -10,40 +10,14 @@ import :engine;
 import :entities.components.particle_system;
 import :game;
 
-std::shared_ptr<const pragma::gui::FontInfo> Lua::engine::create_font(lua::State *l, const std::string &identifier, const std::string &fontSetName, pragma::FontSetFlag features, uint32_t size, bool reload)
-{
-	auto *fontSet = pragma::get_cengine()->FindFontSet(fontSetName);
-	if(!fontSet)
-		return nullptr;
-	auto *fontFileData = fontSet->FindFontFileCandidate(features);
-	if(!fontFileData)
-		return nullptr;
-	if(fontFileData->fontSizeAdjustment)
-		size += *fontFileData->fontSizeAdjustment;
-	pragma::gui::FontSettings settings {};
-	settings.fontSize = size;
-	return pragma::gui::FontManager::LoadFont(identifier.c_str(), fontFileData->fileName, settings, reload);
-}
-std::shared_ptr<const pragma::gui::FontInfo> Lua::engine::create_font(lua::State *l, const std::string &identifier, const std::string &fontSetName, pragma::FontSetFlag features, uint32_t size) { return create_font(l, identifier, fontSetName, features, size, false); }
-std::shared_ptr<const pragma::gui::FontInfo> Lua::engine::get_font(lua::State *l, const std::string &identifier) { return pragma::gui::FontManager::GetFont(identifier); }
-
 void Lua::engine::register_library(lua::State *l)
 {
 	auto modEngine = luabind::module_(l, "engine");
-	modEngine[(luabind::def("create_font", static_cast<std::shared_ptr<const pragma::gui::FontInfo> (*)(lua::State *, const std::string &, const std::string &, pragma::FontSetFlag, uint32_t, bool)>(create_font)),
-	  luabind::def("create_font", static_cast<std::shared_ptr<const pragma::gui::FontInfo> (*)(lua::State *, const std::string &, const std::string &, pragma::FontSetFlag, uint32_t)>(create_font)), luabind::def("get_font", get_font),
+	modEngine[(
 	  luabind::def("set_fixed_frame_delta_time_interpretation", set_fixed_frame_delta_time_interpretation), luabind::def("clear_fixed_frame_delta_time_interpretation", clear_fixed_frame_delta_time_interpretation),
 	  luabind::def("set_tick_delta_time_tied_to_frame_rate", set_tick_delta_time_tied_to_frame_rate), luabind::def("get_window_resolution", get_window_resolution), luabind::def("get_render_resolution", get_render_resolution),
-	  luabind::def("get_staging_render_target", get_staging_render_target), luabind::def("get_current_frame_index", &get_current_frame_index), luabind::def("get_default_font_set_name", &pragma::CEngine::GetDefaultFontSetName),
-	  luabind::def(
-	    "get_font_sets", +[]() -> std::vector<std::string> {
-		    std::vector<std::string> fontSets;
-		    auto &fontSetMap = pragma::get_cengine()->GetFontSets();
-		    fontSets.reserve(fontSetMap.size());
-		    for(auto &[name, fontSet] : fontSetMap)
-			    fontSets.push_back(name);
-		    return fontSets;
-	    }))];
+	  luabind::def("get_staging_render_target", get_staging_render_target), luabind::def("get_current_frame_index", &get_current_frame_index)
+	)];
 	modEngine[luabind::def("toggle_console", &pragma::Engine::ToggleConsole)];
 	modEngine[luabind::def(
 	  "generate_info_dump", +[](const std::string &baseName) -> std::optional<std::string> {
@@ -59,10 +33,6 @@ void Lua::engine::register_library(lua::State *l)
 	modEngine[luabind::def("hide_splash_screen", &pragma::CEngine::HideSplashScreen)];
 
 	register_shared_functions(l, modEngine);
-
-	RegisterLibraryEnums(l, "engine",
-	  {{"FONT_FEATURE_FLAG_NONE", pragma::math::to_integral(pragma::FontSetFlag::None)}, {"FONT_FEATURE_FLAG_BOLD_BIT", pragma::math::to_integral(pragma::FontSetFlag::Bold)}, {"FONT_FEATURE_FLAG_ITALIC_BIT", pragma::math::to_integral(pragma::FontSetFlag::Italic)},
-	    {"FONT_FEATURE_FLAG_MONO_BIT", pragma::math::to_integral(pragma::FontSetFlag::Mono)}, {"FONT_FEATURE_FLAG_SERIF_BIT", pragma::math::to_integral(pragma::FontSetFlag::Serif)}, {"FONT_FEATURE_FLAG_SANS_BIT", pragma::math::to_integral(pragma::FontSetFlag::Sans)}});
 }
 
 Vector2i Lua::engine::get_text_size(lua::State *l, const std::string &text, const std::string &font)
@@ -184,7 +154,6 @@ void Lua::asset_client::register_library(Interface &lua, luabind::module_ &modAs
 
 std::shared_ptr<pragma::material::Material> Lua::asset_client::create_material(const std::string &identifier, const std::string &shader)
 {
-
 	auto mat = pragma::get_client_state()->CreateMaterial(identifier, shader);
 	if(!mat)
 		return nullptr;

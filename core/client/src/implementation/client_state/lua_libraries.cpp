@@ -108,6 +108,23 @@ static pragma::gui::types::WIBase *create_flexbox(pragma::CGame *game, pragma::g
 	return el;
 }
 
+std::shared_ptr<const pragma::gui::FontInfo> Lua::gui::create_font(lua::State *l, const std::string &identifier, const std::string &fontSetName, pragma::FontSetFlag features, uint32_t size, bool reload)
+{
+	auto *fontSet = pragma::get_cengine()->FindFontSet(fontSetName);
+	if(!fontSet)
+		return nullptr;
+	auto *fontFileData = fontSet->FindFontFileCandidate(features);
+	if(!fontFileData)
+		return nullptr;
+	if(fontFileData->fontSizeAdjustment)
+		size += *fontFileData->fontSizeAdjustment;
+	pragma::gui::FontSettings settings {};
+	settings.fontSize = size;
+	return pragma::gui::FontManager::LoadFont(identifier.c_str(), fontFileData->fileName, settings, reload);
+}
+std::shared_ptr<const pragma::gui::FontInfo> Lua::gui::create_font(lua::State *l, const std::string &identifier, const std::string &fontSetName, pragma::FontSetFlag features, uint32_t size) { return create_font(l, identifier, fontSetName, features, size, false); }
+std::shared_ptr<const pragma::gui::FontInfo> Lua::gui::get_font(lua::State *l, const std::string &identifier) { return pragma::gui::FontManager::GetFont(identifier); }
+
 static void register_gui(Lua::Interface &lua)
 {
 	auto *l = lua.GetState();
@@ -281,8 +298,25 @@ static void register_gui(Lua::Interface &lua)
 				    continue;
 			    updateTextElements(const_cast<pragma::gui::types::WIBase &>(*hEl.get()));
 		    }
-	    })
-		)];
+	    }),
+		luabind::def("create_font", static_cast<std::shared_ptr<const pragma::gui::FontInfo> (*)(lua::State *, const std::string &, const std::string &, pragma::FontSetFlag, uint32_t, bool)>(Lua::gui::create_font)),
+		luabind::def("create_font", static_cast<std::shared_ptr<const pragma::gui::FontInfo> (*)(lua::State *, const std::string &, const std::string &, pragma::FontSetFlag, uint32_t)>(Lua::gui::create_font)), luabind::def("get_font", Lua::gui::get_font),
+		luabind::def("get_default_font_set_name", &pragma::CEngine::GetDefaultFontSetName),
+		luabind::def(
+		  "get_font_sets", +[]() -> std::vector<std::string> {
+			  std::vector<std::string> fontSets;
+			  auto &fontSetMap = pragma::get_cengine()->GetFontSets();
+			  fontSets.reserve(fontSetMap.size());
+			  for(auto &[name, fontSet] : fontSetMap)
+		  		fontSets.push_back(name);
+			  return fontSets;
+		}),
+		luabind::def("set_font_alias", &pragma::gui::FontManager::SetFontAlias),
+		luabind::def("resolve_font_alias", &pragma::gui::FontManager::ResolveFontAlias)
+	)];
+
+	Lua::RegisterLibraryEnums(l, "gui", {{"FONT_FEATURE_FLAG_NONE", pragma::math::to_integral(pragma::FontSetFlag::None)}, {"FONT_FEATURE_FLAG_BOLD_BIT", pragma::math::to_integral(pragma::FontSetFlag::Bold)}, {"FONT_FEATURE_FLAG_ITALIC_BIT", pragma::math::to_integral(pragma::FontSetFlag::Italic)},
+	{"FONT_FEATURE_FLAG_MONO_BIT", pragma::math::to_integral(pragma::FontSetFlag::Mono)}, {"FONT_FEATURE_FLAG_SERIF_BIT", pragma::math::to_integral(pragma::FontSetFlag::Serif)}, {"FONT_FEATURE_FLAG_SANS_BIT", pragma::math::to_integral(pragma::FontSetFlag::Sans)}});
 
 	luabind::globals(l)["gui"]["ANCHOR_EDGE_LEFT"] = pragma::gui::Anchor::Edge::Left;
 	luabind::globals(l)["gui"]["ANCHOR_EDGE_RIGHT"] = pragma::gui::Anchor::Edge::Right;

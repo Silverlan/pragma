@@ -6,7 +6,6 @@ module;
 
 export module pragma.shared:scripting.lua.libraries.math;
 
-export import :math.easing;
 export import :scripting.lua.api;
 export import pragma.math;
 

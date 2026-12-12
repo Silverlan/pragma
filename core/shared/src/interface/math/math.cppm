@@ -13,7 +13,6 @@ export import :math.bounding_node;
 export import :math.delta_offset;
 export import :math.delta_orientation;
 export import :math.delta_transform;
-export import :math.easing;
 export import :math.frustum;
 export import :math.hermite;
 export import :math.ico_sphere;

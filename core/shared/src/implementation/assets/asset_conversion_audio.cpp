@@ -9,7 +9,7 @@ import se_script;
 
 bool pragma::util::port_sound_script(NetworkState *nw, const std::string &path)
 {
-	static auto *ptrOpenArchiveFile = reinterpret_cast<void (*)(const std::string &,fs::VFilePtr &, const std::optional<std::string> &)>(impl::get_module_func(nw, "open_archive_file"));
+	static auto *ptrOpenArchiveFile = reinterpret_cast<void (*)(const std::string &, fs::VFilePtr &, const std::optional<std::string> &)>(impl::get_module_func(nw, "open_archive_file"));
 	if(ptrOpenArchiveFile == nullptr)
 		return false;
 	fs::VFilePtr f = nullptr;
@@ -79,8 +79,8 @@ bool pragma::util::port_sound_script(NetworkState *nw, const std::string &path)
 				}
 			}
 			else if(val.identifier == "channel") {
-				const std::unordered_map<std::string, audio::ALSoundType> channelToType = {{"CHAN_AUTO", audio::ALSoundType::Generic}, {"CHAN_WEAPON", audio::ALSoundType::Weapon}, {"CHAN_VOICE", audio::ALSoundType::Voice},
-				  {"CHAN_VOICE2", audio::ALSoundType::Voice}, {"CHAN_ITEM", audio::ALSoundType::Physics}, {"CHAN_BODY", audio::ALSoundType::Effect}, {"CHAN_VOICE_BASE", audio::ALSoundType::Voice}};
+				const std::unordered_map<std::string, audio::ALSoundType> channelToType = {{"CHAN_AUTO", audio::ALSoundType::Generic}, {"CHAN_WEAPON", audio::ALSoundType::Weapon}, {"CHAN_VOICE", audio::ALSoundType::Voice}, {"CHAN_VOICE2", audio::ALSoundType::Voice},
+				  {"CHAN_ITEM", audio::ALSoundType::Physics}, {"CHAN_BODY", audio::ALSoundType::Effect}, {"CHAN_VOICE_BASE", audio::ALSoundType::Voice}};
 				auto it = channelToType.find(val.value);
 				if(it != channelToType.end())
 					udmEvent["type"] = udm::enum_to_string(it->second);

@@ -72,7 +72,8 @@ static bool generate_mesh_bvh(pragma::asset::Model &mdl, const std::string &bone
 	return true;
 }
 
-static bool calc_bone_mesh_info(pragma::bvh::HitboxMeshBvhBuildTask::BoneMeshInfo &boneMeshInfo, pragma::animation::BoneId boneId, std::shared_ptr<pragma::geometry::ModelSubMesh> subMesh, std::array<pragma::math::Plane, 6> planes, Vector3 hbMin, Vector3 hbMax, pragma::math::ScaledTransform pose, pragma::util::Uuid uuid)
+static bool calc_bone_mesh_info(pragma::bvh::HitboxMeshBvhBuildTask::BoneMeshInfo &boneMeshInfo, pragma::animation::BoneId boneId, std::shared_ptr<pragma::geometry::ModelSubMesh> subMesh, std::array<pragma::math::Plane, 6> planes, Vector3 hbMin, Vector3 hbMax,
+  pragma::math::ScaledTransform pose, pragma::util::Uuid uuid)
 {
 	Vector3 smMin, smMax;
 	subMesh->GetBounds(smMin, smMax);

@@ -13,7 +13,8 @@ export namespace pragma::game {
 	namespace bulletInfo {
 		CONSTEXPR_DLL_COMPAT float DEFAULT_TRACER_RADIUS = 1.f;
 #ifdef WINDOWS_CLANG_COMPILER_FIX
-		DLLNETWORK Color &DEFAULT_TRACER_COLOR {
+		DLLNETWORK Color &DEFAULT_TRACER_COLOR
+		{
 			static Color col = Color(510, 510, 180, 510);
 			return col;
 		}

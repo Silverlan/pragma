@@ -9,5 +9,5 @@ export module pragma.shared:string.format;
 export import std;
 
 export namespace pragma::string {
-    std::string DLLNETWORK format_time(double dtm);
+	std::string DLLNETWORK format_time(double dtm);
 }

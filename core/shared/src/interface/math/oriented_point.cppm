@@ -10,7 +10,7 @@ export import pragma.math;
 
 export namespace pragma::math {
 	class DLLNETWORK OrientedPoint {
-	public:
+	  public:
 		OrientedPoint();
 		OrientedPoint(Vector3 &position);
 		OrientedPoint(Quat &orientation);

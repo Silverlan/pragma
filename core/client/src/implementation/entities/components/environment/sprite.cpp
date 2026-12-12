@@ -87,8 +87,9 @@ void CSpriteComponent::StartParticle()
 	auto &ent = GetEntity();
 	StopParticle();
 	auto startAlpha = (m_tFadeIn == 0.f) ? m_color.a : 0;
-	std::unordered_map<std::string, std::string> values = {{"maxparticles", "1"}, {"emission_rate", util::to_string(std::numeric_limits<uint16_t>::max())}, {"material", m_spritePath}, {"sort_particles", "0"}, {"orientation_type", util::to_string(math::to_integral(m_orientationType))},
-	  {"cast_shadows", "0"}, {"static_scale", util::to_string(m_size)}, {"color", util::to_string(m_color.r) + " " + util::to_string(m_color.g) + " " + util::to_string(m_color.b) + " " + util::to_string(startAlpha)}, {"bloom_scale", util::to_string(m_bloomScale)}, {"move_with_emitter", "1"}};
+	std::unordered_map<std::string, std::string> values
+	  = {{"maxparticles", "1"}, {"emission_rate", util::to_string(std::numeric_limits<uint16_t>::max())}, {"material", m_spritePath}, {"sort_particles", "0"}, {"orientation_type", util::to_string(math::to_integral(m_orientationType))}, {"cast_shadows", "0"},
+	    {"static_scale", util::to_string(m_size)}, {"color", util::to_string(m_color.r) + " " + util::to_string(m_color.g) + " " + util::to_string(m_color.b) + " " + util::to_string(startAlpha)}, {"bloom_scale", util::to_string(m_bloomScale)}, {"move_with_emitter", "1"}};
 	auto spawnFlags = ent.GetSpawnFlags();
 	if(spawnFlags & math::to_integral(SpawnFlags::BlackToAlpha))
 		values.insert(std::make_pair("black_to_alpha", "1"));

@@ -15,31 +15,37 @@ module pragma.shared;
 import :console.output;
 
 #define PRAGMA_DETAIL_INVOKE_CONSOLE_OUTPUT_CALLBACK(v, type)                                                                                                                                                                                                                                    \
-	if(Con::detail::get_output_callback() != nullptr)                                                                                                                                                                                                                                                   \
+	if(Con::detail::get_output_callback() != nullptr)                                                                                                                                                                                                                                            \
 		Con::invoke_output_callback(v, type);
 
 #ifdef WINDOWS_CLANG_COMPILER_FIX
-DLLNETWORK Con::c_cout &Con::COUT {
+DLLNETWORK Con::c_cout &Con::COUT
+{
 	static Con::c_cout stream;
 	return stream;
 }
-DLLNETWORK Con::c_cwar &Con::CWAR {
+DLLNETWORK Con::c_cwar &Con::CWAR
+{
 	static Con::c_cwar stream;
 	return stream;
 }
-DLLNETWORK Con::c_cerr &Con::CERR {
+DLLNETWORK Con::c_cerr &Con::CERR
+{
 	static Con::c_cerr stream;
 	return stream;
 }
-DLLNETWORK Con::c_crit &Con::CRIT {
+DLLNETWORK Con::c_crit &Con::CRIT
+{
 	static Con::c_crit stream;
 	return stream;
 }
-DLLNETWORK Con::c_csv &Con::CSV {
+DLLNETWORK Con::c_csv &Con::CSV
+{
 	static Con::c_csv stream;
 	return stream;
 }
-DLLNETWORK Con::c_ccl &Con::CCL {
+DLLNETWORK Con::c_ccl &Con::CCL
+{
 	static Con::c_ccl stream;
 	return stream;
 }
@@ -160,8 +166,8 @@ std::function<void(const std::string_view &, pragma::console::MessageFlags, cons
 }
 
 static std::atomic<bool> g_shouldLogOutput {false};
-bool pragma::logging::detail::should_log_output() {return g_shouldLogOutput;}
-void pragma::logging::detail::set_should_log_output(bool shouldLogOutput) {g_shouldLogOutput = shouldLogOutput;}
+bool pragma::logging::detail::should_log_output() { return g_shouldLogOutput; }
+void pragma::logging::detail::set_should_log_output(bool shouldLogOutput) { g_shouldLogOutput = shouldLogOutput; }
 std::mutex &pragma::logging::detail::get_log_output_mutex()
 {
 	static std::mutex logOutputMutex;
@@ -173,8 +179,8 @@ std::stringstream &pragma::logging::detail::get_log_output_stream()
 	return logOutput;
 }
 static pragma::logging::detail::Type g_logOutputType;
-pragma::logging::detail::Type pragma::logging::detail::get_log_output_type() {return g_logOutputType;}
-void pragma::logging::detail::set_log_output_type(Type type) {g_logOutputType = type;}
+pragma::logging::detail::Type pragma::logging::detail::get_log_output_type() { return g_logOutputType; }
+void pragma::logging::detail::set_log_output_type(Type type) { g_logOutputType = type; }
 
 static auto cvLog = pragma::console::get_con_var("log_enabled");
 

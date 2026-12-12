@@ -33,6 +33,6 @@ export namespace pragma::gui::types {
 		WIHandle m_hDetachButton;
 		WIHandle m_hContents;
 		void OnDetachButtonPressed();
-	    virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
+		virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
 	};
 };

@@ -231,14 +231,14 @@ void pragma::Game::RegisterLuaEntityComponents(luabind::module_ &entsMod)
 	defActionC.def("GetActionInputs", &ActionInputControllerComponent::GetActionInputs);
 	defActionC.def("GetActionInputAxisMagnitude", &ActionInputControllerComponent::GetActionInputAxisMagnitude);
 	defActionC.def("SetActionInputAxisMagnitude", &ActionInputControllerComponent::SetActionInputAxisMagnitude);
-	defActionC.def("SetActionInput", static_cast<void (ActionInputControllerComponent ::*)(Action, bool, bool)>(&ActionInputControllerComponent::SetActionInput));
-	defActionC.def("SetActionInput", static_cast<void (ActionInputControllerComponent ::*)(Action, bool, float)>(&ActionInputControllerComponent::SetActionInput));
-	defActionC.def("SetActionInput", static_cast<void (ActionInputControllerComponent ::*)(Action, bool, float)>(&ActionInputControllerComponent::SetActionInput), luabind::default_parameter_policy<4, 1.f> {});
+	defActionC.def("SetActionInput", static_cast<void (ActionInputControllerComponent::*)(Action, bool, bool)>(&ActionInputControllerComponent::SetActionInput));
+	defActionC.def("SetActionInput", static_cast<void (ActionInputControllerComponent::*)(Action, bool, float)>(&ActionInputControllerComponent::SetActionInput));
+	defActionC.def("SetActionInput", static_cast<void (ActionInputControllerComponent::*)(Action, bool, float)>(&ActionInputControllerComponent::SetActionInput), luabind::default_parameter_policy<4, 1.f> {});
 	defActionC.add_static_constant("EVENT_HANDLE_ACTION_INPUT", actionInputControllerComponent::EVENT_HANDLE_ACTION_INPUT);
 	entsMod[defActionC];
 
 	auto defInputMovementC = pragma::LuaCore::create_entity_component_class<InputMovementControllerComponent, BaseEntityComponent>("InputMovementControllerComponent");
-	defInputMovementC.def("GetActionInputController", static_cast<ActionInputControllerComponent *(InputMovementControllerComponent ::*)()>(&InputMovementControllerComponent::GetActionInputController));
+	defInputMovementC.def("GetActionInputController", static_cast<ActionInputControllerComponent *(InputMovementControllerComponent::*)()>(&InputMovementControllerComponent::GetActionInputController));
 	defInputMovementC.def("SetActionInputController", &InputMovementControllerComponent::SetActionInputController);
 	entsMod[defInputMovementC];
 

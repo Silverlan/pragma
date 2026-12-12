@@ -27,8 +27,8 @@ Lua::tb<void> Lua::engine::get_info(lua::State *l)
 	auto steamAppId = pragma::engine_info::get_steam_app_id();
 	auto websiteUrl = pragma::engine_info::get_website_url();
 	auto wikiUrl = pragma::engine_info::get_wiki_url();
-	auto githubUrl =  pragma::engine_info::get_github_url();
-	auto forumUrl =  pragma::engine_info::get_forum_url();
+	auto githubUrl = pragma::engine_info::get_github_url();
+	auto forumUrl = pragma::engine_info::get_forum_url();
 
 	if(discordUrl)
 		t["discordURL"] = *discordUrl;
@@ -125,8 +125,8 @@ Lua::opt<Lua::mult<std::string, pragma::console::MessageFlags, Lua::opt<Color>>>
 
 void Lua::engine::register_shared_functions(lua::State *l, luabind::module_ &modEn)
 {
-	modEn[(luabind::def("set_record_console_output", set_record_console_output), luabind::def("get_tick_count", &GetTickCount), luabind::def("shutdown", &exit), luabind::def("get_working_directory", get_working_directory),
-	  luabind::def("get_git_info", get_git_info), luabind::def("mount_addon", static_cast<bool (*)(const std::string &)>(&pragma::AddonSystem::MountAddon)),
+	modEn[(luabind::def("set_record_console_output", set_record_console_output), luabind::def("get_tick_count", &GetTickCount), luabind::def("shutdown", &exit), luabind::def("get_working_directory", get_working_directory), luabind::def("get_git_info", get_git_info),
+	  luabind::def("mount_addon", static_cast<bool (*)(const std::string &)>(&pragma::AddonSystem::MountAddon)),
 	  luabind::def(
 	    "mount_sub_addon",
 	    +[](lua::State *l, const std::string &subAddon) {

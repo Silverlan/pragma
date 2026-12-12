@@ -68,9 +68,9 @@ pragma::rendering::RenderQueue *SceneRenderDesc::GetRenderQueue(pragma::renderin
 const pragma::rendering::RenderQueue *SceneRenderDesc::GetRenderQueue(pragma::rendering::SceneRenderPass renderMode, bool translucent) const { return const_cast<SceneRenderDesc *>(this)->GetRenderQueue(renderMode, translucent); }
 const std::vector<std::shared_ptr<const pragma::rendering::RenderQueue>> &SceneRenderDesc::GetWorldRenderQueues() const { return m_worldRenderQueues; }
 
-void SceneRenderDesc::AddRenderMeshesToRenderQueue(pragma::CRasterizationRendererComponent *optRasterizationRenderer, pragma::rendering::RenderFlags renderFlags, pragma::CRenderComponent &renderC, const std::function<pragma::rendering::RenderQueue *(pragma::rendering::SceneRenderPass, bool)> &getRenderQueue,
-  const pragma::CSceneComponent &scene, const pragma::CCameraComponent &cam, const Mat4 &vp, const std::function<bool(const Vector3 &, const Vector3 &)> &fShouldCull, int32_t lodBias,
-  const std::function<void(pragma::rendering::RenderQueue &, const pragma::rendering::RenderQueueItem &)> &fOptInsertItemToQueue, pragma::GameShaderSpecializationConstantFlag baseSpecializationFlags)
+void SceneRenderDesc::AddRenderMeshesToRenderQueue(pragma::CRasterizationRendererComponent *optRasterizationRenderer, pragma::rendering::RenderFlags renderFlags, pragma::CRenderComponent &renderC,
+  const std::function<pragma::rendering::RenderQueue *(pragma::rendering::SceneRenderPass, bool)> &getRenderQueue, const pragma::CSceneComponent &scene, const pragma::CCameraComponent &cam, const Mat4 &vp, const std::function<bool(const Vector3 &, const Vector3 &)> &fShouldCull,
+  int32_t lodBias, const std::function<void(pragma::rendering::RenderQueue &, const pragma::rendering::RenderQueueItem &)> &fOptInsertItemToQueue, pragma::GameShaderSpecializationConstantFlag baseSpecializationFlags)
 {
 	auto *mdlC = renderC.GetModelComponent();
 	auto lod = pragma::math::max(static_cast<int32_t>(mdlC->GetLOD()) + lodBias, 0);
@@ -176,7 +176,7 @@ bool SceneRenderDesc::ShouldCull(pragma::CRenderComponent &renderC, pragma::rend
 	auto &renderMesh = renderMeshes[meshIdx];
 	Vector3 min, max;
 	renderMesh->GetBounds(min, max);
-	bounding_volume::AABB localBounds{min, max};
+	bounding_volume::AABB localBounds {min, max};
 	auto pose = renderC.GetEntity().GetPose();
 	bounding_volume::AABB worldBounds = localBounds.Transform(pose);
 	return fShouldCull(worldBounds.min, worldBounds.max);
@@ -184,14 +184,15 @@ bool SceneRenderDesc::ShouldCull(pragma::CRenderComponent &renderC, pragma::rend
 bool SceneRenderDesc::ShouldCull(const Vector3 &min, const Vector3 &max, const std::vector<pragma::math::Plane> &frustumPlanes) { return pragma::math::intersection::aabb_in_plane_mesh(min, max, frustumPlanes.begin(), frustumPlanes.end()) == pragma::math::intersection::Intersect::Outside; }
 
 static auto cvEntitiesPerJob = pragma::console::get_client_con_var("render_queue_entities_per_worker_job");
-void SceneRenderDesc::CollectRenderMeshesFromOctree(pragma::CRasterizationRendererComponent *optRasterizationRenderer, pragma::rendering::RenderFlags renderFlags, bool enableClipping, const OcclusionOctree<pragma::ecs::CBaseEntity *> &tree, const pragma::CSceneComponent &scene, const pragma::CCameraComponent &cam,
-  const Mat4 &vp, pragma::rendering::RenderMask renderMask, const std::function<pragma::rendering::RenderQueue *(pragma::rendering::SceneRenderPass, bool)> &getRenderQueue, const std::function<bool(const Vector3 &, const Vector3 &)> &fShouldCull,
+void SceneRenderDesc::CollectRenderMeshesFromOctree(pragma::CRasterizationRendererComponent *optRasterizationRenderer, pragma::rendering::RenderFlags renderFlags, bool enableClipping, const OcclusionOctree<pragma::ecs::CBaseEntity *> &tree, const pragma::CSceneComponent &scene,
+  const pragma::CCameraComponent &cam, const Mat4 &vp, pragma::rendering::RenderMask renderMask, const std::function<pragma::rendering::RenderQueue *(pragma::rendering::SceneRenderPass, bool)> &getRenderQueue, const std::function<bool(const Vector3 &, const Vector3 &)> &fShouldCull,
   const std::vector<pragma::util::BSPTree *> *bspTrees, const std::vector<pragma::util::BSPTree::Node *> *bspLeafNodes, int32_t lodBias, const std::function<bool(pragma::ecs::CBaseEntity &, const pragma::CSceneComponent &, pragma::rendering::RenderFlags)> &shouldConsiderEntity,
   pragma::GameShaderSpecializationConstantFlag baseSpecializationFlags)
 {
 	auto numEntitiesPerWorkerJob = pragma::math::max(cvEntitiesPerJob->GetInt(), 1);
 	std::function<void(const OcclusionOctree<pragma::ecs::CBaseEntity *>::Node &node)> iterateTree = nullptr;
-	iterateTree = [&iterateTree, &shouldConsiderEntity, &scene, &cam, renderFlags, fShouldCull, optRasterizationRenderer, renderMask, &getRenderQueue, &vp, bspLeafNodes, bspTrees, lodBias, numEntitiesPerWorkerJob, baseSpecializationFlags](const OcclusionOctree<pragma::ecs::CBaseEntity *>::Node &node) {
+	iterateTree = [&iterateTree, &shouldConsiderEntity, &scene, &cam, renderFlags, fShouldCull, optRasterizationRenderer, renderMask, &getRenderQueue, &vp, bspLeafNodes, bspTrees, lodBias, numEntitiesPerWorkerJob, baseSpecializationFlags](
+	                const OcclusionOctree<pragma::ecs::CBaseEntity *>::Node &node) {
 		auto &nodeBounds = node.GetWorldBounds();
 		if(fShouldCull && fShouldCull(nodeBounds.first, nodeBounds.second))
 			return;
@@ -237,7 +238,7 @@ void SceneRenderDesc::CollectRenderMeshesFromOctree(pragma::CRasterizationRender
 					auto *renderC = static_cast<pragma::ecs::CBaseEntity *>(ent)->GetRenderComponent();
 					if(!renderC || renderC->IsExemptFromOcclusionCulling() || ShouldConsiderEntity(*static_cast<pragma::ecs::CBaseEntity *>(ent), scene, renderFlags, renderMask) == false
 					  || (shouldConsiderEntity && shouldConsiderEntity(*static_cast<pragma::ecs::CBaseEntity *>(ent), scene, renderFlags) == false) //||
-					                                                                                                                   //(camClusterIdx.has_value() && renderC->IsVisibleInCluster(*camClusterIdx) == false)
+					                                                                                                                                //(camClusterIdx.has_value() && renderC->IsVisibleInCluster(*camClusterIdx) == false)
 					)
 						continue;
 					if(fShouldCull && ShouldCull(*renderC, fShouldCull))
@@ -267,8 +268,8 @@ void SceneRenderDesc::CollectRenderMeshesFromOctree(pragma::CRasterizationRender
 	};
 	iterateTree(tree.GetRootNode());
 }
-void SceneRenderDesc::CollectRenderMeshesFromOctree(pragma::CRasterizationRendererComponent *optRasterizationRenderer, pragma::rendering::RenderFlags renderFlags, bool enableClipping, const OcclusionOctree<pragma::ecs::CBaseEntity *> &tree, const pragma::CSceneComponent &scene, const pragma::CCameraComponent &cam,
-  const Mat4 &vp, pragma::rendering::RenderMask renderMask, const std::vector<pragma::math::Plane> &frustumPlanes, const std::vector<pragma::util::BSPTree *> *bspTrees, const std::vector<pragma::util::BSPTree::Node *> *bspLeafNodes)
+void SceneRenderDesc::CollectRenderMeshesFromOctree(pragma::CRasterizationRendererComponent *optRasterizationRenderer, pragma::rendering::RenderFlags renderFlags, bool enableClipping, const OcclusionOctree<pragma::ecs::CBaseEntity *> &tree, const pragma::CSceneComponent &scene,
+  const pragma::CCameraComponent &cam, const Mat4 &vp, pragma::rendering::RenderMask renderMask, const std::vector<pragma::math::Plane> &frustumPlanes, const std::vector<pragma::util::BSPTree *> *bspTrees, const std::vector<pragma::util::BSPTree::Node *> *bspLeafNodes)
 {
 	CollectRenderMeshesFromOctree(
 	  optRasterizationRenderer, renderFlags, enableClipping, tree, scene, cam, vp, renderMask, [this](pragma::rendering::SceneRenderPass renderMode, bool translucent) { return GetRenderQueue(renderMode, translucent); },

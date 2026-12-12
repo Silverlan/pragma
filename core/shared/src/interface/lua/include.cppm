@@ -32,4 +32,6 @@ export namespace pragma::scripting::lua_core {
 	DLLNETWORK void execute_files_in_directory(lua::State *l, const std::string &path);
 	DLLNETWORK Lua::StatusCode execute_file(lua::State *l, const std::string &path, std::string *optOutErrMsg = nullptr, bool addToIncludeCache = false);
 };
-export {REGISTER_ENUM_FLAGS(pragma::scripting::lua_core::IncludeFlags)}
+export {
+	REGISTER_ENUM_FLAGS(pragma::scripting::lua_core::IncludeFlags)
+}

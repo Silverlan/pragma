@@ -23,7 +23,7 @@ namespace pragma::debug {
 			strings.reserve(styleClasses.size());
 			for(auto &styleClass : styleClasses)
 				strings.push_back(std::string {styleClass});
-			ss<<"\nStyle Classes: " << string::implode(strings);
+			ss << "\nStyle Classes: " << string::implode(strings);
 		}
 		auto debugInfo = el.GetDebugInfo();
 		if(debugInfo.empty() == false)
@@ -451,7 +451,7 @@ static void debug_dump_font_glyph_map(pragma::NetworkState *state, pragma::BaseP
 		Con::CWAR << "Failed to save glyph map as '" << fileName << "'!" << Con::endl;
 		return;
 	}
-	Con::COUT<<"Saved glyph map as '"<<fileName<<"'!"<<Con::endl;
+	Con::COUT << "Saved glyph map as '" << fileName << "'!" << Con::endl;
 }
 namespace {
 	auto UVN = pragma::console::client::register_command("debug_dump_font_glyph_map", &debug_dump_font_glyph_map, pragma::console::ConVarFlags::None, "Dumps the glyph map for the specified font to an image file.");
@@ -501,7 +501,7 @@ static void debug_dump_gui_tree(pragma::NetworkState *state, pragma::BasePlayerC
 {
 	auto &wgui = pragma::gui::WGUI::GetInstance();
 	auto *elRoot = pragma::debug::find_gui_element(argv);
-	if (!elRoot)
+	if(!elRoot)
 		elRoot = wgui.GetBaseElement();
 	if(!elRoot)
 		return;
@@ -525,7 +525,7 @@ static void debug_dump_gui_tree(pragma::NetworkState *state, pragma::BasePlayerC
 		bool isVisible = el->IsVisible();
 
 		ss << indent << "[" << el->GetClass() << "]";
-		ss<< " Index: " << el->GetIndex();
+		ss << " Index: " << el->GetIndex();
 		if(!el->GetName().empty())
 			ss << " Name: \"" << el->GetName() << "\"";
 
@@ -571,10 +571,10 @@ static void debug_dump_gui_tree(pragma::NetworkState *state, pragma::BasePlayerC
 	dumpGuiTree(elRoot, 0, true);
 
 	std::string filename = (argv.size() > 1) ? argv[1] : "temp/gui_tree_dump.txt";
-	if (pragma::fs::write_file(filename, ss.str()))
-		Con::COUT<<std::format("Dumped GUI tree to {}", filename)<<Con::endl;
+	if(pragma::fs::write_file(filename, ss.str()))
+		Con::COUT << std::format("Dumped GUI tree to {}", filename) << Con::endl;
 	else
-		Con::CWAR<<std::format("Failed to dump GUI tree to {}", filename)<<Con::endl;
+		Con::CWAR << std::format("Failed to dump GUI tree to {}", filename) << Con::endl;
 }
 namespace {
 	auto UVN = pragma::console::client::register_command("debug_dump_gui_tree", &debug_dump_gui_tree, pragma::console::ConVarFlags::None, "Dumps the entire GUI tree to \"temp/gui_tree_dump.txt\".");

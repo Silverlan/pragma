@@ -1757,7 +1757,10 @@ void NET_cl_ENT_TRIGGER_GRAVITY_ONSTARTTOUCH(NetPacket packet)
 }
 
 struct NavDebugInfo {
-	NavDebugInfo(const std::shared_ptr<pragma::debug::DebugRenderer::BaseObject> &path = nullptr, const std::shared_ptr<pragma::debug::DebugRenderer::BaseObject> &spline = nullptr, const std::shared_ptr<pragma::debug::DebugRenderer::BaseObject> &node = nullptr) : dbgPath(path), dbgSpline(spline), dbgNode(node) {}
+	NavDebugInfo(const std::shared_ptr<pragma::debug::DebugRenderer::BaseObject> &path = nullptr, const std::shared_ptr<pragma::debug::DebugRenderer::BaseObject> &spline = nullptr, const std::shared_ptr<pragma::debug::DebugRenderer::BaseObject> &node = nullptr)
+	    : dbgPath(path), dbgSpline(spline), dbgNode(node)
+	{
+	}
 	std::shared_ptr<pragma::debug::DebugRenderer::BaseObject> dbgPath;
 	std::shared_ptr<pragma::debug::DebugRenderer::BaseObject> dbgSpline;
 	std::shared_ptr<pragma::debug::DebugRenderer::BaseObject> dbgNode;

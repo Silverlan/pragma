@@ -336,10 +336,8 @@ void BaseModelComponent::SetModel(const std::shared_ptr<asset::Model> &mdl)
 		memberInfo.SetMax(bg.meshGroups.size());
 		using TValue = uint32_t;
 		using TComponent = BaseModelComponent;
-		memberInfo
-		  .SetGetterFunction<TComponent, TValue, static_cast<void (*)(const ComponentMemberInfo &, TComponent &, TValue &)>([](const ComponentMemberInfo &memberInfo, TComponent &component, TValue &outValue) { outValue = component.GetBodyGroup(memberInfo.userIndex); })>();
-		memberInfo.SetSetterFunction<TComponent, TValue,
-		  static_cast<void (*)(const ComponentMemberInfo &, TComponent &, const TValue &)>([](const ComponentMemberInfo &memberInfo, TComponent &component, const TValue &value) { component.SetBodyGroup(memberInfo.userIndex, value); })>();
+		memberInfo.SetGetterFunction<TComponent, TValue, static_cast<void (*)(const ComponentMemberInfo &, TComponent &, TValue &)>([](const ComponentMemberInfo &memberInfo, TComponent &component, TValue &outValue) { outValue = component.GetBodyGroup(memberInfo.userIndex); })>();
+		memberInfo.SetSetterFunction<TComponent, TValue, static_cast<void (*)(const ComponentMemberInfo &, TComponent &, const TValue &)>([](const ComponentMemberInfo &memberInfo, TComponent &component, const TValue &value) { component.SetBodyGroup(memberInfo.userIndex, value); })>();
 		RegisterMember(std::move(memberInfo));
 	}
 	OnMembersChanged();

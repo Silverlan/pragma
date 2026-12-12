@@ -141,7 +141,7 @@ export namespace pragma::gui::types {
 		void SetTable(WITable *table);
 	  protected:
 		std::vector<WIHandle> m_cells;
-	    WIHandle m_table;
+		WIHandle m_table;
 		bool m_bSelected;
 		std::unordered_map<unsigned int, int> m_cellWidths;
 		void SetCellCount(unsigned int numCells);

@@ -13,11 +13,9 @@ import :game;
 void Lua::engine::register_library(lua::State *l)
 {
 	auto modEngine = luabind::module_(l, "engine");
-	modEngine[(
-	  luabind::def("set_fixed_frame_delta_time_interpretation", set_fixed_frame_delta_time_interpretation), luabind::def("clear_fixed_frame_delta_time_interpretation", clear_fixed_frame_delta_time_interpretation),
+	modEngine[(luabind::def("set_fixed_frame_delta_time_interpretation", set_fixed_frame_delta_time_interpretation), luabind::def("clear_fixed_frame_delta_time_interpretation", clear_fixed_frame_delta_time_interpretation),
 	  luabind::def("set_tick_delta_time_tied_to_frame_rate", set_tick_delta_time_tied_to_frame_rate), luabind::def("get_window_resolution", get_window_resolution), luabind::def("get_render_resolution", get_render_resolution),
-	  luabind::def("get_staging_render_target", get_staging_render_target), luabind::def("get_current_frame_index", &get_current_frame_index)
-	)];
+	  luabind::def("get_staging_render_target", get_staging_render_target), luabind::def("get_current_frame_index", &get_current_frame_index))];
 	modEngine[luabind::def("toggle_console", &pragma::Engine::ToggleConsole)];
 	modEngine[luabind::def(
 	  "generate_info_dump", +[](const std::string &baseName) -> std::optional<std::string> {

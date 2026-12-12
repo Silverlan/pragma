@@ -74,10 +74,7 @@ void pragma::gui::types::WIMainMenuCredits::Initialize()
 	}));
 }
 
-void pragma::gui::types::WIMainMenuCredits::OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource)
-{
-	ScheduleUpdate();
-}
+void pragma::gui::types::WIMainMenuCredits::OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) { ScheduleUpdate(); }
 
 void pragma::gui::types::WIMainMenuCredits::DoUpdate()
 {

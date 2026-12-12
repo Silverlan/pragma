@@ -10,8 +10,8 @@ export module pragma.wms:server_data;
 export import pragma.util;
 
 export {
-	#pragma warning(push)
-	#pragma warning(disable : 4251)
+#pragma warning(push)
+#pragma warning(disable : 4251)
 	struct DLLWMSSHARED WMServerData {
 		WMServerData();
 		pragma::util::Version engineVersion;
@@ -29,5 +29,5 @@ export {
 		static void Read(pragma::util::DataStream &stream, WMServerData &data);
 	};
 	DLLWMSSHARED std::ostream &operator<<(std::ostream &out, const WMServerData &data);
-	#pragma warning(pop)
+#pragma warning(pop)
 }

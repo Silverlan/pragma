@@ -43,4 +43,6 @@ export namespace pragma::rendering::shader_material {
 	constexpr uint32_t MAX_NUMBER_OF_SRGB_TEXTURES = 4;
 	using namespace pragma::math::scoped_enum::bitwise;
 };
-export {REGISTER_ENUM_FLAGS(pragma::rendering::shader_material::MaterialFlags)}
+export {
+	REGISTER_ENUM_FLAGS(pragma::rendering::shader_material::MaterialFlags)
+}

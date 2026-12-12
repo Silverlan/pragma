@@ -138,13 +138,11 @@ void rendering::RenderContext::InitializeRenderAPI()
 		msg << debugInfoLogConv;
 		LOGGER.warn(msg.str());
 	});
-	prosper::debug::set_debug_validation_callback([](prosper::DebugReportObjectTypeEXT objectType, const std::string &msg) {
-		LOGGER_VALIDATION.error("{}", msg);
-	});
+	prosper::debug::set_debug_validation_callback([](prosper::DebugReportObjectTypeEXT objectType, const std::string &msg) { LOGGER_VALIDATION.error("{}", msg); });
 	err.clear();
 	platform::InitInfo initInfo {};
 	initInfo.headless = get_cengine()->IsWindowless();
-	if (initInfo.headless)
+	if(initInfo.headless)
 		LOGGER.info("Headless mode is enabled! No windows will be created.");
 	else {
 		auto backend = get_engine()->GetLaunchSettings().Get<platform::Platform>("window_backend", platform::Platform::Unknown);
@@ -243,7 +241,7 @@ void rendering::RenderContext::ValidationCallback(prosper::DebugMessageSeverityF
 {
 	std::string strMsg = message;
 
-		if(strMsg.find("No optimized version") != std::string::npos)
+	if(strMsg.find("No optimized version") != std::string::npos)
 		return;
 
 	auto p = strMsg.find("[ VUID-");

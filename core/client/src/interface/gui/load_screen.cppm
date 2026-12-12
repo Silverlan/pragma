@@ -13,7 +13,7 @@ export namespace pragma::gui::types {
 		virtual void Initialize() override;
 		using WIMainMenuBase::SetSize;
 	  private:
-	    virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
+		virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
 		WIHandle m_hText;
 		WIHandle m_hProgress;
 	};

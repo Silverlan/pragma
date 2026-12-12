@@ -45,21 +45,14 @@ bool pragma::physics::PhysObjRayCastFilterCallback::HasPostFilter() const { retu
 //////////////////
 
 pragma::physics::CollisionObjRayCastFilterCallback::CollisionObjRayCastFilterCallback(ICollisionObject &colObj) : m_hColObj {util::weak_shared_handle_cast<IBase, ICollisionObject>(colObj.GetHandle())} {}
-pragma::physics::RayCastHitType pragma::physics::CollisionObjRayCastFilterCallback::PreFilter(IShape &shape, IRigidBody &rigidBody) const
-{
-	return (&rigidBody == m_hColObj.Get()) ? RayCastHitType::Block : RayCastHitType::None;
-}
+pragma::physics::RayCastHitType pragma::physics::CollisionObjRayCastFilterCallback::PreFilter(IShape &shape, IRigidBody &rigidBody) const { return (&rigidBody == m_hColObj.Get()) ? RayCastHitType::Block : RayCastHitType::None; }
 pragma::physics::RayCastHitType pragma::physics::CollisionObjRayCastFilterCallback::PostFilter(IShape &shape, IRigidBody &rigidBody) const { return RayCastHitType::None; }
 bool pragma::physics::CollisionObjRayCastFilterCallback::HasPreFilter() const { return true; }
 bool pragma::physics::CollisionObjRayCastFilterCallback::HasPostFilter() const { return false; }
 
 //////////////////
 
-pragma::physics::CustomRayCastFilterCallback::CustomRayCastFilterCallback(const std::function<RayCastHitType(IShape &, IRigidBody &)> &preFilter,
-  const std::function<RayCastHitType(IShape &, IRigidBody &)> &postFilter)
-    : m_preFilter {preFilter}, m_postFilter {postFilter}
-{
-}
+pragma::physics::CustomRayCastFilterCallback::CustomRayCastFilterCallback(const std::function<RayCastHitType(IShape &, IRigidBody &)> &preFilter, const std::function<RayCastHitType(IShape &, IRigidBody &)> &postFilter) : m_preFilter {preFilter}, m_postFilter {postFilter} {}
 pragma::physics::RayCastHitType pragma::physics::CustomRayCastFilterCallback::PreFilter(IShape &shape, IRigidBody &rigidBody) const { return m_preFilter(shape, rigidBody); }
 pragma::physics::RayCastHitType pragma::physics::CustomRayCastFilterCallback::PostFilter(IShape &shape, IRigidBody &rigidBody) const { return m_postFilter(shape, rigidBody); }
 bool pragma::physics::CustomRayCastFilterCallback::HasPreFilter() const { return m_preFilter != nullptr; }

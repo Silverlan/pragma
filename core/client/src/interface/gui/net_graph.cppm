@@ -51,6 +51,6 @@ export namespace pragma::gui::types {
 		void UpdateGraph();
 		void AddGraphValue(uint32_t sz);
 		WIText *CreateText(const std::string &text);
-	    virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
+		virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
 	};
 };

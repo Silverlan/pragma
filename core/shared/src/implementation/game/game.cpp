@@ -936,4 +936,4 @@ void pragma::Game::SetTimeScale(float t) { m_stateNetwork->SetConVar("host_times
 pragma::console::ConConf *pragma::Game::GetConVar(std::string_view scmd) { return m_stateNetwork->GetConVar(scmd); }
 pragma::console::ConVarFlags pragma::Game::GetConVarFlags(std::string_view scmd) { return m_stateNetwork->GetConVarFlags(scmd); }
 
-const pragma::console::CVarHandler *pragma::Game::GetNetworkStateCVarHandler() const { return static_cast<console::CVarHandler*>(m_stateNetwork); }
+const pragma::console::CVarHandler *pragma::Game::GetNetworkStateCVarHandler() const { return static_cast<console::CVarHandler *>(m_stateNetwork); }

@@ -667,8 +667,8 @@ bool pragma::Game::InvokeEntityEvent(BaseEntityComponent &component, uint32_t ev
 			component.BroadcastEvent(eventId, evData);
 	}
 	else if(eventId == submergibleComponent::EVENT_ON_WATER_SUBMERGED || eventId == submergibleComponent::EVENT_ON_WATER_EMERGED || eventId == submergibleComponent::EVENT_ON_WATER_ENTERED || eventId == submergibleComponent::EVENT_ON_WATER_EXITED
-	  || eventId == baseModelComponent::EVENT_ON_MODEL_CHANGED || eventId == ecs::baseEntity::EVENT_ON_SPAWN || eventId == baseActorComponent::EVENT_ON_RESPAWN || eventId == basePhysicsComponent::EVENT_ON_PHYSICS_DESTROYED
-	  || eventId == basePhysicsComponent::EVENT_ON_PHYSICS_INITIALIZED || eventId == baseLiquidSurfaceSimulationComponent::EVENT_ON_WATER_SURFACE_SIMULATOR_CHANGED || eventId == baseAttachmentComponent::EVENT_ON_ATTACHMENT_UPDATE) {
+	  || eventId == baseModelComponent::EVENT_ON_MODEL_CHANGED || eventId == ecs::baseEntity::EVENT_ON_SPAWN || eventId == baseActorComponent::EVENT_ON_RESPAWN || eventId == basePhysicsComponent::EVENT_ON_PHYSICS_DESTROYED || eventId == basePhysicsComponent::EVENT_ON_PHYSICS_INITIALIZED
+	  || eventId == baseLiquidSurfaceSimulationComponent::EVENT_ON_WATER_SURFACE_SIMULATOR_CHANGED || eventId == baseAttachmentComponent::EVENT_ON_ATTACHMENT_UPDATE) {
 		if(bInject)
 			component.InjectEvent(eventId);
 		else

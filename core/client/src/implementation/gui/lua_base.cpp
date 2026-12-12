@@ -98,14 +98,8 @@ pragma::util::EventReply pragma::gui::types::WILuaBase::ScrollCallback(Vector2 o
 	return static_cast<util::EventReply>(reply);
 }
 
-void pragma::gui::types::WILuaBase::OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource)
-{
-	CallLuaMember<void, int, int, ChangeSource>("OnSizeChanged", GetWidth(), GetHeight(), changeSource);
-}
-void pragma::gui::types::WILuaBase::OnPosChanged(const Vector2i &oldPos, ChangeSource changeSource)
-{
-	CallLuaMember<void, int, int, ChangeSource>("OnPosChanged", GetX(), GetY(), changeSource);
-}
+void pragma::gui::types::WILuaBase::OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) { CallLuaMember<void, int, int, ChangeSource>("OnSizeChanged", GetWidth(), GetHeight(), changeSource); }
+void pragma::gui::types::WILuaBase::OnPosChanged(const Vector2i &oldPos, ChangeSource changeSource) { CallLuaMember<void, int, int, ChangeSource>("OnPosChanged", GetX(), GetY(), changeSource); }
 void pragma::gui::types::WILuaBase::OnVisibilityChanged(bool bVisible)
 {
 	// if(bVisible == *GetVisibilityProperty())
@@ -117,7 +111,7 @@ void pragma::gui::types::WILuaBase::OnVisibilityChanged(bool bVisible)
 void pragma::gui::types::WILuaBase::ApplyStyle(Style &style)
 {
 	WIBase::ApplyStyle(style);
-	CallLuaMember<void, Style*>("ApplyStyle", &style);
+	CallLuaMember<void, Style *>("ApplyStyle", &style);
 }
 
 void pragma::gui::types::WILuaBase::DoUpdate()

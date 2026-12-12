@@ -6,8 +6,8 @@ module pragma.shared;
 
 import :physics.object;
 
- pragma::physics::RigidPhysObj::RigidPhysObj(BaseEntityComponent *owner) : PhysObj(owner), PhysObjKinematic(), PhysObjDynamic() {}
-bool  pragma::physics::RigidPhysObj::Initialize(IRigidBody &body)
+pragma::physics::RigidPhysObj::RigidPhysObj(BaseEntityComponent *owner) : PhysObj(owner), PhysObjKinematic(), PhysObjDynamic() {}
+bool pragma::physics::RigidPhysObj::Initialize(IRigidBody &body)
 {
 	if(PhysObj::Initialize() == false)
 		return false;
@@ -15,7 +15,7 @@ bool  pragma::physics::RigidPhysObj::Initialize(IRigidBody &body)
 	m_mass = body.GetMass();
 	return true;
 }
-bool  pragma::physics::RigidPhysObj::Initialize(const std::vector<IRigidBody *> &bodies)
+bool pragma::physics::RigidPhysObj::Initialize(const std::vector<IRigidBody *> &bodies)
 {
 	if(PhysObj::Initialize() == false)
 		return false;
@@ -31,13 +31,13 @@ bool  pragma::physics::RigidPhysObj::Initialize(const std::vector<IRigidBody *> 
 	}
 	return true;
 }
- pragma::physics::RigidPhysObj::~RigidPhysObj() {}
-void  pragma::physics::RigidPhysObj::SetDamping(float linDamping, float angDamping)
+pragma::physics::RigidPhysObj::~RigidPhysObj() {}
+void pragma::physics::RigidPhysObj::SetDamping(float linDamping, float angDamping)
 {
 	SetLinearDamping(linDamping);
 	SetAngularDamping(angDamping);
 }
-void  pragma::physics::RigidPhysObj::SetLinearDamping(float damping)
+void pragma::physics::RigidPhysObj::SetLinearDamping(float damping)
 {
 	for(auto it = m_rigidBodies.begin(); it != m_rigidBodies.end(); ++it) {
 		auto &body = *it;
@@ -45,7 +45,7 @@ void  pragma::physics::RigidPhysObj::SetLinearDamping(float damping)
 			body->SetLinearDamping(damping);
 	}
 }
-void  pragma::physics::RigidPhysObj::SetAngularDamping(float damping)
+void pragma::physics::RigidPhysObj::SetAngularDamping(float damping)
 {
 	for(auto it = m_rigidBodies.begin(); it != m_rigidBodies.end(); ++it) {
 		auto &body = *it;
@@ -53,22 +53,22 @@ void  pragma::physics::RigidPhysObj::SetAngularDamping(float damping)
 			body->SetAngularDamping(damping);
 	}
 }
-float  pragma::physics::RigidPhysObj::GetLinearDamping() const
+float pragma::physics::RigidPhysObj::GetLinearDamping() const
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
 		return PhysObj::GetLinearDamping();
 	return body->GetLinearDamping();
 }
-float  pragma::physics::RigidPhysObj::GetAngularDamping() const
+float pragma::physics::RigidPhysObj::GetAngularDamping() const
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
 		return PhysObj::GetAngularDamping();
 	return body->GetAngularDamping();
 }
-std::vector<pragma::util::TSharedHandle<pragma::physics::IRigidBody>> & pragma::physics::RigidPhysObj::GetRigidBodies() { return m_rigidBodies; }
-void  pragma::physics::RigidPhysObj::UpdateVelocity()
+std::vector<pragma::util::TSharedHandle<pragma::physics::IRigidBody>> &pragma::physics::RigidPhysObj::GetRigidBodies() { return m_rigidBodies; }
+void pragma::physics::RigidPhysObj::UpdateVelocity()
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
@@ -95,8 +95,8 @@ void  pragma::physics::RigidPhysObj::UpdateVelocity()
 	m_originLast = pos;
 	m_posLast = Vector3(0.f,0.f,0.f);*/
 }
-void  pragma::physics::RigidPhysObj::Simulate(double tDelta, bool bIgnoreGravity) {}
-void  pragma::physics::RigidPhysObj::SetKinematic(bool bKinematic)
+void pragma::physics::RigidPhysObj::Simulate(double tDelta, bool bIgnoreGravity) {}
+void pragma::physics::RigidPhysObj::SetKinematic(bool bKinematic)
 {
 	for(auto &hRigidBody : m_rigidBodies) {
 		if(hRigidBody.IsValid() == false)
@@ -104,8 +104,8 @@ void  pragma::physics::RigidPhysObj::SetKinematic(bool bKinematic)
 		hRigidBody->SetKinematic(bKinematic);
 	}
 }
-pragma::BaseEntityComponent * pragma::physics::RigidPhysObj::GetOwner() { return PhysObj::GetOwner(); }
-pragma::physics::IRigidBody * pragma::physics::RigidPhysObj::GetRigidBody()
+pragma::BaseEntityComponent *pragma::physics::RigidPhysObj::GetOwner() { return PhysObj::GetOwner(); }
+pragma::physics::IRigidBody *pragma::physics::RigidPhysObj::GetRigidBody()
 {
 	if(m_rigidBodies.empty())
 		return nullptr;
@@ -114,8 +114,8 @@ pragma::physics::IRigidBody * pragma::physics::RigidPhysObj::GetRigidBody()
 		return nullptr;
 	return hBody.Get();
 }
-const pragma::physics::IRigidBody * pragma::physics::RigidPhysObj::GetRigidBody() const { return const_cast<RigidPhysObj *>(this)->GetRigidBody(); }
-void  pragma::physics::RigidPhysObj::ApplyMass(float mass)
+const pragma::physics::IRigidBody *pragma::physics::RigidPhysObj::GetRigidBody() const { return const_cast<RigidPhysObj *>(this)->GetRigidBody(); }
+void pragma::physics::RigidPhysObj::ApplyMass(float mass)
 {
 	for(unsigned int i = 0; i < m_rigidBodies.size(); i++) {
 		auto &body = m_rigidBodies[i];
@@ -123,15 +123,15 @@ void  pragma::physics::RigidPhysObj::ApplyMass(float mass)
 			body->GetRigidBody()->SetMassAndUpdateInertia(mass);
 	}
 }
-float  pragma::physics::RigidPhysObj::GetMass() const { return m_mass; }
-void  pragma::physics::RigidPhysObj::SetMass(float mass)
+float pragma::physics::RigidPhysObj::GetMass() const { return m_mass; }
+void pragma::physics::RigidPhysObj::SetMass(float mass)
 {
 	m_mass = mass;
 	if(IsStatic())
 		return;
 	ApplyMass(mass);
 }
-void  pragma::physics::RigidPhysObj::SetLinearFactor(const Vector3 &factor)
+void pragma::physics::RigidPhysObj::SetLinearFactor(const Vector3 &factor)
 {
 	for(auto it = m_rigidBodies.begin(); it != m_rigidBodies.end(); ++it) {
 		auto &hBody = *it;
@@ -139,7 +139,7 @@ void  pragma::physics::RigidPhysObj::SetLinearFactor(const Vector3 &factor)
 			hBody->GetRigidBody()->SetLinearFactor(factor);
 	}
 }
-void  pragma::physics::RigidPhysObj::SetAngularFactor(const Vector3 &factor)
+void pragma::physics::RigidPhysObj::SetAngularFactor(const Vector3 &factor)
 {
 	for(auto it = m_rigidBodies.begin(); it != m_rigidBodies.end(); ++it) {
 		auto &hBody = *it;
@@ -147,14 +147,14 @@ void  pragma::physics::RigidPhysObj::SetAngularFactor(const Vector3 &factor)
 			hBody->GetRigidBody()->SetAngularFactor(factor);
 	}
 }
-Vector3  pragma::physics::RigidPhysObj::GetLinearFactor() const
+Vector3 pragma::physics::RigidPhysObj::GetLinearFactor() const
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
 		return Vector3(0.f, 0.f, 0.f);
 	return body->GetLinearFactor();
 }
-Vector3  pragma::physics::RigidPhysObj::GetAngularFactor() const
+Vector3 pragma::physics::RigidPhysObj::GetAngularFactor() const
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
@@ -162,70 +162,70 @@ Vector3  pragma::physics::RigidPhysObj::GetAngularFactor() const
 	return body->GetAngularFactor();
 }
 
-void  pragma::physics::RigidPhysObj::ApplyForce(const Vector3 &force)
+void pragma::physics::RigidPhysObj::ApplyForce(const Vector3 &force)
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
 		return;
 	body->ApplyForce(force);
 }
-void  pragma::physics::RigidPhysObj::ApplyForce(const Vector3 &force, const Vector3 &relPos)
+void pragma::physics::RigidPhysObj::ApplyForce(const Vector3 &force, const Vector3 &relPos)
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
 		return;
 	body->ApplyForce(force, relPos);
 }
-void  pragma::physics::RigidPhysObj::ApplyImpulse(const Vector3 &impulse)
+void pragma::physics::RigidPhysObj::ApplyImpulse(const Vector3 &impulse)
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
 		return;
 	body->ApplyImpulse(impulse);
 }
-void  pragma::physics::RigidPhysObj::ApplyImpulse(const Vector3 &impulse, const Vector3 &relPos)
+void pragma::physics::RigidPhysObj::ApplyImpulse(const Vector3 &impulse, const Vector3 &relPos)
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
 		return;
 	body->ApplyImpulse(impulse, relPos);
 }
-void  pragma::physics::RigidPhysObj::ApplyTorque(const Vector3 &torque)
+void pragma::physics::RigidPhysObj::ApplyTorque(const Vector3 &torque)
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
 		return;
 	body->ApplyTorque(torque);
 }
-void  pragma::physics::RigidPhysObj::ApplyTorqueImpulse(const Vector3 &torque)
+void pragma::physics::RigidPhysObj::ApplyTorqueImpulse(const Vector3 &torque)
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
 		return;
 	body->ApplyTorqueImpulse(torque);
 }
-void  pragma::physics::RigidPhysObj::ClearForces()
+void pragma::physics::RigidPhysObj::ClearForces()
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
 		return;
 	body->ClearForces();
 }
-Vector3  pragma::physics::RigidPhysObj::GetTotalForce() const
+Vector3 pragma::physics::RigidPhysObj::GetTotalForce() const
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
 		return Vector3(0.f, 0.f, 0.f);
 	return body->GetTotalForce();
 }
-Vector3  pragma::physics::RigidPhysObj::GetTotalTorque() const
+Vector3 pragma::physics::RigidPhysObj::GetTotalTorque() const
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
 		return Vector3(0.f, 0.f, 0.f);
 	return body->GetTotalTorque();
 }
-void  pragma::physics::RigidPhysObj::SetSleepingThresholds(float linear, float angular)
+void pragma::physics::RigidPhysObj::SetSleepingThresholds(float linear, float angular)
 {
 	for(auto &hBody : m_rigidBodies) {
 		if(hBody.IsValid() == false)
@@ -233,14 +233,14 @@ void  pragma::physics::RigidPhysObj::SetSleepingThresholds(float linear, float a
 		hBody->SetSleepingThresholds(linear, angular);
 	}
 }
-float  pragma::physics::RigidPhysObj::GetLinearSleepingThreshold() const
+float pragma::physics::RigidPhysObj::GetLinearSleepingThreshold() const
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
 		return 0.f;
 	return body->GetLinearSleepingThreshold();
 }
-float  pragma::physics::RigidPhysObj::GetAngularSleepingThreshold() const
+float pragma::physics::RigidPhysObj::GetAngularSleepingThreshold() const
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
@@ -248,8 +248,8 @@ float  pragma::physics::RigidPhysObj::GetAngularSleepingThreshold() const
 	return body->GetAngularSleepingThreshold();
 }
 
-bool  pragma::physics::RigidPhysObj::IsStatic() const { return m_bStatic; }
-void  pragma::physics::RigidPhysObj::SetStatic(bool b)
+bool pragma::physics::RigidPhysObj::IsStatic() const { return m_bStatic; }
+void pragma::physics::RigidPhysObj::SetStatic(bool b)
 {
 	m_bStatic = b;
 	for(unsigned int i = 0; i < m_rigidBodies.size(); i++) {
@@ -263,16 +263,16 @@ void  pragma::physics::RigidPhysObj::SetStatic(bool b)
 	else
 		ApplyMass(m_mass);*/
 }
-bool  pragma::physics::RigidPhysObj::IsRigid() const { return true; }
-void  pragma::physics::RigidPhysObj::AddCollisionObject(ICollisionObject &o)
+bool pragma::physics::RigidPhysObj::IsRigid() const { return true; }
+void pragma::physics::RigidPhysObj::AddCollisionObject(ICollisionObject &o)
 {
 	if(o.IsRigid() == false)
 		return;
 	PhysObj::AddCollisionObject(o);
 	m_rigidBodies.push_back(pragma::util::shared_handle_cast<IBase, IRigidBody>(o.ClaimOwnership()));
 }
-Vector3  pragma::physics::RigidPhysObj::GetLinearVelocity() const { return m_velocity; }
-void  pragma::physics::RigidPhysObj::SetLinearVelocity(const Vector3 &vel)
+Vector3 pragma::physics::RigidPhysObj::GetLinearVelocity() const { return m_velocity; }
+void pragma::physics::RigidPhysObj::SetLinearVelocity(const Vector3 &vel)
 {
 	for(unsigned int i = 0; i < m_rigidBodies.size(); i++) {
 		auto &body = m_rigidBodies[i];
@@ -282,14 +282,14 @@ void  pragma::physics::RigidPhysObj::SetLinearVelocity(const Vector3 &vel)
 		}
 	}
 }
-Vector3  pragma::physics::RigidPhysObj::GetAngularVelocity() const
+Vector3 pragma::physics::RigidPhysObj::GetAngularVelocity() const
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
 		return Vector3(0.f, 0.f, 0.f);
 	return body->GetAngularVelocity();
 }
-void  pragma::physics::RigidPhysObj::SetAngularVelocity(const Vector3 &vel)
+void pragma::physics::RigidPhysObj::SetAngularVelocity(const Vector3 &vel)
 {
 	for(unsigned int i = 0; i < m_rigidBodies.size(); i++) {
 		auto &body = m_rigidBodies[i];
@@ -299,7 +299,7 @@ void  pragma::physics::RigidPhysObj::SetAngularVelocity(const Vector3 &vel)
 		}
 	}
 }
-void  pragma::physics::RigidPhysObj::PutToSleep()
+void pragma::physics::RigidPhysObj::PutToSleep()
 {
 	for(unsigned int i = 0; i < m_rigidBodies.size(); i++) {
 		auto &body = m_rigidBodies[i];
@@ -307,7 +307,7 @@ void  pragma::physics::RigidPhysObj::PutToSleep()
 			body->PutToSleep();
 	}
 }
-void  pragma::physics::RigidPhysObj::WakeUp()
+void pragma::physics::RigidPhysObj::WakeUp()
 {
 	for(unsigned int i = 0; i < m_rigidBodies.size(); i++) {
 		auto &body = m_rigidBodies[i];
@@ -315,12 +315,12 @@ void  pragma::physics::RigidPhysObj::WakeUp()
 			body->WakeUp();
 	}
 }
-bool  pragma::physics::RigidPhysObj::IsSleeping() const
+bool pragma::physics::RigidPhysObj::IsSleeping() const
 {
 	auto *body = GetRigidBody();
 	if(body == nullptr)
 		return true;
 	return body->IsAsleep();
 }
-void  pragma::physics::RigidPhysObj::OnSleep() { PhysObj::OnSleep(); }
-void  pragma::physics::RigidPhysObj::OnWake() { PhysObj::OnWake(); }
+void pragma::physics::RigidPhysObj::OnSleep() { PhysObj::OnSleep(); }
+void pragma::physics::RigidPhysObj::OnWake() { PhysObj::OnWake(); }

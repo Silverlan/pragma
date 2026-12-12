@@ -19,5 +19,5 @@ export import :console.output;
 export import :console.spdlog_anycolor_sink;
 
 export namespace pragma::console {
-    PR_EXPORT void register_shared_convars(ConVarMap &map);
+	PR_EXPORT void register_shared_convars(ConVarMap &map);
 }

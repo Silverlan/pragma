@@ -24,7 +24,7 @@ export namespace pragma::gui::types {
 		bool m_bKeyPressed;
 		WIHandle m_hMouseTrap;
 		virtual void OnTextChanged(const string::Utf8String &text, bool changedByUser) override;
-	    virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
+		virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
 		void ApplyKey(platform::Key key);
 	};
 };

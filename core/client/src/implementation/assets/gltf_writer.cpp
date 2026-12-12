@@ -712,9 +712,7 @@ bool pragma::asset::GLTFWriter::Export(std::string &outErrMsg, const std::string
 				intensity *= colMax;
 			}
 			auto lightType = (lightSource.type == LightSource::Type::Spot) ? LightType::Spot : (lightSource.type == LightSource::Type::Directional) ? LightType::Directional : LightType::Point;
-			intensity = (lightType == LightType::Spot) ? ulighting::cycles::lumen_to_watt_spot(intensity, color, outerConeAngle)
-			  : (lightType == LightType::Point)        ? ulighting::cycles::lumen_to_watt_point(intensity, color)
-			                                                   : ulighting::cycles::lumen_to_watt_area(intensity, color);
+			intensity = (lightType == LightType::Spot) ? ulighting::cycles::lumen_to_watt_spot(intensity, color, outerConeAngle) : (lightType == LightType::Point) ? ulighting::cycles::lumen_to_watt_point(intensity, color) : ulighting::cycles::lumen_to_watt_area(intensity, color);
 
 			auto lightName = lightSource.name;
 			if(lightName.empty())

@@ -282,8 +282,8 @@ export {
 
 			// Animations
 			void TransformBoneFrames(std::vector<math::Transform> &bonePoses, std::vector<Vector3> *boneScales, animation::Animation &anim, Frame *frameBlend, bool bAdd = true);
-			void TransformBoneFrames(std::vector<math::Transform> &tgt, std::vector<Vector3> *boneScales, const std::shared_ptr<animation::Animation> &baseAnim, const std::shared_ptr<animation::Animation> &anim, std::vector<math::Transform> &add,
-			  std::vector<Vector3> *addScales, bool bAdd = true);
+			void TransformBoneFrames(std::vector<math::Transform> &tgt, std::vector<Vector3> *boneScales, const std::shared_ptr<animation::Animation> &baseAnim, const std::shared_ptr<animation::Animation> &anim, std::vector<math::Transform> &add, std::vector<Vector3> *addScales,
+			  bool bAdd = true);
 			//
 
 			std::unordered_map<uint32_t, AnimationSlotInfo> m_animSlots = {};

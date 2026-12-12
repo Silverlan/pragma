@@ -64,7 +64,8 @@ void pragma::util::set_mounted_game_priority(const std::string &game, int32_t pr
 }
 
 static bool port_model(pragma::NetworkState *nw, const std::string &path, std::string mdlName, const std::string &formatName,
-  std::function<bool(pragma::NetworkState *, const std::function<std::shared_ptr<pragma::asset::Model>()> &, const std::function<bool(const std::shared_ptr<pragma::asset::Model> &, const std::string &, const std::string &)> &, const std::string &, const std::string &, std::ostream *)> ptrConvertModel)
+  std::function<bool(pragma::NetworkState *, const std::function<std::shared_ptr<pragma::asset::Model>()> &, const std::function<bool(const std::shared_ptr<pragma::asset::Model> &, const std::string &, const std::string &)> &, const std::string &, const std::string &, std::ostream *)>
+    ptrConvertModel)
 {
 	if(nw->IsGameActive() == false || pragma::Engine::Get()->ShouldMountExternalGameResources() == false)
 		return false;
@@ -171,9 +172,9 @@ bool pragma::util::port_hl2_model(NetworkState *nw, const std::string &path, std
 	return port_model(nw, path, mdlName, "HL2", ptrConvertModel);
 }
 
-bool pragma::util::port_hl2_smd(NetworkState &nw, asset::Model &mdl,fs::VFilePtr &f, const std::string &animName, bool isCollisionMesh, std::vector<std::string> &outTextures)
+bool pragma::util::port_hl2_smd(NetworkState &nw, asset::Model &mdl, fs::VFilePtr &f, const std::string &animName, bool isCollisionMesh, std::vector<std::string> &outTextures)
 {
-	static auto *ptrConvertSmd = reinterpret_cast<bool (*)(NetworkState &, asset::Model &,fs::VFilePtr &, const std::string &, bool, std::vector<std::string> &)>(impl::get_module_func(&nw, "convert_smd"));
+	static auto *ptrConvertSmd = reinterpret_cast<bool (*)(NetworkState &, asset::Model &, fs::VFilePtr &, const std::string &, bool, std::vector<std::string> &)>(impl::get_module_func(&nw, "convert_smd"));
 	if(ptrConvertSmd == nullptr)
 		return false;
 	auto lockWatcher = nw.GetResourceWatcher().ScopeLock();

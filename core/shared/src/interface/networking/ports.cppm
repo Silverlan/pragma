@@ -11,11 +11,13 @@ export import std;
 
 export namespace pragma::networking {
 #ifdef WINDOWS_CLANG_COMPILER_FIX
-	DLLNETWORK const std::string &DEFAULT_PORT_TCP {
+	DLLNETWORK const std::string &DEFAULT_PORT_TCP
+	{
 		std::string str = "29150";
 		return str;
 	}
-	DLLNETWORK const std::string &DEFAULT_PORT_UDP {
+	DLLNETWORK const std::string &DEFAULT_PORT_UDP
+	{
 		std::string str = "29150";
 		return str;
 	}

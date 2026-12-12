@@ -77,16 +77,16 @@ void pragma::MetaRigComponent::RegisterMembers(EntityComponentManager &component
 		memberInfoPose.userIndex = i;
 		memberInfoPose.SetFlag(ComponentMemberFlags::HideInInterface);
 		memberInfoPose.AddTypeMetaData(coordMetaData);
+		memberInfoPose.SetGetterFunction<MetaRigComponent, math::ScaledTransform, static_cast<void (*)(const ComponentMemberInfo &, MetaRigComponent &, math::ScaledTransform &)>([](const ComponentMemberInfo &memberInfo, MetaRigComponent &component, math::ScaledTransform &outValue) {
+			if(!component.GetBonePose(static_cast<animation::MetaRigBoneType>(memberInfo.userIndex), outValue)) {
+				outValue = {};
+				return;
+			}
+		})>();
 		memberInfoPose
-		  .SetGetterFunction<MetaRigComponent, math::ScaledTransform, static_cast<void (*)(const ComponentMemberInfo &, MetaRigComponent &, math::ScaledTransform &)>([](const ComponentMemberInfo &memberInfo, MetaRigComponent &component, math::ScaledTransform &outValue) {
-			  if(!component.GetBonePose(static_cast<animation::MetaRigBoneType>(memberInfo.userIndex), outValue)) {
-				  outValue = {};
-				  return;
-			  }
+		  .SetSetterFunction<MetaRigComponent, math::ScaledTransform, static_cast<void (*)(const ComponentMemberInfo &, MetaRigComponent &, const math::ScaledTransform &)>([](const ComponentMemberInfo &memberInfo, MetaRigComponent &component, const math::ScaledTransform &value) {
+			  component.SetBonePose(static_cast<animation::MetaRigBoneType>(memberInfo.userIndex), value);
 		  })>();
-		memberInfoPose.SetSetterFunction<MetaRigComponent, math::ScaledTransform,
-		  static_cast<void (*)(const ComponentMemberInfo &, MetaRigComponent &, const math::ScaledTransform &)>(
-		    [](const ComponentMemberInfo &memberInfo, MetaRigComponent &component, const math::ScaledTransform &value) { component.SetBonePose(static_cast<animation::MetaRigBoneType>(memberInfo.userIndex), value); })>();
 
 		auto memberInfoPos = ComponentMemberInfo::CreateDummy();
 		memberInfoPos.SetName("bone/" + name + "/position");
@@ -120,9 +120,8 @@ void pragma::MetaRigComponent::RegisterMembers(EntityComponentManager &component
 				return;
 			}
 		})>();
-		memberInfoRot.SetSetterFunction<MetaRigComponent, Quat, static_cast<void (*)(const ComponentMemberInfo &, MetaRigComponent &, const Quat &)>([](const ComponentMemberInfo &memberInfo, MetaRigComponent &component, const Quat &value) {
-			component.SetBoneRot(static_cast<animation::MetaRigBoneType>(memberInfo.userIndex), value);
-		})>();
+		memberInfoRot.SetSetterFunction<MetaRigComponent, Quat,
+		  static_cast<void (*)(const ComponentMemberInfo &, MetaRigComponent &, const Quat &)>([](const ComponentMemberInfo &memberInfo, MetaRigComponent &component, const Quat &value) { component.SetBoneRot(static_cast<animation::MetaRigBoneType>(memberInfo.userIndex), value); })>();
 
 		auto memberInfoScale = memberInfoPos;
 		memberInfoScale.SetName("bone/" + name + "/scale");

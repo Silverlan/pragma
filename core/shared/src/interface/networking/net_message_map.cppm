@@ -16,14 +16,14 @@ export {
 	namespace pragma::networking {
 		using ServerClientHandle = void *;
 		class DLLNETWORK SVNetMessage {
-		public:
+		  public:
 			using Handler = void (*)(ServerClientHandle, NetPacket);
 			Handler handler;
 			unsigned int ID;
 		};
 
 		class DLLNETWORK CLNetMessage {
-		public:
+		  public:
 			using Handler = void (*)(NetPacket);
 			Handler handler;
 			unsigned int ID;
@@ -131,7 +131,6 @@ export {
 
 		using ClientMessageMap = NetMessageMap<CLNetMessage>;
 		using ServerMessageMap = NetMessageMap<SVNetMessage>;
-
 
 		DLLNETWORK ClientMessageMap *get_client_message_map();
 		DLLNETWORK ServerMessageMap *get_server_message_map();

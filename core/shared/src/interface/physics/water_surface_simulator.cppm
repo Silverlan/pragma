@@ -10,16 +10,16 @@ export import pragma.math;
 
 export namespace pragma::physics {
 	class DLLNETWORK PhysWaterSurfaceSimulator : public std::enable_shared_from_this<PhysWaterSurfaceSimulator> {
-	public:
+	  public:
 #pragma pack(push, 1)
 		class DLLNETWORK Particle {
-		private:
+		  private:
 			std::array<uint32_t, 4> m_neighbors = {std::numeric_limits<uint32_t>::max(), std::numeric_limits<uint32_t>::max(), std::numeric_limits<uint32_t>::max(), std::numeric_limits<uint32_t>::max()};
 			float m_height = 0.f;
 			float m_oldHeight = 0.f;
 			float m_targetHeight = 0.f;
 			float m_velocity = 0.f;
-		public:
+		  public:
 			float GetHeight() const;
 			void SetHeight(float height);
 			float GetOldHeight() const;
@@ -78,7 +78,7 @@ export namespace pragma::physics {
 		// Not safe to call, unless particle heights were locked!
 		Vector3 CalcParticlePosition(std::size_t ptIdx) const;
 		bool CalcPointSurfaceIntersection(const Vector3 &origin, Vector3 &intersection) const;
-	protected:
+	  protected:
 #pragma pack(push, 1)
 		struct DLLNETWORK SurfaceInfo {
 			Vector3 origin = {};

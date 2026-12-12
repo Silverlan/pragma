@@ -10,9 +10,9 @@ export import pragma.math;
 
 export namespace pragma::math {
 	class DLLNETWORK IcoSphere {
-	private:
+	  private:
 		IcoSphere() = delete;
-	public:
+	  public:
 		static void Create(const Vector3 &origin, float radius, std::vector<Vector3> &verts, std::vector<uint16_t> &indices, uint32_t recursionLevel = 1);
 		static void Create(const Vector3 &origin, float radius, std::vector<Vector3> &verts, uint32_t recursionLevel = 1);
 	};

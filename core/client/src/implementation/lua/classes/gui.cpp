@@ -279,19 +279,16 @@ void Lua::WIBase::register_class(luabind::class_<pragma::gui::types::WIBase> &cl
 	classDef.def("SetMaxWidth", &pragma::gui::types::WIBase::SetMaxWidth, luabind::return_self {});
 	classDef.def("SetMaxHeight", &pragma::gui::types::WIBase::SetMaxHeight, luabind::return_self {});
 	classDef.def("SetMaxSize", &pragma::gui::types::WIBase::SetMaxSize, luabind::return_self {});
-	classDef.def("SetMinSize", +[](pragma::gui::types::WIBase &el, int32_t x, int32_t y) {
-		el.SetMinSize(::Vector2i {x, y});
-	}, luabind::return_self {});
-	classDef.def("SetMaxSize", +[](pragma::gui::types::WIBase &el, int32_t x, int32_t y) {
-		el.SetMaxSize(::Vector2i {x, y});
-	}, luabind::return_self {});
+	classDef.def("SetMinSize", +[](pragma::gui::types::WIBase &el, int32_t x, int32_t y) { el.SetMinSize(::Vector2i {x, y}); }, luabind::return_self {});
+	classDef.def("SetMaxSize", +[](pragma::gui::types::WIBase &el, int32_t x, int32_t y) { el.SetMaxSize(::Vector2i {x, y}); }, luabind::return_self {});
 
 	classDef.def("SetColor", &SetColor, luabind::return_self {});
 	classDef.def("SetColorRGB", static_cast<void (*)(lua::State *, pragma::gui::types::WIBase &, const ::Color &)>([](lua::State *l, pragma::gui::types::WIBase &hPanel, const ::Color &color) {
 		auto vCol = color.ToVector4();
 		vCol.a = hPanel.GetAlpha();
 		hPanel.SetColor(vCol);
-	}), luabind::return_self {});
+	}),
+	  luabind::return_self {});
 	classDef.def("GetAlpha", &GetAlpha);
 	classDef.def("SetAlpha", &SetAlpha, luabind::return_self {});
 	classDef.def("GetWidth", &pragma::gui::types::WIBase::GetWidth);
@@ -993,7 +990,8 @@ void Lua::WIText::register_class(luabind::class_<pragma::gui::types::WIText, pra
 			hPanel.SetTagArgument(label, argIdx, arg);
 			Lua::Push<CallbackHandle>(l, arg);
 		}
-	}), luabind::return_self {});
+	}),
+	  luabind::return_self {});
 	classDef.def("SetTagsEnabled", &pragma::gui::types::WIText::SetTagsEnabled, luabind::return_self {});
 	classDef.def("AreTagsEnabled", &pragma::gui::types::WIText::AreTagsEnabled);
 	classDef.def("PopFrontLine", &pragma::gui::types::WIText::PopFrontLine);

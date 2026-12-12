@@ -28,14 +28,13 @@ void Lua::PhysContact::register_class(lua::State *l, luabind::module_ &mod)
 	auto classDef = luabind::class_<pragma::physics::ContactInfo>("ContactInfo");
 	classDef.property("GetContactPointCount", static_cast<uint32_t (*)(lua::State *, pragma::physics::ContactInfo &)>([](lua::State *l, pragma::physics::ContactInfo &contactInfo) -> uint32_t { return contactInfo.contactPoints.size(); }));
 	classDef.property("GetContactPoint", static_cast<pragma::physics::ContactPoint (*)(lua::State *, pragma::physics::ContactInfo &, uint32_t)>([](lua::State *l, pragma::physics::ContactInfo &contactInfo, uint32_t index) { return contactInfo.contactPoints.at(index); }));
-	classDef.property("GetContactPoints",
-	  static_cast<luabind::tableT<pragma::physics::ContactPoint> (*)(lua::State *, pragma::physics::ContactInfo &, uint32_t)>([](lua::State *l, pragma::physics::ContactInfo &contactInfo, uint32_t index) -> luabind::tableT<pragma::physics::ContactPoint> {
-		  auto t = luabind::newtable(l);
-		  auto idx = 1;
-		  for(auto &p : contactInfo.contactPoints)
-			  t[idx++] = p;
-		  return t;
-	  }));
+	classDef.property("GetContactPoints", static_cast<luabind::tableT<pragma::physics::ContactPoint> (*)(lua::State *, pragma::physics::ContactInfo &, uint32_t)>([](lua::State *l, pragma::physics::ContactInfo &contactInfo, uint32_t index) -> luabind::tableT<pragma::physics::ContactPoint> {
+		auto t = luabind::newtable(l);
+		auto idx = 1;
+		for(auto &p : contactInfo.contactPoints)
+			t[idx++] = p;
+		return t;
+	}));
 	classDef.property("shape0", static_cast<luabind::optional<pragma::physics::IShape> (*)(lua::State *, pragma::physics::ContactInfo &)>([](lua::State *l, pragma::physics::ContactInfo &contactInfo) -> luabind::optional<pragma::physics::IShape> {
 		if(contactInfo.shape0.expired())
 			return nil;

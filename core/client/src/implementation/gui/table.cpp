@@ -305,10 +305,10 @@ void pragma::gui::types::WITable::SetSelectable(SelectableMode mode)
 		static_cast<WITableRow *>(hRow.get())->Deselect();
 	}
 
-	for (auto &row : m_rows) {
-		if (!row.IsValid())
+	for(auto &row : m_rows) {
+		if(!row.IsValid())
 			continue;
-		UpdateRowStyle(*static_cast<WITableRow*>(row.get()));
+		UpdateRowStyle(*static_cast<WITableRow *>(row.get()));
 	}
 }
 void pragma::gui::types::WITable::UpdateRowStyle(WITableRow &row)
@@ -589,7 +589,7 @@ void pragma::gui::types::WITableRow::DetachCell(uint32_t colId)
 	if(colId >= numCells)
 		return;
 	if(m_cells[colId].IsValid())
-		static_cast<WITableCell*>(m_cells[colId].get())->SetRow(this);
+		static_cast<WITableCell *>(m_cells[colId].get())->SetRow(this);
 	if(colId == numCells - 1) {
 		m_cells.erase(m_cells.end() - 1);
 		return;
@@ -600,7 +600,7 @@ void pragma::gui::types::WITableRow::AttachCell(uint32_t colid, const WITableCel
 {
 	if(colid >= m_cells.size())
 		SetCellCount(colid + 1);
-	const_cast<WITableCell&>(cell).SetRow(this);
+	const_cast<WITableCell &>(cell).SetRow(this);
 	m_cells[colid] = cell.GetHandle();
 }
 void pragma::gui::types::WITableRow::SetCellWidth(unsigned int col, int width)
@@ -631,7 +631,7 @@ pragma::gui::types::WITableCell *pragma::gui::types::WITableRow::GetCell(unsigne
 }
 void pragma::gui::types::WITableRow::SetTable(WITable *table) { m_table = table ? table->GetHandle() : WIHandle {}; }
 
-pragma::gui::types::WITable *pragma::gui::types::WITableRow::GetTable() { return static_cast<WITable*>(m_table.get()); }
+pragma::gui::types::WITable *pragma::gui::types::WITableRow::GetTable() { return static_cast<WITable *>(m_table.get()); }
 void pragma::gui::types::WITableRow::Select()
 {
 	if(m_bSelected == true)
@@ -834,7 +834,7 @@ void pragma::gui::types::WITableCell::DoUpdate()
 	WIContainer::DoUpdate();
 }
 void pragma::gui::types::WITableCell::SetRow(WITableRow *row) { m_row = row ? row->GetHandle() : WIHandle {}; }
-pragma::gui::types::WITableRow *pragma::gui::types::WITableCell::GetRow() { return static_cast<WITableRow*>(m_row.get()); }
+pragma::gui::types::WITableRow *pragma::gui::types::WITableCell::GetRow() { return static_cast<WITableRow *>(m_row.get()); }
 
 void pragma::gui::types::WITableCell::SetRowSpan(int32_t span)
 {

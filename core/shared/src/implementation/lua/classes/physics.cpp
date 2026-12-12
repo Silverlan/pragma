@@ -31,10 +31,12 @@ namespace Lua {
 		static std::shared_ptr<pragma::physics::IShape> create_heightfield_terrain_shape(pragma::physics::IEnvironment *env, float width, float length, float maxHeight, float upAxis, pragma::physics::IMaterial &material);
 		static pragma::util::TSharedHandle<pragma::physics::IGhostObject> create_ghost_object(pragma::physics::IEnvironment *env, pragma::physics::IShape &shape);
 		static pragma::util::TSharedHandle<pragma::physics::ICollisionObject> create_plane(pragma::physics::IEnvironment *env, const Vector3 &n, double d, pragma::physics::IMaterial &material);
-		static pragma::util::TSharedHandle<pragma::physics::IFixedConstraint> create_fixed_constraint(pragma::physics::IEnvironment *env, pragma::physics::IRigidBody &bodyA, const Vector3 &pivotA, const Quat &rotA, pragma::physics::IRigidBody &bodyB, const Vector3 &pivotB, const Quat &rotB);
+		static pragma::util::TSharedHandle<pragma::physics::IFixedConstraint> create_fixed_constraint(pragma::physics::IEnvironment *env, pragma::physics::IRigidBody &bodyA, const Vector3 &pivotA, const Quat &rotA, pragma::physics::IRigidBody &bodyB, const Vector3 &pivotB,
+		  const Quat &rotB);
 		static pragma::util::TSharedHandle<pragma::physics::IBallSocketConstraint> create_ball_socket_constraint(pragma::physics::IEnvironment *env, pragma::physics::IRigidBody &bodyA, const Vector3 &pivotA, pragma::physics::IRigidBody &bodyB, const Vector3 &pivotB);
 		static pragma::util::TSharedHandle<pragma::physics::IHingeConstraint> create_hinge_constraint(pragma::physics::IEnvironment *env, pragma::physics::IRigidBody &bodyA, const Vector3 &pivotA, pragma::physics::IRigidBody &bodyB, const Vector3 &pivotB, const Vector3 &axis);
-		static pragma::util::TSharedHandle<pragma::physics::ISliderConstraint> create_slider_constraint(pragma::physics::IEnvironment *env, pragma::physics::IRigidBody &bodyA, const Vector3 &pivotA, const Quat &rotA, pragma::physics::IRigidBody &bodyB, const Vector3 &pivotB, const Quat &rotB);
+		static pragma::util::TSharedHandle<pragma::physics::ISliderConstraint> create_slider_constraint(pragma::physics::IEnvironment *env, pragma::physics::IRigidBody &bodyA, const Vector3 &pivotA, const Quat &rotA, pragma::physics::IRigidBody &bodyB, const Vector3 &pivotB,
+		  const Quat &rotB);
 		static pragma::util::TSharedHandle<pragma::physics::IConeTwistConstraint> create_cone_twist_constraint(pragma::physics::IEnvironment *env, pragma::physics::IRigidBody &bodyA, const Vector3 &pivotA, const Quat &rotA, pragma::physics::IRigidBody &bodyB, const Vector3 &pivotB,
 		  const Quat &rotB);
 		static pragma::util::TSharedHandle<pragma::physics::IDoFConstraint> create_DoF_constraint(pragma::physics::IEnvironment *env, pragma::physics::IRigidBody &bodyA, const Vector3 &pivotA, const Quat &rotA, pragma::physics::IRigidBody &bodyB, const Vector3 &pivotB, const Quat &rotB);
@@ -104,8 +106,9 @@ void Lua::physenv::register_library(Interface &lua)
 			      return nullptr;
 		      return env->CreateVehicle(vhcCreateInfo);
 	      })),
-	  luabind::def("get_surface_material", static_cast<pragma::physics::SurfaceMaterial *(pragma::Game::*)(const std::string &)>(&pragma::Game::GetSurfaceMaterial)), luabind::def("get_surface_material", static_cast<pragma::physics::SurfaceMaterial *(pragma::Game::*)(uint32_t)>(&pragma::Game::GetSurfaceMaterial)),
-	  luabind::def("get_surface_materials", get_surface_materials), luabind::def("get_generic_material", static_cast<pragma::physics::IMaterial *(*)(pragma::physics::IEnvironment *)>([](pragma::physics::IEnvironment *env) -> pragma::physics::IMaterial * {
+	  luabind::def("get_surface_material", static_cast<pragma::physics::SurfaceMaterial *(pragma::Game::*)(const std::string &)>(&pragma::Game::GetSurfaceMaterial)),
+	  luabind::def("get_surface_material", static_cast<pragma::physics::SurfaceMaterial *(pragma::Game::*)(uint32_t)>(&pragma::Game::GetSurfaceMaterial)), luabind::def("get_surface_materials", get_surface_materials),
+	  luabind::def("get_generic_material", static_cast<pragma::physics::IMaterial *(*)(pragma::physics::IEnvironment *)>([](pragma::physics::IEnvironment *env) -> pragma::physics::IMaterial * {
 		  if(env == nullptr)
 			  return nullptr;
 		  return &env->GetGenericMaterial();
@@ -122,13 +125,15 @@ void Lua::physenv::register_library(Interface &lua)
 
 	RegisterLibraryEnums(l, libName,
 	  {{"TYPE_NONE", pragma::math::to_integral(pragma::physics::PhysicsType::None)}, {"TYPE_DYNAMIC", pragma::math::to_integral(pragma::physics::PhysicsType::Dynamic)}, {"TYPE_STATIC", pragma::math::to_integral(pragma::physics::PhysicsType::Static)},
-	    {"TYPE_BOXCONTROLLER", pragma::math::to_integral(pragma::physics::PhysicsType::BoxController)}, {"TYPE_CAPSULECONTROLLER", pragma::math::to_integral(pragma::physics::PhysicsType::CapsuleController)}, {"TYPE_SOFTBODY", pragma::math::to_integral(pragma::physics::PhysicsType::SoftBody)},
+	    {"TYPE_BOXCONTROLLER", pragma::math::to_integral(pragma::physics::PhysicsType::BoxController)}, {"TYPE_CAPSULECONTROLLER", pragma::math::to_integral(pragma::physics::PhysicsType::CapsuleController)},
+	    {"TYPE_SOFTBODY", pragma::math::to_integral(pragma::physics::PhysicsType::SoftBody)},
 
 	    {"COLLISIONMASK_NONE", pragma::math::to_integral(pragma::physics::CollisionMask::None)}, {"COLLISIONMASK_STATIC", pragma::math::to_integral(pragma::physics::CollisionMask::Static)}, {"COLLISIONMASK_DYNAMIC", pragma::math::to_integral(pragma::physics::CollisionMask::Dynamic)},
 	    {"COLLISIONMASK_GENERIC", pragma::math::to_integral(pragma::physics::CollisionMask::Generic)}, {"COLLISIONMASK_PLAYER", pragma::math::to_integral(pragma::physics::CollisionMask::Player)}, {"COLLISIONMASK_NPC", pragma::math::to_integral(pragma::physics::CollisionMask::NPC)},
 	    {"COLLISIONMASK_VEHICLE", pragma::math::to_integral(pragma::physics::CollisionMask::Vehicle)}, {"COLLISIONMASK_ITEM", pragma::math::to_integral(pragma::physics::CollisionMask::Item)}, {"COLLISIONMASK_ALL", pragma::math::to_integral(pragma::physics::CollisionMask::All)},
-	    {"COLLISIONMASK_DEFAULT", pragma::math::to_integral(pragma::physics::CollisionMask::Default)}, {"COLLISIONMASK_PARTICLE", pragma::math::to_integral(pragma::physics::CollisionMask::Particle)}, {"COLLISIONMASK_CHARACTER", pragma::math::to_integral(pragma::physics::CollisionMask::Character)},
-	    {"COLLISIONMASK_TRIGGER", pragma::math::to_integral(pragma::physics::CollisionMask::Trigger)}, {"COLLISIONMASK_WATER", pragma::math::to_integral(pragma::physics::CollisionMask::Water)}, {"COLLISIONMASK_WATER_SURFACE", pragma::math::to_integral(pragma::physics::CollisionMask::WaterSurface)},
+	    {"COLLISIONMASK_DEFAULT", pragma::math::to_integral(pragma::physics::CollisionMask::Default)}, {"COLLISIONMASK_PARTICLE", pragma::math::to_integral(pragma::physics::CollisionMask::Particle)},
+	    {"COLLISIONMASK_CHARACTER", pragma::math::to_integral(pragma::physics::CollisionMask::Character)}, {"COLLISIONMASK_TRIGGER", pragma::math::to_integral(pragma::physics::CollisionMask::Trigger)},
+	    {"COLLISIONMASK_WATER", pragma::math::to_integral(pragma::physics::CollisionMask::Water)}, {"COLLISIONMASK_WATER_SURFACE", pragma::math::to_integral(pragma::physics::CollisionMask::WaterSurface)},
 	    {"COLLISIONMASK_PLAYER_HITBOX", pragma::math::to_integral(pragma::physics::CollisionMask::PlayerHitbox)}, {"COLLISIONMASK_NPC_HITBOX", pragma::math::to_integral(pragma::physics::CollisionMask::NPCHitbox)},
 	    {"COLLISIONMASK_CHARACTER_HITBOX", pragma::math::to_integral(pragma::physics::CollisionMask::CharacterHitbox)}, {"COLLISIONMASK_ALL_HITBOX", pragma::math::to_integral(pragma::physics::CollisionMask::AllHitbox)},
 	    {"COLLISIONMASK_NO_COLLISION", pragma::math::to_integral(pragma::physics::CollisionMask::NoCollision)},
@@ -930,7 +935,8 @@ pragma::util::TSharedHandle<pragma::physics::IHingeConstraint> Lua::physenv::cre
 	return env->CreateHingeConstraint(bodyA, pivotA, bodyB, pivotB, axis);
 }
 
-pragma::util::TSharedHandle<pragma::physics::ISliderConstraint> Lua::physenv::create_slider_constraint(pragma::physics::IEnvironment *env, pragma::physics::IRigidBody &bodyA, const Vector3 &pivotA, const Quat &rotA, pragma::physics::IRigidBody &bodyB, const Vector3 &pivotB, const Quat &rotB)
+pragma::util::TSharedHandle<pragma::physics::ISliderConstraint> Lua::physenv::create_slider_constraint(pragma::physics::IEnvironment *env, pragma::physics::IRigidBody &bodyA, const Vector3 &pivotA, const Quat &rotA, pragma::physics::IRigidBody &bodyB, const Vector3 &pivotB,
+  const Quat &rotB)
 {
 	if(!env)
 		return nullptr;

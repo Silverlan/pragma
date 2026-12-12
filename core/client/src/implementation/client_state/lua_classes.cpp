@@ -320,7 +320,7 @@ static void register_shader_graph(lua::State *l, luabind::module_ &modShader)
 			  LOGGER_SG.debug("Failed to link output '{}' of node '{}' ({}) to input '{}' of node '{}' ({}): {}", outputName, graphNode.GetName(), graphNode->GetType(), inputName, linkTarget.GetName(), linkTarget->GetType(), err);
 		  return {res, err.empty() ? std::optional<std::string> {} : std::optional<std::string> {err}};
 	  });
-	defGraphNode.def("Disconnect", static_cast<bool (pragma::shadergraph::GraphNode ::*)(const std::string_view &)>(&pragma::shadergraph::GraphNode::Disconnect));
+	defGraphNode.def("Disconnect", static_cast<bool (pragma::shadergraph::GraphNode::*)(const std::string_view &)>(&pragma::shadergraph::GraphNode::Disconnect));
 	defGraphNode.def("IsOutputLinked", &pragma::shadergraph::GraphNode::IsOutputLinked);
 	defGraphNode.def("FindOutputIndex", &pragma::shadergraph::GraphNode::FindOutputIndex);
 	defGraphNode.def("FindInputIndex", &pragma::shadergraph::GraphNode::FindInputIndex);
@@ -343,17 +343,17 @@ static void register_shader_graph(lua::State *l, luabind::module_ &modShader)
 	modShader[defGraphNode];
 
 	auto defInputSocket = luabind::class_<pragma::shadergraph::InputSocket>("InputSocket");
-	defInputSocket.def("GetSocket", +[](const pragma::shadergraph::InputSocket &inputSocket) -> const pragma::shadergraph ::Socket * { return &inputSocket.GetSocket(); });
-	defInputSocket.def("GetNode", +[](const pragma::shadergraph::InputSocket &inputSocket) -> pragma::shadergraph ::GraphNode * { return inputSocket.parent; });
-	defInputSocket.def("GetLinkedOutput", +[](const pragma::shadergraph::InputSocket &inputSocket) -> pragma::shadergraph ::OutputSocket * { return inputSocket.link; });
+	defInputSocket.def("GetSocket", +[](const pragma::shadergraph::InputSocket &inputSocket) -> const pragma::shadergraph::Socket * { return &inputSocket.GetSocket(); });
+	defInputSocket.def("GetNode", +[](const pragma::shadergraph::InputSocket &inputSocket) -> pragma::shadergraph::GraphNode * { return inputSocket.parent; });
+	defInputSocket.def("GetLinkedOutput", +[](const pragma::shadergraph::InputSocket &inputSocket) -> pragma::shadergraph::OutputSocket * { return inputSocket.link; });
 	defInputSocket.def("ClearValue", &pragma::shadergraph::InputSocket::ClearValue);
 	defInputSocket.def("HasValue", &pragma::shadergraph::InputSocket::HasValue);
 	defInputSocket.def_readonly("socketIndex", &pragma::shadergraph::InputSocket::inputIndex);
 	modShader[defInputSocket];
 
 	auto defOutputSocket = luabind::class_<pragma::shadergraph::OutputSocket>("OutputSocket");
-	defOutputSocket.def("GetSocket", +[](const pragma::shadergraph::OutputSocket &outputSocket) -> const pragma::shadergraph ::Socket * { return &outputSocket.GetSocket(); });
-	defOutputSocket.def("GetNode", +[](const pragma::shadergraph::OutputSocket &outputSocket) -> pragma::shadergraph ::GraphNode * { return outputSocket.parent; });
+	defOutputSocket.def("GetSocket", +[](const pragma::shadergraph::OutputSocket &outputSocket) -> const pragma::shadergraph::Socket * { return &outputSocket.GetSocket(); });
+	defOutputSocket.def("GetNode", +[](const pragma::shadergraph::OutputSocket &outputSocket) -> pragma::shadergraph::GraphNode * { return outputSocket.parent; });
 	defOutputSocket.def("GetLinkedInputs", +[](const pragma::shadergraph::OutputSocket &outputSocket) -> std::vector<pragma::shadergraph::InputSocket *> { return outputSocket.links; });
 	defOutputSocket.def_readonly("socketIndex", &pragma::shadergraph::OutputSocket::outputIndex);
 	modShader[defOutputSocket];
@@ -385,9 +385,7 @@ void pragma::ClientState::RegisterSharedLuaClasses(Lua::Interface &lua, bool bGU
 {
 	auto &modEngine = lua.RegisterLibrary("engine");
 	auto defFontInfo = luabind::class_<gui::FontInfo>("FontInfo");
-	defFontInfo.def("GetName", +[](const gui::FontInfo &fontInfo) -> std::string {
-		return fontInfo.GetName();
-	});
+	defFontInfo.def("GetName", +[](const gui::FontInfo &fontInfo) -> std::string { return fontInfo.GetName(); });
 	modEngine[defFontInfo];
 
 	auto &modUtil = lua.RegisterLibrary("util");

@@ -45,7 +45,7 @@ export {
 
 export namespace pragma::util {
 	class DLLNETWORK ResourceWatcherManager {
-	public:
+	  public:
 		using TypeHandler = std::function<void(const Path &, const std::string &)>;
 		ResourceWatcherManager(NetworkState *nw);
 		bool MountDirectory(const std::string &path, bool bAbsolutePath = false);
@@ -60,7 +60,7 @@ export namespace pragma::util {
 		bool IsLocked() const;
 		CallbackHandle AddChangeCallback(EResourceWatcherCallbackType type, const std::function<void(std::reference_wrapper<const std::string>, std::reference_wrapper<const std::string>)> &fcallback);
 		void RegisterTypeHandler(const std::string &ext, const TypeHandler &handler);
-	protected:
+	  protected:
 		NetworkState *m_networkState = nullptr;
 		uint32_t m_lockedCount = 0;
 		std::recursive_mutex m_watcherMutex;
@@ -71,7 +71,7 @@ export namespace pragma::util {
 		virtual void GetWatchPaths(std::vector<std::string> &paths);
 		virtual void ReloadTexture(const std::string &path);
 		void CallChangeCallbacks(EResourceWatcherCallbackType type, const std::string &path, const std::string &ext);
-	private:
+	  private:
 		std::unordered_map<EResourceWatcherCallbackType, std::vector<CallbackHandle>> m_callbacks;
 		std::unordered_map<std::string, std::function<void()>> m_watchFiles;
 		std::vector<std::shared_ptr<fs::DirectoryWatcherCallback>> m_watchers;

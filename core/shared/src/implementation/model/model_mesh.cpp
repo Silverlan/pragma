@@ -144,9 +144,9 @@ void pragma::math::normalize_uv_coordinates(Vector2 &uv)
 }
 
 pragma::geometry::ModelSubMesh::ModelSubMesh()
-    : std::enable_shared_from_this<ModelSubMesh>(), m_skinTextureIndex(0), m_numAlphas(0), m_alphas(pragma::util::make_shared<std::vector<Vector2>>()), m_indexData(pragma::util::make_shared<std::vector<uint8_t>>()), m_vertexWeights(pragma::util::make_shared<std::vector<math::VertexWeight>>()),
-      m_extendedVertexWeights(pragma::util::make_shared<std::vector<math::VertexWeight>>()), m_vertices(pragma::util::make_shared<std::vector<math::Vertex>>()), m_uvSets {pragma::util::make_shared<std::unordered_map<std::string, std::vector<Vector2>>>()},
-      m_extensions {udm::Property::Create(udm::Type::Element)}, m_uuid {util::generate_uuid_v4()}
+    : std::enable_shared_from_this<ModelSubMesh>(), m_skinTextureIndex(0), m_numAlphas(0), m_alphas(pragma::util::make_shared<std::vector<Vector2>>()), m_indexData(pragma::util::make_shared<std::vector<uint8_t>>()),
+      m_vertexWeights(pragma::util::make_shared<std::vector<math::VertexWeight>>()), m_extendedVertexWeights(pragma::util::make_shared<std::vector<math::VertexWeight>>()), m_vertices(pragma::util::make_shared<std::vector<math::Vertex>>()),
+      m_uvSets {pragma::util::make_shared<std::unordered_map<std::string, std::vector<Vector2>>>()}, m_extensions {udm::Property::Create(udm::Type::Element)}, m_uuid {util::generate_uuid_v4()}
 {
 }
 pragma::geometry::ModelSubMesh::ModelSubMesh(const ModelSubMesh &other)

@@ -111,10 +111,7 @@ void pragma::gui::types::WIMainMenuMods::OnVisibilityChanged(bool bVisible)
 	WIChromiumPage::OnVisibilityChanged(bVisible);
 }
 
-void pragma::gui::types::WIMainMenuMods::InitializeJavascript()
-{
-	WIChromiumPage::InitializeJavascript();
-}
+void pragma::gui::types::WIMainMenuMods::InitializeJavascript() { WIChromiumPage::InitializeJavascript(); }
 
 void pragma::gui::types::WIMainMenuMods::Initialize()
 {

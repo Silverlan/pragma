@@ -176,7 +176,7 @@ void ComponentMemberInfo::SetName(const char *name)
 {
 	std::string normName = name;
 	string::to_lower(normName);
-	SetName(util::GString{normName});
+	SetName(util::GString {normName});
 }
 
 //////////////
@@ -589,8 +589,5 @@ std::size_t EntityComponentManager::ComponentContainerInfo::GetCount() const { r
 ////////////////////
 
 ComponentMemberInfo ComponentMemberInfo::CreateDummy() { return ComponentMemberInfo {}; }
-ComponentMemberInfo::ComponentMemberInfo(const char *name, ents::EntityMemberType type, const ApplyFunction &applyFunc, const GetFunction &getFunc)
-    : m_name {name}, m_nameHash {get_component_member_name_hash(*m_name)}, type {type}, setterFunction {applyFunc}, getterFunction {getFunc}
-{
-}
+ComponentMemberInfo::ComponentMemberInfo(const char *name, ents::EntityMemberType type, const ApplyFunction &applyFunc, const GetFunction &getFunc) : m_name {name}, m_nameHash {get_component_member_name_hash(*m_name)}, type {type}, setterFunction {applyFunc}, getterFunction {getFunc} {}
 ComponentMemberInfo::ComponentMemberInfo(const std::string &name, ents::EntityMemberType type, const ApplyFunction &applyFunc, const GetFunction &getFunc) : ComponentMemberInfo {util::register_global_string(name), type, applyFunc, getFunc} {}

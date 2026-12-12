@@ -205,12 +205,11 @@ void pragma::gui::types::WIMainMenuOptions::InitializeOptionsList(WIOptionsList 
 	buttonReset->SizeToContents();
 	buttonReset->SetAlignment(Alignment::Center);
 	buttonReset->AddCallback("OnMouseEvent",
-	  FunctionCallback<util::EventReply, platform::MouseButton, platform::KeyState, platform::Modifier>::CreateWithOptionalReturn(
-	    [this](util::EventReply *reply, platform::MouseButton button, platform::KeyState state, platform::Modifier mods) -> CallbackReturnType {
-		    ResetDefaults(button, state, mods);
-		    *reply = util::EventReply::Handled;
-		    return CallbackReturnType::HasReturnValue;
-	    }));
+	  FunctionCallback<util::EventReply, platform::MouseButton, platform::KeyState, platform::Modifier>::CreateWithOptionalReturn([this](util::EventReply *reply, platform::MouseButton button, platform::KeyState state, platform::Modifier mods) -> CallbackReturnType {
+		  ResetDefaults(button, state, mods);
+		  *reply = util::EventReply::Handled;
+		  return CallbackReturnType::HasReturnValue;
+	  }));
 	m_hButtonReset = buttonReset->GetHandle();
 	pRow->InsertElement(0, buttonReset);
 
@@ -219,12 +218,11 @@ void pragma::gui::types::WIMainMenuOptions::InitializeOptionsList(WIOptionsList 
 	buttonApply->SizeToContents();
 	buttonApply->SetAlignment(Alignment::Center);
 	buttonApply->AddCallback("OnMouseEvent",
-	  FunctionCallback<util::EventReply, platform::MouseButton, platform::KeyState, platform::Modifier>::CreateWithOptionalReturn(
-	    [this](util::EventReply *reply, platform::MouseButton button, platform::KeyState state, platform::Modifier mods) -> CallbackReturnType {
-		    Apply(button, state, mods);
-		    *reply = util::EventReply::Handled;
-		    return CallbackReturnType::HasReturnValue;
-	    }));
+	  FunctionCallback<util::EventReply, platform::MouseButton, platform::KeyState, platform::Modifier>::CreateWithOptionalReturn([this](util::EventReply *reply, platform::MouseButton button, platform::KeyState state, platform::Modifier mods) -> CallbackReturnType {
+		  Apply(button, state, mods);
+		  *reply = util::EventReply::Handled;
+		  return CallbackReturnType::HasReturnValue;
+	  }));
 	m_hButtonApply = buttonApply->GetHandle();
 	pRow->InsertElement(1, buttonApply);
 	WIMainMenuBase::InitializeOptionsList(pList);
@@ -345,12 +343,11 @@ void pragma::gui::types::WIMainMenuOptions::UpdateMemoryUsage()
 	auto *client = get_client_state();
 	std::array<lua::State *, 3> luaMemUsageStates = {
 #ifdef ENABLE_GUI_LUA_STATE
-	    client->GetGUILuaState(),
+	  client->GetGUILuaState(),
 #else
-	    nullptr,
+	  nullptr,
 #endif
-	    client->GetLuaState(), (svState != nullptr) ? svState->GetLuaState() : nullptr
-	};
+	  client->GetLuaState(), (svState != nullptr) ? svState->GetLuaState() : nullptr};
 	for(auto i = decltype(luaMemUsageSliders.size()) {0}; i < luaMemUsageSliders.size(); ++i) {
 		auto &hSlider = luaMemUsageSliders.at(i);
 		if(hSlider.IsValid() == false)
@@ -378,10 +375,7 @@ void pragma::gui::types::WIMainMenuOptions::InitializeVideoSettings()
 		pList->AddChoice(locale::get_text("high"), "3");
 		pList->AddChoice(locale::get_text("very_high"), "4");
 	};
-	auto *pListPreset = pList->AddChoiceList(
-	  locale::get_text("preset"),
-	  populateRenderPresets,
-	  "cl_render_preset");
+	auto *pListPreset = pList->AddChoiceList(locale::get_text("preset"), populateRenderPresets, "cl_render_preset");
 	auto hThis = GetHandle();
 	pListPreset->AddCallback("OnSelect", FunctionCallback<void, uint32_t, std::reference_wrapper<std::string>>::Create([hThis](uint32_t, std::reference_wrapper<std::string> value) mutable {
 		if(hThis.IsValid() == false)
@@ -673,10 +667,7 @@ void pragma::gui::types::WIMainMenuOptions::InitializeVideoSettings()
 		pList->AddChoice("90 FPS", "90");
 		pList->AddChoice("120 FPS", "120");
 	};
-	pList->AddChoiceList(
-	  locale::get_text("fps_limit"),
-	  populateMaxFps,
-	  "cl_max_fps");
+	pList->AddChoiceList(locale::get_text("fps_limit"), populateMaxFps, "cl_max_fps");
 	//
 	// Texture Quality (Mipmap Level)
 	auto *populateTextureQuality = +[](WIChoiceList *pList) {
@@ -686,10 +677,7 @@ void pragma::gui::types::WIMainMenuOptions::InitializeVideoSettings()
 		pList->AddChoice(locale::get_text("high"), "3");
 		pList->AddChoice(locale::get_text("very_high"), "4");
 	};
-	auto texList = pList->AddChoiceList(
-	  locale::get_text("texture_quality"),
-	  populateTextureQuality,
-	  "cl_render_texture_quality");
+	auto texList = pList->AddChoiceList(locale::get_text("texture_quality"), populateTextureQuality, "cl_render_texture_quality");
 	m_hTexQuality = texList->GetHandle();
 	//
 	// Texture Streaming
@@ -703,10 +691,7 @@ void pragma::gui::types::WIMainMenuOptions::InitializeVideoSettings()
 		pList->AddChoice(locale::get_text("high"), "1");
 		pList->AddChoice(locale::get_text("very_high"), "0");
 	};
-	auto *mdlQualityList = pList->AddChoiceList(
-	  locale::get_text("model_quality"),
-	  populateModelQuality,
-	  "cl_render_lod_bias");
+	auto *mdlQualityList = pList->AddChoiceList(locale::get_text("model_quality"), populateModelQuality, "cl_render_lod_bias");
 	m_hMdlQuality = mdlQualityList->GetHandle();
 	//
 	// Anti-Aliasing
@@ -749,10 +734,7 @@ void pragma::gui::types::WIMainMenuOptions::InitializeVideoSettings()
 		pList->AddChoice(locale::get_text("tone_mapping_aces"), "4");
 		pList->AddChoice(locale::get_text("tone_mapping_gran_turismo"), "5");
 	};
-	auto *pToneMappingList = pList->AddChoiceList(
-	  locale::get_text("tone_mapping"),
-	  populateToneMapping,
-	  "cl_render_tone_mapping");
+	auto *pToneMappingList = pList->AddChoiceList(locale::get_text("tone_mapping"), populateToneMapping, "cl_render_tone_mapping");
 	//
 	// SSAO
 	m_hSsao = pList->AddToggleChoice(locale::get_text("ssao"), "cl_render_ssao")->GetHandle();
@@ -801,10 +783,7 @@ void pragma::gui::types::WIMainMenuOptions::InitializeVideoSettings()
 			pList->AddChoice(locale::get_text("texfilter_anisotropic_filtering") + " x" + util::to_string(v), util::to_string(start++));
 		}
 	};
-	auto *texFilter = pList->AddChoiceList(
-	  locale::get_text("texture_filtering"),
-	  populateTextureFiltering,
-	  "cl_render_texture_filtering");
+	auto *texFilter = pList->AddChoiceList(locale::get_text("texture_filtering"), populateTextureFiltering, "cl_render_texture_filtering");
 	m_hTextureFiltering = texFilter->GetHandle();
 	//
 	// Occlusion Culling
@@ -814,10 +793,7 @@ void pragma::gui::types::WIMainMenuOptions::InitializeVideoSettings()
 		pList->AddChoice(locale::get_text("chcplusplus"), "2");
 		pList->AddChoice(locale::get_text("bsp_and_octree"), "4");
 	};
-	auto *occlusionCulling = pList->AddChoiceList(
-	  locale::get_text("occlusion_culling"),
-	  populateOcclusionCulling,
-	  "cl_render_occlusion_culling");
+	auto *occlusionCulling = pList->AddChoiceList(locale::get_text("occlusion_culling"), populateOcclusionCulling, "cl_render_occlusion_culling");
 	m_hOcclusionCulling = occlusionCulling->GetHandle();
 	//
 	// DOF
@@ -841,10 +817,7 @@ void pragma::gui::types::WIMainMenuOptions::InitializeVideoSettings()
 			}
 		}
 	};
-	auto *presentMode = pList->AddChoiceList(
-	  locale::get_text("present_mode"),
-	  populatePresentMode,
-	  "cl_render_present_mode");
+	auto *presentMode = pList->AddChoiceList(locale::get_text("present_mode"), populatePresentMode, "cl_render_present_mode");
 	m_hPresentMode = presentMode->GetHandle();
 	//
 	// Particle Quality
@@ -854,10 +827,7 @@ void pragma::gui::types::WIMainMenuOptions::InitializeVideoSettings()
 		pList->AddChoice(locale::get_text("medium"), "2");
 		pList->AddChoice(locale::get_text("high"), "3");
 	};
-	auto *particleQuality = pList->AddChoiceList(
-	  locale::get_text("particle_quality"),
-	  populateRenderParticleQuality,
-	  "cl_render_particle_quality");
+	auto *particleQuality = pList->AddChoiceList(locale::get_text("particle_quality"), populateRenderParticleQuality, "cl_render_particle_quality");
 	m_hParticleQuality = particleQuality->GetHandle();
 	//
 	// Shader Quality
@@ -868,10 +838,7 @@ void pragma::gui::types::WIMainMenuOptions::InitializeVideoSettings()
 		pList->AddChoice(locale::get_text("high"), "8");
 		pList->AddChoice(locale::get_text("very_high"), "10");
 	};
-	auto *shaderQuality = pList->AddChoiceList(
-	  locale::get_text("shader_quality"),
-	  populateShaderQuality,
-	  "cl_render_shader_quality");
+	auto *shaderQuality = pList->AddChoiceList(locale::get_text("shader_quality"), populateShaderQuality, "cl_render_shader_quality");
 	m_hShaderQuality = shaderQuality->GetHandle();
 	//
 	// Reflection Quality
@@ -880,10 +847,7 @@ void pragma::gui::types::WIMainMenuOptions::InitializeVideoSettings()
 		pList->AddChoice(locale::get_text("dynamic"), "1");
 		pList->AddChoice(locale::get_text("full"), "2");
 	};
-	auto *pReflectionQuality = pList->AddChoiceList(
-	  locale::get_text("reflection_quality"),
-	  populateReflectionQuality,
-	  "cl_render_reflection_quality");
+	auto *pReflectionQuality = pList->AddChoiceList(locale::get_text("reflection_quality"), populateReflectionQuality, "cl_render_reflection_quality");
 	m_hReflectionQuality = pReflectionQuality->GetHandle();
 	//
 	auto *pRow = pList->AddHeaderRow();
@@ -896,10 +860,7 @@ void pragma::gui::types::WIMainMenuOptions::InitializeVideoSettings()
 		pList->AddChoice("2048x2048", "2048");
 		//pList->AddChoice(pragma::locale::get_text("very_high"),"4096"); // NOT supported! See "cl_render_shadow_resolution"-callback in c_shadowmap.cpp for more information.
 	};
-	auto *shadowRes = pList->AddChoiceList(
-	  locale::get_text("shadow_resolution"),
-	  populateShadowResolution,
-	  "cl_render_shadow_resolution");
+	auto *shadowRes = pList->AddChoiceList(locale::get_text("shadow_resolution"), populateShadowResolution, "cl_render_shadow_resolution");
 	m_hShadowRes = shadowRes->GetHandle();
 	//
 	// Shadow Quality
@@ -910,10 +871,7 @@ void pragma::gui::types::WIMainMenuOptions::InitializeVideoSettings()
 		pList->AddChoice(locale::get_text("high"), "3");
 		pList->AddChoice(locale::get_text("very_high"), "4");
 	};
-	auto *pShadowQuality = pList->AddChoiceList(
-	  locale::get_text("shadow_quality"),
-	  populateShadowQuality,
-	  "render_shadow_quality");
+	auto *pShadowQuality = pList->AddChoiceList(locale::get_text("shadow_quality"), populateShadowQuality, "render_shadow_quality");
 	m_hShadowQuality = pShadowQuality->GetHandle();
 	//
 	// Dynamic Shadows

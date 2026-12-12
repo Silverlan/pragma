@@ -250,7 +250,7 @@ DLLCLIENT void debug_render_stats(bool enabled, bool full, bool print, bool cont
 	}));
 	g_cbPostRenderScene = pragma::get_cgame()->AddCallback("PostRenderScenes", FunctionCallback<void>::Create([full, stats]() {
 		auto swapchainIdx = pragma::get_cengine()->GetRenderContext().GetLastAcquiredPrimaryWindowSwapchainImageIndex();
-		if (!swapchainIdx)
+		if(!swapchainIdx)
 			return;
 		auto &renderScenes = pragma::get_cgame()->GetQueuedRenderScenes();
 		FrameRenderStats frameStats {};

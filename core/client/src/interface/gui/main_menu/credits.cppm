@@ -14,7 +14,7 @@ export namespace pragma::gui::types {
 	  protected:
 		virtual void DoUpdate() override;
 		virtual void OnVisibilityChanged(bool bVisible) override;
-	    virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
+		virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
 		WITexturedRect &AddLogo(const std::string &material);
 		WIText &AddHeader(const std::string &header, const std::string &headerStyle = "header2");
 		WIText &AddText(const std::string &header, const std::string &styleClass);

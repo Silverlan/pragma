@@ -41,15 +41,15 @@ export namespace pragma {
 		auto exe = engine_info::get_executable_name();
 		debug::CrashHandler::Get().SetAppName(exe);
 		auto en = std::shared_ptr<Engine> {new Engine {argc, argv}, [](Engine *p) {
-			                                           if(std::uncaught_exceptions() > 0) {
-				                                           // If we're stack unwinding due to an uncaught exception,
-				                                           // we DON'T want to destroy the engine, since we'll need
-				                                           // the engine object to collect information for our crashdump!
-				                                           return;
-			                                           }
-			                                           p->Release();
-			                                           delete p;
-		                                           }};
+			                                   if(std::uncaught_exceptions() > 0) {
+				                                   // If we're stack unwinding due to an uncaught exception,
+				                                   // we DON'T want to destroy the engine, since we'll need
+				                                   // the engine object to collect information for our crashdump!
+				                                   return;
+			                                   }
+			                                   p->Release();
+			                                   delete p;
+		                                   }};
 		en->OpenConsole();
 		if(en->Initialize(argc, argv) == false)
 			return nullptr;

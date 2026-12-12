@@ -210,11 +210,7 @@ void CMD_setpos(pragma::NetworkState *state, pragma::BasePlayerComponent *, std:
 	auto *cstate = static_cast<pragma::ClientState *>(state);
 	if(!pragma::check_cheats("setpos", cstate))
 		return;
-    Vector3 pos {
-		pragma::string::to_float(argv[0]),
-		pragma::string::to_float(argv[1]),
-		pragma::string::to_float(argv[2])
-    };
+	Vector3 pos {pragma::string::to_float(argv[0]), pragma::string::to_float(argv[1]), pragma::string::to_float(argv[2])};
 	NetPacket p;
 	pragma::networking::write_vector(p, pos);
 	cstate->SendPacket(pragma::networking::net_messages::server::CMD_SETPOS, p, pragma::networking::Protocol::SlowReliable);
@@ -248,11 +244,7 @@ void CMD_setcampos(pragma::NetworkState *state, pragma::BasePlayerComponent *pl,
 	auto *cstate = static_cast<pragma::ClientState *>(state);
 	if(!pragma::check_cheats("setpos", cstate))
 		return;
-    Vector3 pos {
-		pragma::string::to_float(argv[0]),
-		pragma::string::to_float(argv[1]),
-		pragma::string::to_float(argv[2])
-    };
+	Vector3 pos {pragma::string::to_float(argv[0]), pragma::string::to_float(argv[1]), pragma::string::to_float(argv[2])};
 	auto *game = static_cast<pragma::CGame *>(state->GetGameState());
 	auto *pCam = game->GetRenderCamera<pragma::CCameraComponent>();
 	if(pCam == nullptr)
@@ -708,7 +700,10 @@ void Console::commands::cl_find(pragma::NetworkState *state, pragma::BasePlayerC
 		Con::COUT << "- " << name << Con::endl;
 }
 
-void CMD_fps(pragma::NetworkState *, pragma::BasePlayerComponent *, std::vector<std::string> &) { Con::COUT << "FPS: " << pragma::util::round_string(pragma::get_cengine()->GetFPS(), 0) << Con::endl << "Frame Time: " << pragma::util::round_string(pragma::get_cengine()->GetFrameTime(), 2) << "ms" << Con::endl; }
+void CMD_fps(pragma::NetworkState *, pragma::BasePlayerComponent *, std::vector<std::string> &)
+{
+	Con::COUT << "FPS: " << pragma::util::round_string(pragma::get_cengine()->GetFPS(), 0) << Con::endl << "Frame Time: " << pragma::util::round_string(pragma::get_cengine()->GetFrameTime(), 2) << "ms" << Con::endl;
+}
 
 static void write_to_file(const std::string &fileName, const std::optional<std::string> &contents)
 {

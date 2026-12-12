@@ -425,7 +425,7 @@ bool pragma::check_cheats(std::string_view scmd, NetworkState *state)
 
 pragma::console::ConCommandResult pragma::NetworkState::RunConsoleCommand(std::string_view vcmd, std::vector<std::string> &argv, BasePlayerComponent *pl, KeyState pressState, float magnitude, const std::function<bool(console::ConConf *, float &)> &callback)
 {
-	std::string scmd { vcmd };
+	std::string scmd {vcmd};
 	TranslateConsoleCommand(scmd);
 	auto *cv = GetConVar(scmd);
 	auto bEngine = ((cv == nullptr) ? true : false);

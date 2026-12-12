@@ -126,16 +126,16 @@ void pragma::gui::types::WIFrame::OnSizeChanged(const Vector2i &oldSize, ChangeS
 	if(m_hMoveRect.IsValid())
 		m_hMoveRect->SetWidth(w);
 	auto minWidth = GetMinWidth();
-	if (w < minWidth)
+	if(w < minWidth)
 		SetMinWidth(w);
 	auto minHeight = GetMinHeight();
-	if (h < minHeight)
+	if(h < minHeight)
 		SetMinHeight(h);
 	auto maxWidth = GetMaxWidth();
-	if (maxWidth && w > *maxWidth)
+	if(maxWidth && w > *maxWidth)
 		SetMaxWidth(w);
 	auto maxHeight = GetMaxHeight();
-	if (maxHeight && h > *maxHeight)
+	if(maxHeight && h > *maxHeight)
 		SetMaxHeight(h);
 }
 

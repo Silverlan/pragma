@@ -11,11 +11,13 @@ export import pragma.filesystem;
 
 export namespace pragma::util {
 #ifdef WINDOWS_CLANG_COMPILER_FIX
-	DLLNETWORK const std::string &IMPORT_PATH {
+	DLLNETWORK const std::string &IMPORT_PATH
+	{
 		static std::string str = "addons/imported/";
 		return str;
 	}
-	DLLNETWORK const std::string &CONVERT_PATH {
+	DLLNETWORK const std::string &CONVERT_PATH
+	{
 		static std::string str = "addons/converted/";
 		return str;
 	}
@@ -33,7 +35,7 @@ export namespace pragma::util {
 	DLLNETWORK void set_mounted_game_priority(const std::string &game, int32_t priority);
 
 	DLLNETWORK bool port_nif_model(NetworkState *nw, const std::string &path, std::string mdlName);
-	DLLNETWORK bool port_hl2_smd(NetworkState &nw, asset::Model &mdl,fs::VFilePtr &f, const std::string &animName, bool isCollisionMesh, std::vector<std::string> &outTextures);
+	DLLNETWORK bool port_hl2_smd(NetworkState &nw, asset::Model &mdl, fs::VFilePtr &f, const std::string &animName, bool isCollisionMesh, std::vector<std::string> &outTextures);
 	DLLNETWORK bool port_hl2_model(NetworkState *nw, const std::string &path, std::string mdlName);
 	DLLNETWORK bool port_source2_model(NetworkState *nw, const std::string &path, std::string mdlName);
 	DLLNETWORK bool port_hl2_particle(NetworkState *nw, const std::string &path);

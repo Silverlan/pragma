@@ -141,7 +141,8 @@ export namespace pragma {
 		static void RegisterVulkanLuaInterface(Lua::Interface &lua);
 		// CVars
 		void RegisterServerConVar(std::string scmd, unsigned int id);
-		virtual console::ConCommandResult RunConsoleCommand(std::string_view scmd, std::vector<std::string> &argv, BasePlayerComponent *pl = nullptr, KeyState pressState = KeyState::Press, float magnitude = 1.f, const std::function<bool(console::ConConf *, float &)> &callback = nullptr) override;
+		virtual console::ConCommandResult RunConsoleCommand(std::string_view scmd, std::vector<std::string> &argv, BasePlayerComponent *pl = nullptr, KeyState pressState = KeyState::Press, float magnitude = 1.f,
+		  const std::function<bool(console::ConConf *, float &)> &callback = nullptr) override;
 		virtual SetConVarResult SetConVar(std::string_view scmd, const std::string &value, bool bApplyIfEqual = false) override;
 		// Sockets
 		void Connect(std::string ip, std::string port = networking::DEFAULT_PORT_TCP);

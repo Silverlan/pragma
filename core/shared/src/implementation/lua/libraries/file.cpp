@@ -402,7 +402,7 @@ bool Lua::file::validate_write_operation(lua::State *l, std::string &path)
 
 std::pair<std::shared_ptr<LFile>, std::optional<std::string>> Lua::file::Open(lua::State *l, std::string path, pragma::fs::FileMode openMode, pragma::fs::SearchFlags searchFlags)
 {
-	if((openMode & (pragma::fs::FileMode::Write | pragma::fs::FileMode::Append)) != pragma::fs::FileMode{}) // Write mode
+	if((openMode & (pragma::fs::FileMode::Write | pragma::fs::FileMode::Append)) != pragma::fs::FileMode {}) // Write mode
 	{
 		if(validate_write_operation(l, path) == false)
 			return std::pair<std::shared_ptr<LFile>, std::optional<std::string>> {nullptr, {}};
@@ -453,7 +453,7 @@ std::shared_ptr<LFile> Lua::file::open_external_asset_file(lua::State *l, const 
 	auto dllHandle = pragma::util::initialize_external_archive_manager(pragma::Engine::Get()->GetNetworkState(l));
 	if(dllHandle == nullptr)
 		return nullptr;
-	auto *fOpenFile = dllHandle->FindSymbolAddress<void (*)(const std::string &,pragma::fs::VFilePtr &, const std::optional<std::string> &)>("open_archive_file");
+	auto *fOpenFile = dllHandle->FindSymbolAddress<void (*)(const std::string &, pragma::fs::VFilePtr &, const std::optional<std::string> &)>("open_archive_file");
 	if(fOpenFile == nullptr)
 		return nullptr;
 	pragma::fs::VFilePtr f = nullptr;

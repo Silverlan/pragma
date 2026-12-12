@@ -41,7 +41,7 @@ const std::shared_ptr<rendering::EntityInstanceIndexBuffer> &CSceneComponent::Ge
 void CSceneComponent::UpdateRenderBuffersMT(const rendering::RenderQueue &renderQueue, rendering::RenderPassStats *optStats)
 {
 	std::unique_lock lock {renderQueue.renderBufferUpdateMutex};
-	if (renderQueue.renderBuffersUpdated)
+	if(renderQueue.renderBuffersUpdated)
 		return;
 	renderQueue.WaitForCompletion(optStats);
 	GetEntityInstanceIndexBuffer()->UpdateBufferData(renderQueue);
@@ -70,7 +70,7 @@ void CSceneComponent::UpdateRenderBuffersMT(const rendering::RenderQueue &render
 			continue;
 		}
 
-		if (renderC->GetLastRenderBufferUpdateFrame() == curFrameId) // Already updated for this frame
+		if(renderC->GetLastRenderBufferUpdateFrame() == curFrameId) // Already updated for this frame
 			continue;
 
 		if(optStats && math::is_flag_set(renderC->GetStateFlags(), CRenderComponent::StateFlags::RenderBufferDirty))

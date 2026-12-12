@@ -1118,25 +1118,18 @@ void pragma::LuaCore::base_attachable_component::register_class(luabind::module_
 	//def.def("AttachToEntity",std::bind(&pragma::BaseAttachmentComponent::AttachToEntity,std::placeholders::_1,AttachmentInfo{}));
 	def.def("ClearAttachment", &BaseAttachmentComponent::ClearAttachment);
 	def.def("AttachToAttachment", static_cast<AttachmentData *(BaseAttachmentComponent::*)(ecs::BaseEntity *, uint32_t, const AttachmentInfo &)>(&BaseAttachmentComponent::AttachToAttachment), luabind::discard_result {});
-	def.def("AttachToAttachment", static_cast<AttachmentData *(*)(BaseAttachmentComponent &, ecs::BaseEntity *, uint32_t)>([](BaseAttachmentComponent &component, ecs::BaseEntity *ent, uint32_t attIdx) { return component.AttachToAttachment(ent, attIdx); }),
-	  luabind::discard_result {});
+	def.def("AttachToAttachment", static_cast<AttachmentData *(*)(BaseAttachmentComponent &, ecs::BaseEntity *, uint32_t)>([](BaseAttachmentComponent &component, ecs::BaseEntity *ent, uint32_t attIdx) { return component.AttachToAttachment(ent, attIdx); }), luabind::discard_result {});
 	//def.def("AttachToAttachment",std::bind(static_cast<AttachmentData*(pragma::BaseAttachmentComponent::*)(BaseEntity*,uint32_t,const AttachmentInfo&)>(&pragma::BaseAttachmentComponent::AttachToAttachment),std::placeholders::_1,std::placeholders::_2,AttachmentInfo{}));
 	def.def("AttachToAttachment", static_cast<AttachmentData *(BaseAttachmentComponent::*)(ecs::BaseEntity *, std::string, const AttachmentInfo &)>(&BaseAttachmentComponent::AttachToAttachment), luabind::discard_result {});
-	def.def("AttachToAttachment", static_cast<AttachmentData *(*)(BaseAttachmentComponent &, ecs::BaseEntity *, std::string)>([](BaseAttachmentComponent &component, ecs::BaseEntity *ent, std::string att) { return component.AttachToAttachment(ent, att); }),
-	  luabind::discard_result {});
+	def.def("AttachToAttachment", static_cast<AttachmentData *(*)(BaseAttachmentComponent &, ecs::BaseEntity *, std::string)>([](BaseAttachmentComponent &component, ecs::BaseEntity *ent, std::string att) { return component.AttachToAttachment(ent, att); }), luabind::discard_result {});
 	//def.def("AttachToAttachment",std::bind(static_cast<AttachmentData*(pragma::BaseAttachmentComponent::*)(BaseEntity*,std::string,const AttachmentInfo&)>(&pragma::BaseAttachmentComponent::AttachToAttachment),std::placeholders::_1,std::placeholders::_2,AttachmentInfo{}));
 	def.def("AttachToBone",
-	  static_cast<void (*)(lua::State *, BaseAttachmentComponent &, ecs::BaseEntity &, std::string, AttachmentInfo &)>(
-	    [](lua::State *l, BaseAttachmentComponent &hEnt, ecs::BaseEntity &parent, std::string bone, AttachmentInfo &attInfo) { hEnt.AttachToBone(&parent, bone, attInfo); }),
+	  static_cast<void (*)(lua::State *, BaseAttachmentComponent &, ecs::BaseEntity &, std::string, AttachmentInfo &)>([](lua::State *l, BaseAttachmentComponent &hEnt, ecs::BaseEntity &parent, std::string bone, AttachmentInfo &attInfo) { hEnt.AttachToBone(&parent, bone, attInfo); }),
 	  luabind::discard_result {});
-	def.def("AttachToBone", static_cast<void (*)(lua::State *, BaseAttachmentComponent &, ecs::BaseEntity &, std::string)>([](lua::State *l, BaseAttachmentComponent &hEnt, ecs::BaseEntity &parent, std::string bone) { hEnt.AttachToBone(&parent, bone); }),
+	def.def("AttachToBone", static_cast<void (*)(lua::State *, BaseAttachmentComponent &, ecs::BaseEntity &, std::string)>([](lua::State *l, BaseAttachmentComponent &hEnt, ecs::BaseEntity &parent, std::string bone) { hEnt.AttachToBone(&parent, bone); }), luabind::discard_result {});
+	def.def("AttachToBone", static_cast<void (*)(lua::State *, BaseAttachmentComponent &, ecs::BaseEntity &, int, AttachmentInfo &)>([](lua::State *l, BaseAttachmentComponent &hEnt, ecs::BaseEntity &parent, int bone, AttachmentInfo &attInfo) { hEnt.AttachToBone(&parent, bone, attInfo); }),
 	  luabind::discard_result {});
-	def.def("AttachToBone", static_cast<void (*)(lua::State *, BaseAttachmentComponent &, ecs::BaseEntity &, int, AttachmentInfo &)>([](lua::State *l, BaseAttachmentComponent &hEnt, ecs::BaseEntity &parent, int bone, AttachmentInfo &attInfo) {
-		hEnt.AttachToBone(&parent, bone, attInfo);
-	}),
-	  luabind::discard_result {});
-	def.def("AttachToBone", static_cast<void (*)(lua::State *, BaseAttachmentComponent &, ecs::BaseEntity &, int)>([](lua::State *l, BaseAttachmentComponent &hEnt, ecs::BaseEntity &parent, int bone) { hEnt.AttachToBone(&parent, bone); })),
-	  luabind::discard_result {};
+	def.def("AttachToBone", static_cast<void (*)(lua::State *, BaseAttachmentComponent &, ecs::BaseEntity &, int)>([](lua::State *l, BaseAttachmentComponent &hEnt, ecs::BaseEntity &parent, int bone) { hEnt.AttachToBone(&parent, bone); })), luabind::discard_result {};
 	def.def("GetLocalPose", &BaseAttachmentComponent::GetLocalPose);
 	def.def("SetLocalPose", &BaseAttachmentComponent::SetLocalPose);
 	def.def("GetParent", &BaseAttachmentComponent::GetParent);
@@ -1330,14 +1323,12 @@ void pragma::LuaCore::base_animated_component::register_class(luabind::module_ &
 	auto def = Lua::create_base_entity_component_class<BaseAnimatedComponent>("BaseAnimatedComponent");
 	util::ScopeGuard sgReg {[&mod, &def]() { mod[def]; }};
 	def.def("PlayAnimation", static_cast<void (*)(lua::State *, BaseAnimatedComponent &, int, uint32_t)>([](lua::State *l, BaseAnimatedComponent &hAnim, int anim, uint32_t flags) { hAnim.PlayAnimation(anim, static_cast<FPlayAnim>(flags)); }));
-	def.def("PlayAnimation",
-	  static_cast<void (*)(lua::State *, BaseAnimatedComponent &, std::string, uint32_t)>([](lua::State *l, BaseAnimatedComponent &hAnim, std::string anim, uint32_t flags) { Lua::PushBool(l, hAnim.PlayAnimation(anim, static_cast<FPlayAnim>(flags))); }));
+	def.def("PlayAnimation", static_cast<void (*)(lua::State *, BaseAnimatedComponent &, std::string, uint32_t)>([](lua::State *l, BaseAnimatedComponent &hAnim, std::string anim, uint32_t flags) { Lua::PushBool(l, hAnim.PlayAnimation(anim, static_cast<FPlayAnim>(flags))); }));
 	def.def("PlayAnimation", static_cast<void (*)(lua::State *, BaseAnimatedComponent &, int)>([](lua::State *l, BaseAnimatedComponent &hAnim, int anim) { hAnim.PlayAnimation(anim, FPlayAnim::Default); }));
 	def.def("PlayAnimation", static_cast<void (*)(lua::State *, BaseAnimatedComponent &, std::string)>([](lua::State *l, BaseAnimatedComponent &hAnim, std::string anim) { Lua::PushBool(l, hAnim.PlayAnimation(anim, FPlayAnim::Default)); }));
 	def.def("GetAnimation", &BaseAnimatedComponent::GetAnimation);
 	def.def("GetAnimationObject", &BaseAnimatedComponent::GetAnimationObject, luabind::shared_from_this_policy<0> {});
-	def.def("PlayActivity",
-	  static_cast<void (*)(lua::State *, BaseAnimatedComponent &, int, uint32_t)>([](lua::State *l, BaseAnimatedComponent &hAnim, int activity, uint32_t flags) { hAnim.PlayActivity(static_cast<Activity>(activity), static_cast<FPlayAnim>(flags)); }));
+	def.def("PlayActivity", static_cast<void (*)(lua::State *, BaseAnimatedComponent &, int, uint32_t)>([](lua::State *l, BaseAnimatedComponent &hAnim, int activity, uint32_t flags) { hAnim.PlayActivity(static_cast<Activity>(activity), static_cast<FPlayAnim>(flags)); }));
 	def.def("PlayActivity", static_cast<void (*)(lua::State *, BaseAnimatedComponent &, int)>([](lua::State *l, BaseAnimatedComponent &hAnim, int activity) { hAnim.PlayActivity(static_cast<Activity>(activity), FPlayAnim::Default); }));
 	def.def("GetActivity", &BaseAnimatedComponent::GetActivity);
 	def.def("ResetPose", &BaseAnimatedComponent::ResetPose);
@@ -1378,11 +1369,10 @@ void pragma::LuaCore::base_animated_component::register_class(luabind::module_ &
 	def.def("SetBindPose", &BaseAnimatedComponent::SetBindPose);
 	def.def("SetCycle", &BaseAnimatedComponent::SetCycle);
 	def.def("GetCycle", &BaseAnimatedComponent::GetCycle);
-	def.def("AddAnimationEvent",
-	  static_cast<void (*)(lua::State *, BaseAnimatedComponent &, uint32_t, uint32_t, uint32_t, const luabind::object &)>([](lua::State *l, BaseAnimatedComponent &hEnt, uint32_t animId, uint32_t frameId, uint32_t eventId, const luabind::object &args) {
-		  auto ev = Lua::get_animation_event(l, 5, eventId);
-		  hEnt.AddAnimationEvent(animId, frameId, ev);
-	  }));
+	def.def("AddAnimationEvent", static_cast<void (*)(lua::State *, BaseAnimatedComponent &, uint32_t, uint32_t, uint32_t, const luabind::object &)>([](lua::State *l, BaseAnimatedComponent &hEnt, uint32_t animId, uint32_t frameId, uint32_t eventId, const luabind::object &args) {
+		auto ev = Lua::get_animation_event(l, 5, eventId);
+		hEnt.AddAnimationEvent(animId, frameId, ev);
+	}));
 	def.def("AddAnimationEvent", static_cast<void (*)(lua::State *, BaseAnimatedComponent &, uint32_t, uint32_t, const luabind::object &)>([](lua::State *l, BaseAnimatedComponent &hEnt, uint32_t animId, uint32_t frameId, const luabind::object &f) {
 		if(Lua::IsFunction(l, 4)) {
 			auto hCb = hEnt.AddAnimationEvent(animId, frameId, CallbackHandle {std::shared_ptr<TCallback>(new LuaCallback(f))});
@@ -1436,33 +1426,32 @@ void pragma::LuaCore::base_animated_component::register_class(luabind::module_ &
 			});
 		});
 	}));
-	def.def("BindAnimationEvent",
-	  static_cast<void (*)(lua::State *, BaseAnimatedComponent &, uint32_t, BaseEntityComponent &, const std::string &)>([](lua::State *l, BaseAnimatedComponent &hEnt, uint32_t eventId, BaseEntityComponent &component, const std::string &methodName) {
-		  auto hComponent = component.GetHandle();
-		  hEnt.BindAnimationEvent(static_cast<AnimationEvent::Type>(eventId), [hComponent, methodName](std::reference_wrapper<const AnimationEvent> ev) {
-			  if(hComponent.expired())
-				  return;
-			  auto o = hComponent->GetLuaObject();
-			  auto r = o[methodName];
-			  if(r) {
-				  auto *l = o.interpreter();
-				  auto c = Lua::CallFunction(
-				    l,
-				    [o, &methodName, &ev](lua::State *l) -> Lua::StatusCode {
-					    o.push(l);
-					    Lua::PushString(l, methodName);
-					    Lua::GetTableValue(l, -2);
-					    Lua::RemoveValue(l, -2);
+	def.def("BindAnimationEvent", static_cast<void (*)(lua::State *, BaseAnimatedComponent &, uint32_t, BaseEntityComponent &, const std::string &)>([](lua::State *l, BaseAnimatedComponent &hEnt, uint32_t eventId, BaseEntityComponent &component, const std::string &methodName) {
+		auto hComponent = component.GetHandle();
+		hEnt.BindAnimationEvent(static_cast<AnimationEvent::Type>(eventId), [hComponent, methodName](std::reference_wrapper<const AnimationEvent> ev) {
+			if(hComponent.expired())
+				return;
+			auto o = hComponent->GetLuaObject();
+			auto r = o[methodName];
+			if(r) {
+				auto *l = o.interpreter();
+				auto c = Lua::CallFunction(
+				  l,
+				  [o, &methodName, &ev](lua::State *l) -> Lua::StatusCode {
+					  o.push(l);
+					  Lua::PushString(l, methodName);
+					  Lua::GetTableValue(l, -2);
+					  Lua::RemoveValue(l, -2);
 
-					    o.push(l);
-					    CEHandleAnimationEvent evData {ev};
-					    evData.PushArgumentVariadic(l);
-					    return Lua::StatusCode::Ok;
-				    },
-				    0);
-			  }
-		  });
-	  }));
+					  o.push(l);
+					  CEHandleAnimationEvent evData {ev};
+					  evData.PushArgumentVariadic(l);
+					  return Lua::StatusCode::Ok;
+				  },
+				  0);
+			}
+		});
+	}));
 
 	def.def("GetVertexTransformMatrix", static_cast<std::optional<Mat4> (BaseAnimatedComponent::*)(const geometry::ModelSubMesh &, uint32_t) const>(&BaseAnimatedComponent::GetVertexTransformMatrix));
 	def.def(
@@ -1724,8 +1713,7 @@ void pragma::LuaCore::base_flammable_component::register_class(luabind::module_ 
 	auto def = Lua::create_base_entity_component_class<BaseFlammableComponent>("BaseFlammableComponent");
 	util::ScopeGuard sgReg {[&mod, &def]() { mod[def]; }};
 	def.def("Ignite",
-	  static_cast<void (*)(lua::State *, BaseFlammableComponent &, float, ecs::BaseEntity &, ecs::BaseEntity &)>(
-	    [](lua::State *l, BaseFlammableComponent &hEnt, float duration, ecs::BaseEntity &attacker, ecs::BaseEntity &inflictor) { hEnt.Ignite(duration, &attacker, &inflictor); }));
+	  static_cast<void (*)(lua::State *, BaseFlammableComponent &, float, ecs::BaseEntity &, ecs::BaseEntity &)>([](lua::State *l, BaseFlammableComponent &hEnt, float duration, ecs::BaseEntity &attacker, ecs::BaseEntity &inflictor) { hEnt.Ignite(duration, &attacker, &inflictor); }));
 	def.def("Ignite", static_cast<void (*)(lua::State *, BaseFlammableComponent &, float, ecs::BaseEntity &)>([](lua::State *l, BaseFlammableComponent &hEnt, float duration, ecs::BaseEntity &attacker) { hEnt.Ignite(duration, &attacker); }));
 	def.def("Ignite", static_cast<void (*)(lua::State *, BaseFlammableComponent &, float)>([](lua::State *l, BaseFlammableComponent &hEnt, float duration) { hEnt.Ignite(duration); }));
 	def.def("Ignite", static_cast<void (*)(lua::State *, BaseFlammableComponent &)>([](lua::State *l, BaseFlammableComponent &hEnt) { hEnt.Ignite(0.f); }));
@@ -2009,21 +1997,17 @@ void pragma::LuaCore::base_observable_component::register_class(luabind::module_
 	auto def = Lua::create_base_entity_component_class<BaseObservableComponent>("BaseObservableComponent");
 	def.add_static_constant("EVENT_ON_OBSERVER_CHANGED", baseObservableComponent::EVENT_ON_OBSERVER_CHANGED);
 	util::ScopeGuard sgReg {[&mod, &def]() { mod[def]; }};
-	def.def("SetLocalCameraOrigin", static_cast<void (*)(lua::State *, BaseObservableComponent &, uint32_t, const Vector3 &)>([](lua::State *l, BaseObservableComponent &hEnt, uint32_t camType, const Vector3 &origin) {
-		hEnt.SetLocalCameraOrigin(static_cast<BaseObservableComponent::CameraType>(camType), origin);
-	}));
+	def.def("SetLocalCameraOrigin",
+	  static_cast<void (*)(lua::State *, BaseObservableComponent &, uint32_t, const Vector3 &)>([](lua::State *l, BaseObservableComponent &hEnt, uint32_t camType, const Vector3 &origin) { hEnt.SetLocalCameraOrigin(static_cast<BaseObservableComponent::CameraType>(camType), origin); }));
 	def.def("GetLocalCameraOrigin",
 	  static_cast<void (*)(lua::State *, BaseObservableComponent &, uint32_t)>([](lua::State *l, BaseObservableComponent &hEnt, uint32_t camType) { Lua::Push<Vector3>(l, hEnt.GetLocalCameraOrigin(static_cast<BaseObservableComponent::CameraType>(camType))); }));
-	def.def("SetLocalCameraOffset", static_cast<void (*)(lua::State *, BaseObservableComponent &, uint32_t, const Vector3 &)>([](lua::State *l, BaseObservableComponent &hEnt, uint32_t camType, const Vector3 &offset) {
-		hEnt.SetLocalCameraOffset(static_cast<BaseObservableComponent::CameraType>(camType), offset);
-	}));
+	def.def("SetLocalCameraOffset",
+	  static_cast<void (*)(lua::State *, BaseObservableComponent &, uint32_t, const Vector3 &)>([](lua::State *l, BaseObservableComponent &hEnt, uint32_t camType, const Vector3 &offset) { hEnt.SetLocalCameraOffset(static_cast<BaseObservableComponent::CameraType>(camType), offset); }));
 	def.def("GetLocalCameraOffset",
 	  static_cast<void (*)(lua::State *, BaseObservableComponent &, uint32_t)>([](lua::State *l, BaseObservableComponent &hEnt, uint32_t camType) { Lua::Push<Vector3>(l, hEnt.GetLocalCameraOffset(static_cast<BaseObservableComponent::CameraType>(camType))); }));
-	def.def("GetCameraData", static_cast<void (*)(lua::State *, BaseObservableComponent &, uint32_t)>([](lua::State *l, BaseObservableComponent &hEnt, uint32_t camType) {
-		Lua::Push<ObserverCameraData *>(l, &hEnt.GetCameraData(static_cast<BaseObservableComponent::CameraType>(camType)));
-	}));
-	def.def("SetCameraEnabled",
-	  static_cast<void (*)(lua::State *, BaseObservableComponent &, uint32_t, bool)>([](lua::State *l, BaseObservableComponent &hEnt, uint32_t camType, bool enabled) { hEnt.SetCameraEnabled(static_cast<BaseObservableComponent::CameraType>(camType), enabled); }));
+	def.def("GetCameraData",
+	  static_cast<void (*)(lua::State *, BaseObservableComponent &, uint32_t)>([](lua::State *l, BaseObservableComponent &hEnt, uint32_t camType) { Lua::Push<ObserverCameraData *>(l, &hEnt.GetCameraData(static_cast<BaseObservableComponent::CameraType>(camType))); }));
+	def.def("SetCameraEnabled", static_cast<void (*)(lua::State *, BaseObservableComponent &, uint32_t, bool)>([](lua::State *l, BaseObservableComponent &hEnt, uint32_t camType, bool enabled) { hEnt.SetCameraEnabled(static_cast<BaseObservableComponent::CameraType>(camType), enabled); }));
 	def.def("GetCameraEnabledProperty", &BaseObservableComponent::GetCameraEnabledProperty);
 	def.def("GetCameraOffsetProperty", &BaseObservableComponent::GetCameraOffsetProperty);
 	def.def(
@@ -2040,8 +2024,7 @@ void pragma::LuaCore::base_observable_component::register_class(luabind::module_
 
 	auto defObsCamData = luabind::class_<ObserverCameraData>("CameraData");
 	defObsCamData.def_readwrite("rotateWithObservee", &ObserverCameraData::rotateWithObservee);
-	defObsCamData.def("SetAngleLimits",
-	  static_cast<void (*)(lua::State *, ObserverCameraData &, const EulerAngles &, const EulerAngles &)>([](lua::State *l, ObserverCameraData &obsCamData, const EulerAngles &min, const EulerAngles &max) { obsCamData.angleLimits = {min, max}; }));
+	defObsCamData.def("SetAngleLimits", static_cast<void (*)(lua::State *, ObserverCameraData &, const EulerAngles &, const EulerAngles &)>([](lua::State *l, ObserverCameraData &obsCamData, const EulerAngles &min, const EulerAngles &max) { obsCamData.angleLimits = {min, max}; }));
 	defObsCamData.def("GetAngleLimits", static_cast<void (*)(lua::State *, ObserverCameraData &)>([](lua::State *l, ObserverCameraData &obsCamData) {
 		if(obsCamData.angleLimits.has_value() == false)
 			return;
@@ -2082,14 +2065,12 @@ void pragma::LuaCore::base_shooter_component::register_class(luabind::module_ &m
 {
 	auto def = Lua::create_base_entity_component_class<ecs::BaseShooterComponent>("BaseShooterComponent");
 	util::ScopeGuard sgReg {[&mod, &def]() { mod[def]; }};
-	def.def("FireBullets", static_cast<void (*)(lua::State *, ecs::BaseShooterComponent &, const luabind::object &, bool, bool)>([](lua::State *l, ecs::BaseShooterComponent &hEnt, const luabind::object &o, bool bHitReport, bool bMaster) {
-		Lua::Shooter::FireBullets(l, hEnt, o, bHitReport, bMaster);
-	}));
+	def.def("FireBullets",
+	  static_cast<void (*)(lua::State *, ecs::BaseShooterComponent &, const luabind::object &, bool, bool)>([](lua::State *l, ecs::BaseShooterComponent &hEnt, const luabind::object &o, bool bHitReport, bool bMaster) { Lua::Shooter::FireBullets(l, hEnt, o, bHitReport, bMaster); }));
 	def.def("FireBullets", static_cast<void (*)(lua::State *, ecs::BaseShooterComponent &, const luabind::object &, bool)>([](lua::State *l, ecs::BaseShooterComponent &hEnt, const luabind::object &o, bool bHitReport) {
 		Lua::Shooter::FireBullets(l, hEnt, o, bHitReport, Lua::get_bullet_master(hEnt.GetEntity()));
 	}));
-	def.def("FireBullets",
-	  static_cast<void (*)(lua::State *, ecs::BaseShooterComponent &, const luabind::object &)>([](lua::State *l, ecs::BaseShooterComponent &hEnt, const luabind::object &o) { Lua::Shooter::FireBullets(l, hEnt, o, false, Lua::get_bullet_master(hEnt.GetEntity())); }));
+	def.def("FireBullets", static_cast<void (*)(lua::State *, ecs::BaseShooterComponent &, const luabind::object &)>([](lua::State *l, ecs::BaseShooterComponent &hEnt, const luabind::object &o) { Lua::Shooter::FireBullets(l, hEnt, o, false, Lua::get_bullet_master(hEnt.GetEntity())); }));
 	def.add_static_constant("EVENT_ON_FIRE_BULLETS", ecs::baseShooterComponent::EVENT_ON_FIRE_BULLETS);
 }
 
@@ -2136,15 +2117,14 @@ void pragma::LuaCore::base_physics_component::register_class(luabind::module_ &m
 		if(phys != nullptr)
 			luabind::object(l, phys->GetHandle()).push(l);
 	}));
-	def.def("InitializePhysics",
-	  static_cast<void (*)(lua::State *, BasePhysicsComponent &, util::TSharedHandle<physics::IConvexShape> &, uint32_t)>(
-	    [](lua::State *l, BasePhysicsComponent &hEnt, util::TSharedHandle<physics::IConvexShape> &shape, uint32_t physFlags) { Lua::Physics::InitializePhysics(l, hEnt, shape, physFlags); }));
-	def.def("InitializePhysics",
-	  static_cast<void (*)(lua::State *, BasePhysicsComponent &, util::TSharedHandle<physics::IConvexShape> &, uint32_t)>(
-	    [](lua::State *l, BasePhysicsComponent &hEnt, util::TSharedHandle<physics::IConvexShape> &shape, uint32_t physFlags) { Lua::Physics::InitializePhysics(l, hEnt, shape, physFlags); }));
-	def.def("InitializePhysics", static_cast<void (*)(lua::State *, BasePhysicsComponent &, util::TSharedHandle<physics::IConvexShape> &)>([](lua::State *l, BasePhysicsComponent &hEnt, util::TSharedHandle<physics::IConvexShape> &shape) {
-		Lua::Physics::InitializePhysics(l, hEnt, shape, 0);
+	def.def("InitializePhysics", static_cast<void (*)(lua::State *, BasePhysicsComponent &, util::TSharedHandle<physics::IConvexShape> &, uint32_t)>([](lua::State *l, BasePhysicsComponent &hEnt, util::TSharedHandle<physics::IConvexShape> &shape, uint32_t physFlags) {
+		Lua::Physics::InitializePhysics(l, hEnt, shape, physFlags);
 	}));
+	def.def("InitializePhysics", static_cast<void (*)(lua::State *, BasePhysicsComponent &, util::TSharedHandle<physics::IConvexShape> &, uint32_t)>([](lua::State *l, BasePhysicsComponent &hEnt, util::TSharedHandle<physics::IConvexShape> &shape, uint32_t physFlags) {
+		Lua::Physics::InitializePhysics(l, hEnt, shape, physFlags);
+	}));
+	def.def("InitializePhysics",
+	  static_cast<void (*)(lua::State *, BasePhysicsComponent &, util::TSharedHandle<physics::IConvexShape> &)>([](lua::State *l, BasePhysicsComponent &hEnt, util::TSharedHandle<physics::IConvexShape> &shape) { Lua::Physics::InitializePhysics(l, hEnt, shape, 0); }));
 	def.def("DestroyPhysicsObject", static_cast<void (*)(lua::State *, BasePhysicsComponent &)>([](lua::State *l, BasePhysicsComponent &hEnt) { hEnt.DestroyPhysicsObject(); }));
 	def.def("DropToFloor", &BasePhysicsComponent::DropToFloor);
 	def.def("IsTrigger", &BasePhysicsComponent::IsTrigger);
@@ -2209,8 +2189,7 @@ void pragma::LuaCore::base_physics_component::register_class(luabind::module_ &m
 	}));
 
 	def.def("GetAABBDistance", static_cast<void (*)(lua::State *, BasePhysicsComponent &, const Vector3 &)>([](lua::State *l, BasePhysicsComponent &hEnt, const Vector3 &p) { Lua::PushNumber(l, hEnt.GetAABBDistance(p)); }));
-	def.def("GetAABBDistance",
-	  static_cast<void (*)(lua::State *, BasePhysicsComponent &, BasePhysicsComponent &)>([](lua::State *l, BasePhysicsComponent &hEnt, BasePhysicsComponent &hOther) { Lua::PushNumber(l, hEnt.GetAABBDistance(hOther.GetEntity())); }));
+	def.def("GetAABBDistance", static_cast<void (*)(lua::State *, BasePhysicsComponent &, BasePhysicsComponent &)>([](lua::State *l, BasePhysicsComponent &hEnt, BasePhysicsComponent &hOther) { Lua::PushNumber(l, hEnt.GetAABBDistance(hOther.GetEntity())); }));
 	def.def("GetAABBDistance", static_cast<void (*)(lua::State *, BasePhysicsComponent &, ecs::BaseEntity &)>([](lua::State *l, BasePhysicsComponent &hEnt, ecs::BaseEntity &other) { Lua::PushNumber(l, hEnt.GetAABBDistance(other)); }));
 
 	def.def("IsRagdoll", &BasePhysicsComponent::IsRagdoll);
@@ -2386,21 +2365,16 @@ void pragma::LuaCore::base_transform_component::register_class(luabind::module_ 
 	def.def("GetDirection", static_cast<Vector3 (BaseTransformComponent::*)(const ecs::BaseEntity &, bool) const>(&BaseTransformComponent::GetDirection), luabind::default_parameter_policy<3, false> {});
 	def.def("GetDirection", static_cast<Vector3 (BaseTransformComponent::*)(const Vector3 &, bool) const>(&BaseTransformComponent::GetDirection));
 	def.def("GetDirection", static_cast<Vector3 (BaseTransformComponent::*)(const Vector3 &, bool) const>(&BaseTransformComponent::GetDirection), luabind::default_parameter_policy<3, false> {});
-	def.def("GetDirection", static_cast<void (*)(lua::State *, BaseTransformComponent &, BaseTransformComponent &, bool)>([](lua::State *l, BaseTransformComponent &hEnt, BaseTransformComponent &hOther, bool bIgnoreYAxis) {
-		Lua::Push<Vector3>(l, hEnt.GetDirection(hOther.GetEntity(), bIgnoreYAxis));
-	}));
+	def.def("GetDirection",
+	  static_cast<void (*)(lua::State *, BaseTransformComponent &, BaseTransformComponent &, bool)>([](lua::State *l, BaseTransformComponent &hEnt, BaseTransformComponent &hOther, bool bIgnoreYAxis) { Lua::Push<Vector3>(l, hEnt.GetDirection(hOther.GetEntity(), bIgnoreYAxis)); }));
 
-	def.def("GetAngles", static_cast<void (*)(lua::State *, BaseTransformComponent &, BaseTransformComponent &, bool)>([](lua::State *l, BaseTransformComponent &hEnt, BaseTransformComponent &hOther, bool bIgnoreYAxis) {
-		Lua::Push<EulerAngles>(l, hEnt.GetAngles(hOther.GetEntity(), bIgnoreYAxis));
-	}));
 	def.def("GetAngles",
-	  static_cast<void (*)(lua::State *, BaseTransformComponent &, ecs::BaseEntity &, bool)>([](lua::State *l, BaseTransformComponent &hEnt, ecs::BaseEntity &other, bool bIgnoreYAxis) { Lua::Push<EulerAngles>(l, hEnt.GetAngles(other, bIgnoreYAxis)); }));
+	  static_cast<void (*)(lua::State *, BaseTransformComponent &, BaseTransformComponent &, bool)>([](lua::State *l, BaseTransformComponent &hEnt, BaseTransformComponent &hOther, bool bIgnoreYAxis) { Lua::Push<EulerAngles>(l, hEnt.GetAngles(hOther.GetEntity(), bIgnoreYAxis)); }));
+	def.def("GetAngles", static_cast<void (*)(lua::State *, BaseTransformComponent &, ecs::BaseEntity &, bool)>([](lua::State *l, BaseTransformComponent &hEnt, ecs::BaseEntity &other, bool bIgnoreYAxis) { Lua::Push<EulerAngles>(l, hEnt.GetAngles(other, bIgnoreYAxis)); }));
 	def.def("GetDotProduct", static_cast<void (*)(lua::State *, BaseTransformComponent &, const Vector3 &, bool)>([](lua::State *l, BaseTransformComponent &hEnt, const Vector3 &p, bool bIgnoreYAxis) { Lua::PushNumber(l, hEnt.GetDotProduct(p, bIgnoreYAxis)); }));
-	def.def("GetDotProduct", static_cast<void (*)(lua::State *, BaseTransformComponent &, BaseTransformComponent &, bool)>([](lua::State *l, BaseTransformComponent &hEnt, BaseTransformComponent &hOther, bool bIgnoreYAxis) {
-		Lua::PushNumber(l, hEnt.GetDotProduct(hOther.GetEntity(), bIgnoreYAxis));
-	}));
 	def.def("GetDotProduct",
-	  static_cast<void (*)(lua::State *, BaseTransformComponent &, ecs::BaseEntity &, bool)>([](lua::State *l, BaseTransformComponent &hEnt, ecs::BaseEntity &other, bool bIgnoreYAxis) { Lua::PushNumber(l, hEnt.GetDotProduct(other, bIgnoreYAxis)); }));
+	  static_cast<void (*)(lua::State *, BaseTransformComponent &, BaseTransformComponent &, bool)>([](lua::State *l, BaseTransformComponent &hEnt, BaseTransformComponent &hOther, bool bIgnoreYAxis) { Lua::PushNumber(l, hEnt.GetDotProduct(hOther.GetEntity(), bIgnoreYAxis)); }));
+	def.def("GetDotProduct", static_cast<void (*)(lua::State *, BaseTransformComponent &, ecs::BaseEntity &, bool)>([](lua::State *l, BaseTransformComponent &hEnt, ecs::BaseEntity &other, bool bIgnoreYAxis) { Lua::PushNumber(l, hEnt.GetDotProduct(other, bIgnoreYAxis)); }));
 
 	def.def("GetDirection", static_cast<void (*)(lua::State *, BaseTransformComponent &, BaseTransformComponent &)>([](lua::State *l, BaseTransformComponent &hEnt, BaseTransformComponent &hOther) { Lua::Transform::GetDirection(l, hEnt, hOther, false); }));
 	def.def("GetAngles", static_cast<void (*)(lua::State *, BaseTransformComponent &, BaseTransformComponent &)>([](lua::State *l, BaseTransformComponent &hEnt, BaseTransformComponent &hOther) { Lua::Transform::GetAngles(l, hEnt, hOther, false); }));
@@ -2650,8 +2624,7 @@ void pragma::LuaCore::base_env_camera_component::register_class(luabind::module_
 	def.def("CalcScreenSpaceDistance", static_cast<float (*)(lua::State *, BaseEnvCameraComponent &, const Vector3 &)>([](lua::State *l, BaseEnvCameraComponent &hComponent, const Vector3 &point) -> float {
 		return uvec::calc_screenspace_distance_to_worldspace_position(point, hComponent.GetProjectionMatrix() * hComponent.GetViewMatrix(), hComponent.GetNearZ(), hComponent.GetFarZ());
 	}));
-	def.def("DepthToDistance",
-	  static_cast<float (*)(lua::State *, BaseEnvCameraComponent &, double, float, float)>([](lua::State *l, BaseEnvCameraComponent &hComponent, double depth, float nearZ, float farZ) -> float { return uvec::depth_to_distance(depth, nearZ, farZ); }));
+	def.def("DepthToDistance", static_cast<float (*)(lua::State *, BaseEnvCameraComponent &, double, float, float)>([](lua::State *l, BaseEnvCameraComponent &hComponent, double depth, float nearZ, float farZ) -> float { return uvec::depth_to_distance(depth, nearZ, farZ); }));
 	def.def("CalcRayDirection", static_cast<Vector3 (*)(lua::State *, BaseEnvCameraComponent &, const Vector2 &)>([](lua::State *l, BaseEnvCameraComponent &hComponent, const Vector2 &uv) -> Vector3 {
 		auto &ent = hComponent.GetEntity();
 		return uvec::calc_world_direction_from_2d_coordinates(ent.GetForward(), ent.GetRight(), ent.GetUp(), hComponent.GetFOVRad(), hComponent.GetNearZ(), hComponent.GetFarZ(), hComponent.GetAspectRatio(), 0.f, 0.f, uv);
@@ -3096,8 +3069,7 @@ void pragma::LuaCore::base_character_component::register_class(luabind::module_ 
 	def.def("GetNeckPitchController", &BaseCharacterComponent::GetNeckPitchBlendController);
 	def.def("SetMoveController", static_cast<void (BaseCharacterComponent::*)(const std::string &)>(&BaseCharacterComponent::SetMoveController));
 	def.def("SetMoveController", static_cast<void (BaseCharacterComponent::*)(const std::string &, const std::string &)>(&BaseCharacterComponent::SetMoveController));
-	def.def("GetMoveController",
-	  static_cast<luabind::mult<int32_t, int32_t> (*)(lua::State *, BaseCharacterComponent &)>([](lua::State *l, BaseCharacterComponent &hEnt) -> luabind::mult<int32_t, int32_t> { return {l, hEnt.GetMoveController(), hEnt.GetMoveControllerY()}; }));
+	def.def("GetMoveController", static_cast<luabind::mult<int32_t, int32_t> (*)(lua::State *, BaseCharacterComponent &)>([](lua::State *l, BaseCharacterComponent &hEnt) -> luabind::mult<int32_t, int32_t> { return {l, hEnt.GetMoveController(), hEnt.GetMoveControllerY()}; }));
 
 	def.def("SetOrientation", &BaseCharacterComponent::SetCharacterOrientation);
 	def.def("GetLocalOrientationAngles", &BaseCharacterComponent::GetLocalOrientationAngles);
@@ -3328,12 +3300,10 @@ void pragma::LuaCore::base_io_component::register_class(luabind::module_ &mod)
 {
 	auto def = Lua::create_base_entity_component_class<BaseIOComponent>("BaseIOComponent");
 	util::ScopeGuard sgReg {[&mod, &def]() { mod[def]; }};
-	def.def("Input",
-	  static_cast<void (*)(lua::State *, BaseIOComponent &, std::string, ecs::BaseEntity &, ecs::BaseEntity &, std::string)>(
-	    [](lua::State *l, BaseIOComponent &hIo, std::string input, ecs::BaseEntity &activator, ecs::BaseEntity &caller, std::string data) { hIo.Input(input, &activator, &caller, data); }));
-	def.def("Input", static_cast<void (*)(lua::State *, BaseIOComponent &, std::string, ecs::BaseEntity &, std::string)>([](lua::State *l, BaseIOComponent &hIo, std::string input, ecs::BaseEntity &activator, std::string data) {
-		hIo.Input(input, &activator, nullptr, data);
+	def.def("Input", static_cast<void (*)(lua::State *, BaseIOComponent &, std::string, ecs::BaseEntity &, ecs::BaseEntity &, std::string)>([](lua::State *l, BaseIOComponent &hIo, std::string input, ecs::BaseEntity &activator, ecs::BaseEntity &caller, std::string data) {
+		hIo.Input(input, &activator, &caller, data);
 	}));
+	def.def("Input", static_cast<void (*)(lua::State *, BaseIOComponent &, std::string, ecs::BaseEntity &, std::string)>([](lua::State *l, BaseIOComponent &hIo, std::string input, ecs::BaseEntity &activator, std::string data) { hIo.Input(input, &activator, nullptr, data); }));
 	def.def("Input", static_cast<void (*)(lua::State *, BaseIOComponent &, std::string, std::string)>([](lua::State *l, BaseIOComponent &hIo, std::string input, std::string data) { hIo.Input(input, nullptr, nullptr, data); }));
 	def.def("Input", static_cast<void (*)(lua::State *, BaseIOComponent &, std::string)>([](lua::State *l, BaseIOComponent &hIo, std::string input) { hIo.Input(input, nullptr, nullptr, ""); }));
 	def.def("StoreOutput",

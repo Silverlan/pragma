@@ -143,15 +143,15 @@ export {
 	};
 
 #define PRAGMA_DETAIL_LOG_OUTPUT(v, etype)                                                                                                                                                                                                                                                       \
-	if(pragma::logging::detail::should_log_output()) {                                                                                                                                                                                                                                               \
-		pragma::logging::detail::get_log_output_mutex().lock();                                                                                                                                                                                                                                          \
-		pragma::logging::detail::set_log_output_type(etype);                                                                                                                                                                                                                                                   \
-		pragma::logging::detail::get_log_output_stream() << v;                                                                                                                                                                                                                                                 \
-		pragma::logging::detail::get_log_output_mutex().unlock();                                                                                                                                                                                                                                        \
+	if(pragma::logging::detail::should_log_output()) {                                                                                                                                                                                                                                           \
+		pragma::logging::detail::get_log_output_mutex().lock();                                                                                                                                                                                                                                  \
+		pragma::logging::detail::set_log_output_type(etype);                                                                                                                                                                                                                                     \
+		pragma::logging::detail::get_log_output_stream() << v;                                                                                                                                                                                                                                   \
+		pragma::logging::detail::get_log_output_mutex().unlock();                                                                                                                                                                                                                                \
 	}
 
 #define PRAGMA_DETAIL_INVOKE_CONSOLE_OUTPUT_CALLBACK(v, type)                                                                                                                                                                                                                                    \
-	if(Con::detail::get_output_callback() != nullptr)                                                                                                                                                                                                                                                   \
+	if(Con::detail::get_output_callback() != nullptr)                                                                                                                                                                                                                                            \
 		Con::invoke_output_callback(v, type);
 
 	// c_cout

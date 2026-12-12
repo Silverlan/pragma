@@ -30,7 +30,7 @@ export {
 		class NetworkState;
 		namespace asset {
 			class DLLNETWORK ModelMeshGroup : public std::enable_shared_from_this<ModelMeshGroup> {
-			public:
+			  public:
 				static constexpr std::uint32_t layout_version = 1;
 
 				static std::shared_ptr<ModelMeshGroup> Create(const std::string &name);
@@ -43,7 +43,7 @@ export {
 				void AddMesh(const std::shared_ptr<geometry::ModelMesh> &mesh);
 
 				bool IsEqual(const ModelMeshGroup &other) const;
-			private:
+			  private:
 				ModelMeshGroup(const std::string &name);
 				std::string m_name;
 				std::vector<std::shared_ptr<geometry::ModelMesh>> m_meshes;
@@ -78,7 +78,10 @@ export {
 			Vector3 offset = {};
 			EulerAngles angles = {};
 
-			bool operator==(const Attachment &other) const { return name == other.name && bone == other.bone && uvec::distance_sqr(offset, other.offset) < 0.001f && uvec::distance_sqr(Vector3 {angles.p, angles.y, angles.r}, Vector3 {other.angles.p, other.angles.y, other.angles.r}) < 0.001f; }
+			bool operator==(const Attachment &other) const
+			{
+				return name == other.name && bone == other.bone && uvec::distance_sqr(offset, other.offset) < 0.001f && uvec::distance_sqr(Vector3 {angles.p, angles.y, angles.r}, Vector3 {other.angles.p, other.angles.y, other.angles.r}) < 0.001f;
+			}
 			bool operator!=(const Attachment &other) const { return !operator==(other); }
 		};
 
@@ -110,7 +113,7 @@ export {
 			bool operator!=(const BodyGroup &other) const { return !operator==(other); }
 		};
 
-	#pragma pack(push, 1)
+#pragma pack(push, 1)
 		struct DLLNETWORK Eyeball {
 			static constexpr std::uint32_t layout_version = 1;
 
@@ -147,7 +150,7 @@ export {
 			bool operator==(const Eyeball &other) const;
 			bool operator!=(const Eyeball &other) const { return !operator==(other); }
 		};
-	#pragma pack(pop)
+#pragma pack(pop)
 
 		constexpr auto MODEL_NO_MESH = std::numeric_limits<uint32_t>::max();
 

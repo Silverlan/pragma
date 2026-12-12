@@ -248,7 +248,7 @@ pragma::console::ConCommandResult pragma::Engine::RunConsoleCommand(std::string_
 	if(stateSv)
 		result = stateSv->RunConsoleCommand(cmd, argv, nullptr, cmdInfo.pressState, cmdInfo.magnitude, cmdInfo.callback);
 	if(!result) {
-		if (!cmdInfo.suppressOutput) {
+		if(!cmdInfo.suppressOutput) {
 			Con::CWAR << "Unknown console command '" << cmd << "'!" << Con::endl;
 			auto similar = (stateSv != nullptr) ? stateSv->FindSimilarConVars(cmd) : FindSimilarConVars(cmd);
 			if(similar.empty() == true)

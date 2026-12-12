@@ -140,4 +140,6 @@ export {
 		};
 	}
 };
-export {REGISTER_ENUM_FLAGS(pragma::animation::MeshVertexFrame::Flags)}
+export {
+	REGISTER_ENUM_FLAGS(pragma::animation::MeshVertexFrame::Flags)
+}

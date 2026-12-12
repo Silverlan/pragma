@@ -105,16 +105,16 @@ bool pragma::gui::types::WIScrollContainer::IsContentsHeightFixed() const { retu
 
 void pragma::gui::types::WIScrollContainer::UpdateFixedSizeStyles()
 {
-	if (!m_contentsWrapper.IsValid())
+	if(!m_contentsWrapper.IsValid())
 		return;
 	constexpr std::string_view fixedWidth = "viewport__content-area--fixed-width";
-	if (IsContentsWidthFixed())
+	if(IsContentsWidthFixed())
 		m_contentsWrapper->AddStyleClass(fixedWidth);
 	else
 		m_contentsWrapper->RemoveStyleClass(fixedWidth);
 
 	constexpr std::string_view fixedHeight = "viewport__content-area--fixed-height";
-	if (IsContentsHeightFixed())
+	if(IsContentsHeightFixed())
 		m_contentsWrapper->AddStyleClass(fixedHeight);
 	else
 		m_contentsWrapper->RemoveStyleClass(fixedHeight);
@@ -202,8 +202,7 @@ void pragma::gui::types::WIScrollContainer::Initialize()
 		OnWrapperChildRemoved(el);
 	}));
 
-	auto scheduleUpdate = FunctionCallback<>::Create([this, hThis]()
-	{
+	auto scheduleUpdate = FunctionCallback<>::Create([this, hThis]() {
 		if(hThis.IsValid())
 			ScheduleUpdate();
 	});
@@ -272,10 +271,7 @@ pragma::util::EventReply pragma::gui::types::WIScrollContainer::ScrollCallback(V
 }
 pragma::gui::types::WIScrollBar *pragma::gui::types::WIScrollContainer::GetHorizontalScrollBar() { return static_cast<WIScrollBar *>(m_hScrollBarH.get()); }
 pragma::gui::types::WIScrollBar *pragma::gui::types::WIScrollContainer::GetVerticalScrollBar() { return static_cast<WIScrollBar *>(m_hScrollBarV.get()); }
-void pragma::gui::types::WIScrollContainer::OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource)
-{
-	ScheduleUpdate();
-}
+void pragma::gui::types::WIScrollContainer::OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) { ScheduleUpdate(); }
 void pragma::gui::types::WIScrollContainer::OnChildReleased(WIBase *child)
 {
 	WIScrollContainer *parent = dynamic_cast<WIScrollContainer *>(child->GetParent());

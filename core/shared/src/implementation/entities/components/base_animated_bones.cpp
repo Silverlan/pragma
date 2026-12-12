@@ -384,8 +384,8 @@ void BaseAnimatedComponent::TransformBoneFrames(std::vector<math::Transform> &bo
 		}
 	}
 }
-void BaseAnimatedComponent::TransformBoneFrames(std::vector<math::Transform> &tgt, std::vector<Vector3> *boneScales, const std::shared_ptr<animation::Animation> &baseAnim, const std::shared_ptr<animation::Animation> &anim, std::vector<math::Transform> &add,
-  std::vector<Vector3> *addScales, bool bAdd)
+void BaseAnimatedComponent::TransformBoneFrames(std::vector<math::Transform> &tgt, std::vector<Vector3> *boneScales, const std::shared_ptr<animation::Animation> &baseAnim, const std::shared_ptr<animation::Animation> &anim, std::vector<math::Transform> &add, std::vector<Vector3> *addScales,
+  bool bAdd)
 {
 	for(auto i = decltype(tgt.size()) {0}; i < tgt.size(); ++i) {
 		auto boneId = baseAnim->GetBoneList()[i];

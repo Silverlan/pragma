@@ -8,7 +8,7 @@ import :gui;
 
 void CLuaDirectoryWatcherManager::OnLuaFileChanged(const std::string &path)
 {
-    // Obsolete
+	// Obsolete
 	/*auto filePath = pragma::util::FilePath(path);
 	auto it = filePath.begin();
 	auto end = filePath.end();

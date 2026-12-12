@@ -101,8 +101,8 @@ static std::shared_ptr<InputBindingLayer> create_input_binding_layer()
 
 static pragma::gui::types::WIBase *create_flexbox(pragma::CGame *game, pragma::gui::types::FlexDirection flexDir, pragma::gui::types::WIBase *parent = nullptr)
 {
-	auto *el = dynamic_cast<pragma::gui::types::FlexBox*>(Lua::gui::create(game, "flexbox", parent));
-	if (!el)
+	auto *el = dynamic_cast<pragma::gui::types::FlexBox *>(Lua::gui::create(game, "flexbox", parent));
+	if(!el)
 		return nullptr;
 	el->SetFlexDirection(flexDir);
 	return el;
@@ -315,8 +315,9 @@ static void register_gui(Lua::Interface &lua)
 		luabind::def("resolve_font_alias", &pragma::gui::FontManager::ResolveFontAlias)
 	)];
 
-	Lua::RegisterLibraryEnums(l, "gui", {{"FONT_FEATURE_FLAG_NONE", pragma::math::to_integral(pragma::FontSetFlag::None)}, {"FONT_FEATURE_FLAG_BOLD_BIT", pragma::math::to_integral(pragma::FontSetFlag::Bold)}, {"FONT_FEATURE_FLAG_ITALIC_BIT", pragma::math::to_integral(pragma::FontSetFlag::Italic)},
-	{"FONT_FEATURE_FLAG_MONO_BIT", pragma::math::to_integral(pragma::FontSetFlag::Mono)}, {"FONT_FEATURE_FLAG_SERIF_BIT", pragma::math::to_integral(pragma::FontSetFlag::Serif)}, {"FONT_FEATURE_FLAG_SANS_BIT", pragma::math::to_integral(pragma::FontSetFlag::Sans)}});
+	Lua::RegisterLibraryEnums(l, "gui",
+	  {{"FONT_FEATURE_FLAG_NONE", pragma::math::to_integral(pragma::FontSetFlag::None)}, {"FONT_FEATURE_FLAG_BOLD_BIT", pragma::math::to_integral(pragma::FontSetFlag::Bold)}, {"FONT_FEATURE_FLAG_ITALIC_BIT", pragma::math::to_integral(pragma::FontSetFlag::Italic)},
+	    {"FONT_FEATURE_FLAG_MONO_BIT", pragma::math::to_integral(pragma::FontSetFlag::Mono)}, {"FONT_FEATURE_FLAG_SERIF_BIT", pragma::math::to_integral(pragma::FontSetFlag::Serif)}, {"FONT_FEATURE_FLAG_SANS_BIT", pragma::math::to_integral(pragma::FontSetFlag::Sans)}});
 
 	luabind::globals(l)["gui"]["ANCHOR_EDGE_LEFT"] = pragma::gui::Anchor::Edge::Left;
 	luabind::globals(l)["gui"]["ANCHOR_EDGE_RIGHT"] = pragma::gui::Anchor::Edge::Right;
@@ -433,22 +434,19 @@ static void register_gui(Lua::Interface &lua)
 	guiMod[defDrawToTex];
 
 	auto defStyle = luabind::class_<pragma::gui::Style>("Style");
-	defStyle.def("GetPropertyValue", +[](lua::State *l, const pragma::gui::Style &style, std::string_view name, udm::Type type) {
-		return udm::visit(type, [l, &style, &name](auto tag) -> luabind::object
-		{
-			using T = decltype(tag)::type;
-			if constexpr(pragma::gui::is_valid_style_property_type<T>)
-			{
-				auto val = style.GetPropertyValue<T>(name, false);
-				return luabind::object {l, val};
-			}
-			else
-				return luabind::object {}; // Using Lua::nil here causes linker errors with MSVC (compiler bug)
-		});
-	});
-	defStyle.def("LogInvalidProperty", +[](lua::State *l, const pragma::gui::Style &style, std::string_view name) {
-		style.LogInvalidProperty(name);
-	});
+	defStyle.def(
+	  "GetPropertyValue", +[](lua::State *l, const pragma::gui::Style &style, std::string_view name, udm::Type type) {
+		  return udm::visit(type, [l, &style, &name](auto tag) -> luabind::object {
+			  using T = decltype(tag)::type;
+			  if constexpr(pragma::gui::is_valid_style_property_type<T>) {
+				  auto val = style.GetPropertyValue<T>(name, false);
+				  return luabind::object {l, val};
+			  }
+			  else
+				  return luabind::object {}; // Using Lua::nil here causes linker errors with MSVC (compiler bug)
+		  });
+	  });
+	defStyle.def("LogInvalidProperty", +[](lua::State *l, const pragma::gui::Style &style, std::string_view name) { style.LogInvalidProperty(name); });
 	guiMod[defStyle];
 
 	// Custom Classes
@@ -643,11 +641,11 @@ static void register_gui(Lua::Interface &lua)
 	guiMod[wiSegmentedRectSegment];
 
 	auto wiSegmentedRect = luabind::class_<pragma::gui::types::WISegmentedRect, pragma::gui::types::WIBase>("SegmentedRect");
-	wiSegmentedRect.def("SetMaterial", static_cast<void (pragma::gui::types::WISegmentedRect ::*)(const std::string &)>(&pragma::gui::types::WISegmentedRect::SetMaterial));
-	wiSegmentedRect.def("SetMaterial", static_cast<void (pragma::gui::types::WISegmentedRect ::*)(pragma::material::Material &)>(&pragma::gui::types::WISegmentedRect::SetMaterial));
+	wiSegmentedRect.def("SetMaterial", static_cast<void (pragma::gui::types::WISegmentedRect::*)(const std::string &)>(&pragma::gui::types::WISegmentedRect::SetMaterial));
+	wiSegmentedRect.def("SetMaterial", static_cast<void (pragma::gui::types::WISegmentedRect::*)(pragma::material::Material &)>(&pragma::gui::types::WISegmentedRect::SetMaterial));
 	wiSegmentedRect.def("GetMaterial", &pragma::gui::types::WISegmentedRect::GetMaterial);
-	wiSegmentedRect.def("GetSegmentSize", static_cast<std::pair<int32_t, int32_t> (pragma::gui::types::WISegmentedRect ::*)(pragma::gui::types::WISegmentedRect::Segment) const>(&pragma::gui::types::WISegmentedRect::GetSegmentSize));
-	wiSegmentedRect.def("GetSegmentOffset", static_cast<std::pair<int32_t, int32_t> (pragma::gui::types::WISegmentedRect ::*)(pragma::gui::types::WISegmentedRect::Segment) const>(&pragma::gui::types::WISegmentedRect::GetSegmentSize));
+	wiSegmentedRect.def("GetSegmentSize", static_cast<std::pair<int32_t, int32_t> (pragma::gui::types::WISegmentedRect::*)(pragma::gui::types::WISegmentedRect::Segment) const>(&pragma::gui::types::WISegmentedRect::GetSegmentSize));
+	wiSegmentedRect.def("GetSegmentOffset", static_cast<std::pair<int32_t, int32_t> (pragma::gui::types::WISegmentedRect::*)(pragma::gui::types::WISegmentedRect::Segment) const>(&pragma::gui::types::WISegmentedRect::GetSegmentSize));
 	wiSegmentedRect.add_static_constant("SEGMENT_TOP_LEFT_CORNER", pragma::math::to_integral(pragma::gui::types::WISegmentedRect::Segment::TopLeftCorner));
 	wiSegmentedRect.add_static_constant("SEGMENT_TOP_RIGHT_CORNER", pragma::math::to_integral(pragma::gui::types::WISegmentedRect::Segment::TopRightCorner));
 	wiSegmentedRect.add_static_constant("SEGMENT_BOTTOM_LEFT_CORNER", pragma::math::to_integral(pragma::gui::types::WISegmentedRect::Segment::BottomLeftCorner));
@@ -661,8 +659,8 @@ static void register_gui(Lua::Interface &lua)
 	guiMod[wiSegmentedRect];
 
 	auto wiNineSliceRect = luabind::class_<pragma::gui::types::WI9SliceRect, luabind::bases<pragma::gui::types::WITexturedShape, pragma::gui::types::WIShape, pragma::gui::types::WIBase>>("NineSliceRect");
-	wiNineSliceRect.def("GetSegmentSize", static_cast<std::pair<int32_t, int32_t> (pragma::gui::types::WI9SliceRect ::*)(pragma::gui::types::WI9SliceRect::Segment) const>(&pragma::gui::types::WI9SliceRect::GetSegmentSize));
-	wiNineSliceRect.def("GetSegmentOffset", static_cast<std::pair<int32_t, int32_t> (pragma::gui::types::WI9SliceRect ::*)(pragma::gui::types::WI9SliceRect::Segment) const>(&pragma::gui::types::WI9SliceRect::GetSegmentSize));
+	wiNineSliceRect.def("GetSegmentSize", static_cast<std::pair<int32_t, int32_t> (pragma::gui::types::WI9SliceRect::*)(pragma::gui::types::WI9SliceRect::Segment) const>(&pragma::gui::types::WI9SliceRect::GetSegmentSize));
+	wiNineSliceRect.def("GetSegmentOffset", static_cast<std::pair<int32_t, int32_t> (pragma::gui::types::WI9SliceRect::*)(pragma::gui::types::WI9SliceRect::Segment) const>(&pragma::gui::types::WI9SliceRect::GetSegmentSize));
 	wiNineSliceRect.add_static_constant("SEGMENT_TOP_LEFT_CORNER", pragma::math::to_integral(pragma::gui::types::WI9SliceRect::Segment::TopLeftCorner));
 	wiNineSliceRect.add_static_constant("SEGMENT_TOP_RIGHT_CORNER", pragma::math::to_integral(pragma::gui::types::WI9SliceRect::Segment::TopRightCorner));
 	wiNineSliceRect.add_static_constant("SEGMENT_BOTTOM_LEFT_CORNER", pragma::math::to_integral(pragma::gui::types::WI9SliceRect::Segment::BottomLeftCorner));
@@ -680,14 +678,15 @@ static void register_gui(Lua::Interface &lua)
 	styledRect.add_static_constant("GRADIENT_TYPE_RADIAL", pragma::math::to_integral(pragma::gui::shaders::StyledRect::Style::GradientType::Radial));
 	styledRect.def("ClearGradient", &pragma::gui::types::StyledRect::ClearGradient);
 	styledRect.def("SetLinearGradient", &pragma::gui::types::StyledRect::SetLinearGradient);
-	styledRect.def("SetGradientStops", +[](pragma::gui::types::StyledRect &rect, std::vector<float> positions, std::vector<Color> colors) {
-		std::vector<pragma::gui::types::StyledRect::ColorStop> stops;
-		auto n = pragma::math::min(positions.size(), colors.size());
-		stops.reserve(n);
-		for(size_t i = 0; i < n; ++i)
-			stops.push_back({colors[i], positions[i]});
-		rect.SetGradientStops(stops);
-	});
+	styledRect.def(
+	  "SetGradientStops", +[](pragma::gui::types::StyledRect &rect, std::vector<float> positions, std::vector<Color> colors) {
+		  std::vector<pragma::gui::types::StyledRect::ColorStop> stops;
+		  auto n = pragma::math::min(positions.size(), colors.size());
+		  stops.reserve(n);
+		  for(size_t i = 0; i < n; ++i)
+			  stops.push_back({colors[i], positions[i]});
+		  rect.SetGradientStops(stops);
+	  });
 	styledRect.def("SetGradientType", &pragma::gui::types::StyledRect::SetGradientType);
 	styledRect.def("SetBorderColor", &pragma::gui::types::StyledRect::SetBorderColor);
 	styledRect.def("SetCornerRadii", &pragma::gui::types::StyledRect::SetCornerRadii);
@@ -765,7 +764,7 @@ static void register_gui(Lua::Interface &lua)
 	flexBoxDef.def("GetJustifyContent", &pragma::gui::types::FlexBox::GetJustifyContent);
 	flexBoxDef.def("SetSpacing", &pragma::gui::types::FlexBox::SetSpacing, luabind::return_self {});
 	flexBoxDef.def("GetSpacing", &pragma::gui::types::FlexBox::GetSpacing);
-	flexBoxDef.def("SetPadding", static_cast<void(pragma::gui::types::FlexBox::*)(int32_t, int32_t, int32_t, int32_t)>(&pragma::gui::types::FlexBox::SetPadding), luabind::return_self {});
+	flexBoxDef.def("SetPadding", static_cast<void (pragma::gui::types::FlexBox::*)(int32_t, int32_t, int32_t, int32_t)>(&pragma::gui::types::FlexBox::SetPadding), luabind::return_self {});
 	flexBoxDef.def(
 	  "GetPadding", +[](pragma::gui::types::FlexBox &flexBox) {
 		  auto padding = flexBox.GetPadding();
@@ -792,8 +791,8 @@ static void register_gui(Lua::Interface &lua)
 	flexBoxDef.def("GetFlexDirection", &pragma::gui::types::FlexBox::GetFlexDirection);
 	flexBoxDef.def("IsHorizontalBox", &pragma::gui::types::FlexBox::IsHorizontalBox);
 	flexBoxDef.def("IsVerticalBox", &pragma::gui::types::FlexBox::IsVerticalBox);
-	flexBoxDef.def("HasAlignedAnchor", static_cast<bool(pragma::gui::types::FlexBox::*)(pragma::gui::types::WIBase *, pragma::gui::types::FlexDirection) const>(&pragma::gui::types::FlexBox::HasAlignedAnchor));
-	flexBoxDef.def("HasAlignedAnchor", static_cast<bool(pragma::gui::types::FlexBox::*)(pragma::gui::types::WIBase *) const>(&pragma::gui::types::FlexBox::HasAlignedAnchor));
+	flexBoxDef.def("HasAlignedAnchor", static_cast<bool (pragma::gui::types::FlexBox::*)(pragma::gui::types::WIBase *, pragma::gui::types::FlexDirection) const>(&pragma::gui::types::FlexBox::HasAlignedAnchor));
+	flexBoxDef.def("HasAlignedAnchor", static_cast<bool (pragma::gui::types::FlexBox::*)(pragma::gui::types::WIBase *) const>(&pragma::gui::types::FlexBox::HasAlignedAnchor));
 	guiMod[flexBoxDef];
 
 	guiMod[wiOutlinedRectClassDef];

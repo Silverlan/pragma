@@ -379,7 +379,7 @@ export {
 			void SetupEntity(ecs::BaseEntity *ent);
 			virtual void InitializeEntityComponents(EntityComponentManager &componentManager);
 			virtual void OnMapLoaded();
-		private:
+		  private:
 			// This just static casts our network state to a CVarHandler.
 			// This is needed as a workaround for a msvc linker bug and should
 			// not be used outside of that.

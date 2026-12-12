@@ -175,14 +175,14 @@ export {
 
 	namespace pragma::physics {
 		class DLLNETWORK PhysObjDynamic {
-		public:
+		  public:
 			friend PhysObj;
 			virtual void PreSimulate();
 			virtual void PostSimulate();
-		protected:
+		  protected:
 #if PHYS_KEEP_SIMULATION_TRANSFORM != 0
 			std::vector<PhysTransform> m_offsets;
-		public:
+		  public:
 			Vector3 GetSimulationOffset(unsigned int idx = 0);
 			Quat GetSimulationRotation(unsigned int idx = 0);
 #endif
@@ -191,10 +191,10 @@ export {
 		////////////////////////////////////
 
 		class DLLNETWORK PhysObjKinematic {
-		public:
+		  public:
 			virtual void SetKinematic(bool b) = 0;
 			bool IsKinematic() const;
-		protected:
+		  protected:
 			PhysObjKinematic();
 			bool m_bKinematic = false;
 		};
@@ -202,7 +202,7 @@ export {
 		////////////////////////////////////
 
 		class DLLNETWORK SoftBodyPhysObj : public PhysObj, public PhysObjDynamic {
-		public:
+		  public:
 			friend PhysObj;
 			std::vector<util::TSharedHandle<ISoftBody>> &GetSoftBodies();
 			const ISoftBody *GetSoftBody() const;
@@ -221,7 +221,7 @@ export {
 			virtual bool IsSleeping() const override;
 
 			virtual void ApplyForce(const Vector3 &force) override;
-		protected:
+		  protected:
 			SoftBodyPhysObj(BaseEntityComponent *owner);
 			bool Initialize(ISoftBody &body);
 			bool Initialize(const std::vector<ISoftBody *> &bodies);
@@ -231,7 +231,7 @@ export {
 		////////////////////////////////////
 
 		class DLLNETWORK RigidPhysObj : public PhysObj, public PhysObjKinematic, public PhysObjDynamic {
-		public:
+		  public:
 			friend PhysObj;
 			virtual ~RigidPhysObj() override;
 			std::vector<util::TSharedHandle<IRigidBody>> &GetRigidBodies();
@@ -282,7 +282,7 @@ export {
 			virtual void SetSleepingThresholds(float linear, float angular) override;
 			virtual float GetLinearSleepingThreshold() const override;
 			virtual float GetAngularSleepingThreshold() const override;
-		protected:
+		  protected:
 			RigidPhysObj(BaseEntityComponent *owner);
 			bool Initialize(IRigidBody &body);
 			bool Initialize(const std::vector<IRigidBody *> &bodies);
@@ -295,7 +295,7 @@ export {
 		////////////////////////////////////
 
 		class DLLNETWORK ControllerPhysObj : public PhysObj, public PhysObjKinematic, public PhysObjDynamic {
-		public:
+		  public:
 			friend PhysObj;
 			virtual ~ControllerPhysObj() override;
 			IController *GetController();
@@ -336,7 +336,7 @@ export {
 
 			Vector3 GetDimensions() const;
 			void SetDimensions(const Vector3 &dimensions);
-		protected:
+		  protected:
 			ControllerHitData m_hitData = {};
 			Vector3 m_offset = {};
 			double m_tLastMove = 0.0;
@@ -349,19 +349,19 @@ export {
 		};
 
 		class DLLNETWORK BoxControllerPhysObj : public ControllerPhysObj {
-		public:
+		  public:
 			friend PhysObj;
 			Vector3 &GetHalfExtents();
 			void SetCollisionBounds(const Vector3 &min, const Vector3 &max);
 			void GetCollisionBounds(Vector3 *min, Vector3 *max);
-		protected:
+		  protected:
 			BoxControllerPhysObj(BaseEntityComponent *owner);
 			bool Initialize(const Vector3 &halfExtents, unsigned int stepHeight, float maxSlopeDeg = 45.f);
 			Vector3 m_halfExtents = {};
 		};
 
 		class DLLNETWORK CapsuleControllerPhysObj : public ControllerPhysObj {
-		public:
+		  public:
 			friend PhysObj;
 			float GetWidth() const;
 			float GetHeight() const;
@@ -369,7 +369,7 @@ export {
 			virtual bool IsCapsule() const override;
 			void SetCollisionBounds(const Vector3 &min, const Vector3 &max);
 			void GetCollisionBounds(Vector3 *min, Vector3 *max);
-		protected:
+		  protected:
 			CapsuleControllerPhysObj(BaseEntityComponent *owner);
 			bool Initialize(unsigned int width, unsigned int height, unsigned int stepHeight, float maxSlopeDeg = 45.f);
 			float m_width = 0.f;

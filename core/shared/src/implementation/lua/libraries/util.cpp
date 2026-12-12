@@ -215,12 +215,12 @@ void Lua::util::register_world_data(lua::State *l, luabind::module_ &mod)
 	defEntityData.def("GetFlags", &pragma::asset::EntityData::GetFlags);
 	defEntityData.def("SetFlags", &pragma::asset::EntityData::SetFlags);
 	defEntityData.def("AddComponent", &pragma::asset::EntityData::AddComponent);
-	defEntityData.def("GetComponents", static_cast<const std::unordered_map<std::string, std::shared_ptr<pragma::asset::ComponentData>> &(pragma::asset::EntityData ::*)() const>(&pragma::asset::EntityData::GetComponents));
-	defEntityData.def("GetKeyValues", static_cast<const std::unordered_map<std::string, std::string> &(pragma::asset::EntityData ::*)() const>(&pragma::asset::EntityData::GetKeyValues));
-	defEntityData.def("GetKeyValue", static_cast<std::optional<std::string> (pragma::asset::EntityData ::*)(const std::string &) const>(&pragma::asset::EntityData::GetKeyValue));
-	defEntityData.def("GetKeyValue", static_cast<std::string (pragma::asset::EntityData ::*)(const std::string &, const std::string &) const>(&pragma::asset::EntityData::GetKeyValue));
-	defEntityData.def("GetOutputs", static_cast<const std::vector<pragma::asset::Output> &(pragma::asset::EntityData ::*)() const>(&pragma::asset::EntityData::GetOutputs));
-	defEntityData.def("GetLeaves", static_cast<const std::vector<uint16_t> &(pragma::asset::EntityData ::*)() const>(&pragma::asset::EntityData::GetLeaves));
+	defEntityData.def("GetComponents", static_cast<const std::unordered_map<std::string, std::shared_ptr<pragma::asset::ComponentData>> &(pragma::asset::EntityData::*)() const>(&pragma::asset::EntityData::GetComponents));
+	defEntityData.def("GetKeyValues", static_cast<const std::unordered_map<std::string, std::string> &(pragma::asset::EntityData::*)() const>(&pragma::asset::EntityData::GetKeyValues));
+	defEntityData.def("GetKeyValue", static_cast<std::optional<std::string> (pragma::asset::EntityData::*)(const std::string &) const>(&pragma::asset::EntityData::GetKeyValue));
+	defEntityData.def("GetKeyValue", static_cast<std::string (pragma::asset::EntityData::*)(const std::string &, const std::string &) const>(&pragma::asset::EntityData::GetKeyValue));
+	defEntityData.def("GetOutputs", static_cast<const std::vector<pragma::asset::Output> &(pragma::asset::EntityData::*)() const>(&pragma::asset::EntityData::GetOutputs));
+	defEntityData.def("GetLeaves", static_cast<const std::vector<uint16_t> &(pragma::asset::EntityData::*)() const>(&pragma::asset::EntityData::GetLeaves));
 	defEntityData.def(
 	  "GetLeafData", +[](const pragma::asset::EntityData &entData) -> std::pair<uint32_t, uint32_t> {
 		  uint32_t firstLeaf;
@@ -241,7 +241,7 @@ void Lua::util::register_world_data(lua::State *l, luabind::module_ &mod)
 	defWorldData.def("GetLightMapIntensity", &pragma::asset::WorldData::GetLightMapIntensity);
 	defWorldData.def("GetLightMapExposure", &pragma::asset::WorldData::GetLightMapExposure);
 	defWorldData.def("GetEntities", &pragma::asset::WorldData::GetEntities);
-	defWorldData.def("GetMaterialTable", static_cast<const std::vector<std::string> &(pragma::asset::WorldData ::*)() const>(&pragma::asset::WorldData::GetMaterialTable));
+	defWorldData.def("GetMaterialTable", static_cast<const std::vector<std::string> &(pragma::asset::WorldData::*)() const>(&pragma::asset::WorldData::GetMaterialTable));
 	defWorldData.def("FindWorld", &pragma::asset::WorldData::FindWorld);
 	// defWorldData.def("SetBSPTree", &pragma::asset::WorldData::SetBSPTree);
 	// defWorldData.def("GetBSPTree", &pragma::asset::WorldData::GetBSPTree);

@@ -12,8 +12,7 @@ import :engine;
 void pragma::console::register_shared_convars(ConVarMap &map)
 {
 	map.RegisterConVar<udm::Boolean>("sv_cheats", false, ConVarFlags::Replicated | ConVarFlags::Notify, "Allows clients to run console commands which are marked as cheats if set to 1.");
-	map.RegisterConVar<udm::Float>("sv_player_air_move_scale", 0.05, ConVarFlags::Replicated | ConVarFlags::Archive,
-	  "The scale at which players are still able to move while in the air. 0 = Players can't move until they've landed, 1 = Players can move freely while in the air");
+	map.RegisterConVar<udm::Float>("sv_player_air_move_scale", 0.05, ConVarFlags::Replicated | ConVarFlags::Archive, "The scale at which players are still able to move while in the air. 0 = Players can't move until they've landed, 1 = Players can move freely while in the air");
 	map.RegisterConVar<udm::Float>("sv_noclip_speed", 200, ConVarFlags::Replicated | ConVarFlags::Archive, "The speed at which players can move in noclip mode.");
 	map.RegisterConVar<udm::Boolean>("sv_allowcslua", true, ConVarFlags::Replicated | ConVarFlags::Notify | ConVarFlags::Archive, "1 = Clients can run own clientside scripts, 0 = Custom clientside scripts aren't allowed.");
 	map.RegisterConVar<udm::Float>("host_timescale", 1, ConVarFlags::Replicated | ConVarFlags::Notify, "Specifies the timescale. A value of 2 means the game will run at twice the default speed.");

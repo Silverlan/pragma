@@ -10,7 +10,7 @@ export import :physics.object;
 
 export namespace pragma::physics {
 	class DLLNETWORK Ragdoll : public PhysObj {
-	public:
+	  public:
 		Ragdoll();
 	};
 }

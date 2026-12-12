@@ -28,7 +28,7 @@ export namespace pragma::gui::types {
 		std::function<void(WIMessageBox *, Button)> m_buttonCallback;
 		WIButton *AddButton(const std::string &text, Button button);
 		virtual void OnRemove() override;
-	    virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
+		virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
 	  private:
 		static void __buttonCallback(WIHandle hMessageBox, Button button);
 	};

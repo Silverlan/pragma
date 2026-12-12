@@ -254,9 +254,7 @@ void Lua::Model::register_class(lua::State *l, luabind::class_<pragma::asset::Mo
 	classDef.def("GetMeshGroup", static_cast<void (*)(lua::State *, pragma::asset::Model &, uint32_t)>(&GetMeshGroup));
 	classDef.def("GetMeshes", static_cast<void (*)(lua::State *, pragma::asset::Model &, const std::string &)>(&GetMeshes));
 	classDef.def("GetMeshes", static_cast<void (*)(lua::State *, pragma::asset::Model &, luabind::object)>(&GetMeshes));
-	classDef.def("GetMeshGroups", +[](pragma::asset::Model &mdl) -> std::vector<std::shared_ptr<pragma::asset::ModelMeshGroup>> {
-		return mdl.GetMeshGroups();
-	});
+	classDef.def("GetMeshGroups", +[](pragma::asset::Model &mdl) -> std::vector<std::shared_ptr<pragma::asset::ModelMeshGroup>> { return mdl.GetMeshGroups(); });
 	classDef.def("AddMeshGroup", static_cast<void (*)(lua::State *, pragma::asset::Model &, const std::string &)>(&AddMeshGroup));
 	classDef.def("AddMeshGroup", static_cast<void (*)(lua::State *, pragma::asset::Model &, pragma::asset::ModelMeshGroup &)>(&AddMeshGroup));
 	classDef.def("UpdateCollisionBounds", &UpdateCollisionBounds);
@@ -428,10 +426,12 @@ void Lua::Model::register_class(lua::State *l, luabind::class_<pragma::asset::Mo
 	classDef.def("GetJoints", &GetJoints);
 	classDef.def("SetReferencePoses", &pragma::asset::Model::SetReferencePoses);
 	classDef.def("SetReferencePoses", &pragma::asset::Model::SetReferencePoses, luabind::default_parameter_policy<3, false> {});
-	classDef.def("AddJoint", static_cast<pragma::physics::JointInfo *(*)(lua::State *, pragma::asset::Model &, pragma::physics::JointType, pragma::animation::BoneId, pragma::animation::BoneId)>([](lua::State *l, pragma::asset::Model &mdl, pragma::physics::JointType type, pragma::animation::BoneId child, pragma::animation::BoneId parent) -> pragma::physics::JointInfo * {
-		auto &joint = mdl.AddJoint(type, child, parent);
-		return &joint;
-	}));
+	classDef.def("AddJoint",
+	  static_cast<pragma::physics::JointInfo *(*)(lua::State *, pragma::asset::Model &, pragma::physics::JointType, pragma::animation::BoneId, pragma::animation::BoneId)>(
+	    [](lua::State *l, pragma::asset::Model &mdl, pragma::physics::JointType type, pragma::animation::BoneId child, pragma::animation::BoneId parent) -> pragma::physics::JointInfo * {
+		    auto &joint = mdl.AddJoint(type, child, parent);
+		    return &joint;
+	    }));
 	classDef.def("ClearJoints", static_cast<void (*)(lua::State *, pragma::asset::Model &)>([](lua::State *l, pragma::asset::Model &mdl) { mdl.GetJoints().clear(); }));
 	classDef.def("GetVertexAnimations", &GetVertexAnimations);
 	classDef.def("GetVertexAnimation", &GetVertexAnimation);
@@ -732,7 +732,8 @@ void Lua::Model::register_class(lua::State *l, luabind::class_<pragma::asset::Mo
 			return;
 		Lua::Push<std::shared_ptr<pragma::animation::VertexAnimation>>(l, anim);
 	}));
-	classDefFlex.def("SetVertexAnimation", static_cast<void (*)(lua::State *, pragma::animation::Flex &, pragma::animation::VertexAnimation &, uint32_t)>([](lua::State *l, pragma::animation::Flex &flex, pragma::animation::VertexAnimation &anim, uint32_t frameIndex) { flex.SetVertexAnimation(anim, frameIndex); }));
+	classDefFlex.def("SetVertexAnimation",
+	  static_cast<void (*)(lua::State *, pragma::animation::Flex &, pragma::animation::VertexAnimation &, uint32_t)>([](lua::State *l, pragma::animation::Flex &flex, pragma::animation::VertexAnimation &anim, uint32_t frameIndex) { flex.SetVertexAnimation(anim, frameIndex); }));
 	classDefFlex.def("SetVertexAnimation", static_cast<void (*)(lua::State *, pragma::animation::Flex &, pragma::animation::VertexAnimation &)>([](lua::State *l, pragma::animation::Flex &flex, pragma::animation::VertexAnimation &anim) { flex.SetVertexAnimation(anim); }));
 	classDefFlex.add_static_constant("OP_NONE", pragma::math::to_integral(pragma::animation::Flex::Operation::Type::None));
 	classDefFlex.add_static_constant("OP_CONST", pragma::math::to_integral(pragma::animation::Flex::Operation::Type::Const));
@@ -1233,24 +1234,25 @@ void Lua::Model::register_class(lua::State *l, luabind::class_<pragma::asset::Mo
 	                                 .def("GetMeshAnimations", &VertexAnimation::GetMeshAnimations)
 	                                 .def("GetName", &VertexAnimation::GetName);
 
-	auto classDefMeshVertexFrame = luabind::class_<pragma::animation::MeshVertexFrame>("Frame")
-	                                 .def("Rotate", static_cast<void (*)(lua::State *, pragma::animation::MeshVertexFrame &, const Quat &)>([](lua::State *l, pragma::animation::MeshVertexFrame &meshVertFrame, const Quat &rot) { meshVertFrame.Rotate(rot); }))
-	                                 .def("GetVertices", &MeshVertexFrame::GetVertices)
-	                                 .def("SetVertexCount", &MeshVertexFrame::SetVertexCount)
-	                                 .def("SetVertexPosition", &MeshVertexFrame::SetVertexPosition)
-	                                 .def("GetVertexPosition", &MeshVertexFrame::GetVertexPosition)
-	                                 .def("SetVertexNormal", &MeshVertexFrame::SetVertexNormal)
-	                                 .def("GetVertexNormal", &MeshVertexFrame::GetVertexNormal)
-	                                 .def("GetVertexCount", static_cast<void (*)(lua::State *, pragma::animation::MeshVertexFrame &)>([](lua::State *l, pragma::animation::MeshVertexFrame &meshVertFrame) { PushInt(l, meshVertFrame.GetVertexCount()); }))
-	                                 .def("GetFlags", static_cast<void (*)(lua::State *, pragma::animation::MeshVertexFrame &)>([](lua::State *l, pragma::animation::MeshVertexFrame &meshVertFrame) { PushInt(l, pragma::math::to_integral(meshVertFrame.GetFlags())); }))
-	                                 .def("SetFlags", static_cast<void (*)(lua::State *, pragma::animation::MeshVertexFrame &, uint32_t)>([](lua::State *l, pragma::animation::MeshVertexFrame &meshVertFrame, uint32_t flags) { meshVertFrame.SetFlags(static_cast<pragma::animation::MeshVertexFrame::Flags>(flags)); }))
-	                                 .def("SetDeltaValue", static_cast<void (*)(lua::State *, pragma::animation::MeshVertexFrame &, uint32_t, float)>([](lua::State *l, pragma::animation::MeshVertexFrame &meshVertFrame, uint32_t vertId, float value) { meshVertFrame.SetDeltaValue(vertId, value); }))
-	                                 .def("GetDeltaValue", static_cast<void (*)(lua::State *, pragma::animation::MeshVertexFrame &, uint32_t)>([](lua::State *l, pragma::animation::MeshVertexFrame &meshVertFrame, uint32_t vertId) {
-		                                 float value;
-		                                 if(meshVertFrame.GetDeltaValue(vertId, value) == false)
-			                                 return;
-		                                 PushNumber(l, value);
-	                                 }));
+	auto classDefMeshVertexFrame
+	  = luabind::class_<pragma::animation::MeshVertexFrame>("Frame")
+	      .def("Rotate", static_cast<void (*)(lua::State *, pragma::animation::MeshVertexFrame &, const Quat &)>([](lua::State *l, pragma::animation::MeshVertexFrame &meshVertFrame, const Quat &rot) { meshVertFrame.Rotate(rot); }))
+	      .def("GetVertices", &MeshVertexFrame::GetVertices)
+	      .def("SetVertexCount", &MeshVertexFrame::SetVertexCount)
+	      .def("SetVertexPosition", &MeshVertexFrame::SetVertexPosition)
+	      .def("GetVertexPosition", &MeshVertexFrame::GetVertexPosition)
+	      .def("SetVertexNormal", &MeshVertexFrame::SetVertexNormal)
+	      .def("GetVertexNormal", &MeshVertexFrame::GetVertexNormal)
+	      .def("GetVertexCount", static_cast<void (*)(lua::State *, pragma::animation::MeshVertexFrame &)>([](lua::State *l, pragma::animation::MeshVertexFrame &meshVertFrame) { PushInt(l, meshVertFrame.GetVertexCount()); }))
+	      .def("GetFlags", static_cast<void (*)(lua::State *, pragma::animation::MeshVertexFrame &)>([](lua::State *l, pragma::animation::MeshVertexFrame &meshVertFrame) { PushInt(l, pragma::math::to_integral(meshVertFrame.GetFlags())); }))
+	      .def("SetFlags", static_cast<void (*)(lua::State *, pragma::animation::MeshVertexFrame &, uint32_t)>([](lua::State *l, pragma::animation::MeshVertexFrame &meshVertFrame, uint32_t flags) { meshVertFrame.SetFlags(static_cast<pragma::animation::MeshVertexFrame::Flags>(flags)); }))
+	      .def("SetDeltaValue", static_cast<void (*)(lua::State *, pragma::animation::MeshVertexFrame &, uint32_t, float)>([](lua::State *l, pragma::animation::MeshVertexFrame &meshVertFrame, uint32_t vertId, float value) { meshVertFrame.SetDeltaValue(vertId, value); }))
+	      .def("GetDeltaValue", static_cast<void (*)(lua::State *, pragma::animation::MeshVertexFrame &, uint32_t)>([](lua::State *l, pragma::animation::MeshVertexFrame &meshVertFrame, uint32_t vertId) {
+		      float value;
+		      if(meshVertFrame.GetDeltaValue(vertId, value) == false)
+			      return;
+		      PushNumber(l, value);
+	      }));
 	classDefMeshVertexFrame.add_static_constant("FLAG_NONE", pragma::math::to_integral(pragma::animation::MeshVertexFrame::Flags::None));
 	classDefMeshVertexFrame.add_static_constant("FLAG_BIT_HAS_DELTA_VALUES", pragma::math::to_integral(pragma::animation::MeshVertexFrame::Flags::HasDeltaValues));
 

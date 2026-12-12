@@ -142,7 +142,8 @@ pragma::ai::BehaviorNode::Result AILuaBehaviorNode::Think(const pragma::ai::Sche
 	if(r == Result::Pending)
 		return r;
 	auto luaResult = pragma::math::to_integral(Result::Succeeded);
-	if(CallLuaMember<uint32_t, std::shared_ptr<pragma::ai::Schedule>, luabind::object, std::underlying_type_t<decltype(r)>>("Think", &luaResult, const_cast<pragma::ai::Schedule *>(sched)->shared_from_this(), ent.GetLuaObject(), pragma::math::to_integral(r)) == CallbackReturnType::HasReturnValue)
+	if(CallLuaMember<uint32_t, std::shared_ptr<pragma::ai::Schedule>, luabind::object, std::underlying_type_t<decltype(r)>>("Think", &luaResult, const_cast<pragma::ai::Schedule *>(sched)->shared_from_this(), ent.GetLuaObject(), pragma::math::to_integral(r))
+	  == CallbackReturnType::HasReturnValue)
 		r = static_cast<Result>(luaResult);
 	return r;
 }

@@ -1833,8 +1833,7 @@ static bool save_ambient_occlusion(pragma::material::Material &mat, std::string 
 	return true;
 }
 
-pragma::asset::AOResult pragma::asset::generate_ambient_occlusion(Model &mdl, material::Material &mat, util::ParallelJob<image::ImageLayerSet> &outJob, std::string &outErrMsg, bool forceRebuild, uint32_t aoResolution, uint32_t aoSamples,
-  rendering::cycles::SceneInfo::DeviceType aoDevice)
+pragma::asset::AOResult pragma::asset::generate_ambient_occlusion(Model &mdl, material::Material &mat, util::ParallelJob<image::ImageLayerSet> &outJob, std::string &outErrMsg, bool forceRebuild, uint32_t aoResolution, uint32_t aoSamples, rendering::cycles::SceneInfo::DeviceType aoDevice)
 {
 	// TODO: There really is no good way to determine whether the material has a ambient occlusion map or not.
 	// Use a compute shader to determine if it's all white or black?

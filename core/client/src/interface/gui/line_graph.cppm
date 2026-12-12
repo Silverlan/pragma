@@ -19,7 +19,7 @@ export namespace pragma::gui::types {
 		std::vector<float> m_values;
 		std::vector<WIHandle> m_lines;
 		virtual void DoUpdate() override;
-	    virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
+		virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
 		void UpdateGraph();
 		void UpdateLines();
 	};

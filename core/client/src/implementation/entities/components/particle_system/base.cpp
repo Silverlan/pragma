@@ -981,7 +981,8 @@ void ecs::CParticleSystemComponent::Start()
 	}
 	//
 
-	std::sort(m_initializers.begin(), m_initializers.end(), [](const std::unique_ptr<pts::CParticleInitializer, void (*)(pts::CParticleInitializer *)> &a, const std::unique_ptr<pts::CParticleInitializer, void (*)(pts::CParticleInitializer *)> &b) { return a->GetPriority() > b->GetPriority(); });
+	std::sort(m_initializers.begin(), m_initializers.end(),
+	  [](const std::unique_ptr<pts::CParticleInitializer, void (*)(pts::CParticleInitializer *)> &a, const std::unique_ptr<pts::CParticleInitializer, void (*)(pts::CParticleInitializer *)> &b) { return a->GetPriority() > b->GetPriority(); });
 	std::sort(m_operators.begin(), m_operators.end(), [](const std::unique_ptr<pts::CParticleOperator, void (*)(pts::CParticleOperator *)> &a, const std::unique_ptr<pts::CParticleOperator, void (*)(pts::CParticleOperator *)> &b) { return a->GetPriority() > b->GetPriority(); });
 	std::sort(m_renderers.begin(), m_renderers.end(), [](const std::unique_ptr<pts::CParticleRenderer, void (*)(pts::CParticleRenderer *)> &a, const std::unique_ptr<pts::CParticleRenderer, void (*)(pts::CParticleRenderer *)> &b) { return a->GetPriority() > b->GetPriority(); });
 
@@ -1488,8 +1489,7 @@ void ecs::CParticleSystemComponent::Simulate(double tDelta)
 			pAttComponent->UpdateAttachmentOffset();
 	}
 
-	auto bMoving
-	  = (math::is_flag_set(m_flags, Flags::MoveWithEmitter) && GetEntity().HasStateFlag(BaseEntity::StateFlags::PositionChanged)) || (math::is_flag_set(m_flags, Flags::RotateWithEmitter) && GetEntity().HasStateFlag(BaseEntity::StateFlags::RotationChanged));
+	auto bMoving = (math::is_flag_set(m_flags, Flags::MoveWithEmitter) && GetEntity().HasStateFlag(BaseEntity::StateFlags::PositionChanged)) || (math::is_flag_set(m_flags, Flags::RotateWithEmitter) && GetEntity().HasStateFlag(BaseEntity::StateFlags::RotationChanged));
 	math::set_flag(m_flags, Flags::HasMovingParticles, bMoving);
 	auto &pose = GetEntity().GetPose();
 	auto &posCam = cam->GetEntity().GetPosition();

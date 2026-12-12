@@ -37,10 +37,11 @@ void Lua::PhysSoftBodyInfo::register_class(lua::State *l, luabind::class_<pragma
 		it->second.angular = angular;
 		it->second.volume = volume;
 	}));
-	classDef.def("GetMaterialStiffnessCoefficients", static_cast<luabind::optional<luabind::mult<float, float, float>> (*)(lua::State *, pragma::physics::PhysSoftBodyInfo &, uint32_t)>([](lua::State *l, pragma::physics::PhysSoftBodyInfo &sbInfo, uint32_t matId) -> luabind::optional<luabind::mult<float, float, float>> {
-		auto it = sbInfo.materialStiffnessCoefficient.find(matId);
-		if(it == sbInfo.materialStiffnessCoefficient.end())
-			return nil;
-		return luabind::mult<float, float, float> {l, it->second.linear, it->second.angular, it->second.volume};
-	}));
+	classDef.def("GetMaterialStiffnessCoefficients",
+	  static_cast<luabind::optional<luabind::mult<float, float, float>> (*)(lua::State *, pragma::physics::PhysSoftBodyInfo &, uint32_t)>([](lua::State *l, pragma::physics::PhysSoftBodyInfo &sbInfo, uint32_t matId) -> luabind::optional<luabind::mult<float, float, float>> {
+		  auto it = sbInfo.materialStiffnessCoefficient.find(matId);
+		  if(it == sbInfo.materialStiffnessCoefficient.end())
+			  return nil;
+		  return luabind::mult<float, float, float> {l, it->second.linear, it->second.angular, it->second.volume};
+	  }));
 }

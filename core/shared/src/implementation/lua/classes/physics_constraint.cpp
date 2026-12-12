@@ -282,11 +282,12 @@ void Lua::PhysConstraint::register_class(lua::State *l, luabind::module_ &mod)
 		constraint->CalculateTransforms();
 	}));
 	doFSprintClassDef.def("CalculateTransforms",
-	  static_cast<void (*)(lua::State *, pragma::physics::IDoFSpringConstraint *, const pragma::math::Transform &, const pragma::math::Transform &)>([](lua::State *l, pragma::physics::IDoFSpringConstraint *constraint, const pragma::math::Transform &transformA, const pragma::math::Transform &transformB) {
-		  if(Lua::CheckHandle<pragma::physics::IDoFSpringConstraint>(l, constraint) == false)
-			  return;
-		  constraint->CalculateTransforms(transformA, transformB);
-	  }));
+	  static_cast<void (*)(lua::State *, pragma::physics::IDoFSpringConstraint *, const pragma::math::Transform &, const pragma::math::Transform &)>(
+	    [](lua::State *l, pragma::physics::IDoFSpringConstraint *constraint, const pragma::math::Transform &transformA, const pragma::math::Transform &transformB) {
+		    if(Lua::CheckHandle<pragma::physics::IDoFSpringConstraint>(l, constraint) == false)
+			    return;
+		    constraint->CalculateTransforms(transformA, transformB);
+	    }));
 #ifdef ENABLE_DEPRECATED_PHYSICS
 	doFSprintClassDef.def("GetRotationalLimitMotor", static_cast<void (*)(lua::State *, pragma::physics::IDoFSpringConstraint *, uint32_t)>([](lua::State *l, pragma::physics::IDoFSpringConstraint *constraint, uint32_t axis) {
 		if(Lua::CheckHandle<pragma::physics::IDoFSpringConstraint>(l, constraint) == false)
@@ -341,11 +342,12 @@ void Lua::PhysConstraint::register_class(lua::State *l, luabind::module_ &mod)
 		PushNumber(l, constraint->GetRelativePivotPosition(static_cast<pragma::Axis>(axis)));
 	}));
 	doFSprintClassDef.def("SetFrames",
-	  static_cast<void (*)(lua::State *, pragma::physics::IDoFSpringConstraint *, const pragma::math::Transform &, const pragma::math::Transform &)>([](lua::State *l, pragma::physics::IDoFSpringConstraint *constraint, const pragma::math::Transform &transformA, const pragma::math::Transform &transformB) {
-		  if(Lua::CheckHandle<pragma::physics::IDoFSpringConstraint>(l, constraint) == false)
-			  return;
-		  constraint->SetFrames(transformA, transformB);
-	  }));
+	  static_cast<void (*)(lua::State *, pragma::physics::IDoFSpringConstraint *, const pragma::math::Transform &, const pragma::math::Transform &)>(
+	    [](lua::State *l, pragma::physics::IDoFSpringConstraint *constraint, const pragma::math::Transform &transformA, const pragma::math::Transform &transformB) {
+		    if(Lua::CheckHandle<pragma::physics::IDoFSpringConstraint>(l, constraint) == false)
+			    return;
+		    constraint->SetFrames(transformA, transformB);
+	    }));
 	doFSprintClassDef.def("SetLinearLowerLimit", static_cast<void (*)(lua::State *, pragma::physics::IDoFSpringConstraint *, const Vector3 &)>([](lua::State *l, pragma::physics::IDoFSpringConstraint *constraint, const Vector3 &linearLower) {
 		if(Lua::CheckHandle<pragma::physics::IDoFSpringConstraint>(l, constraint) == false)
 			return;

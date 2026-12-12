@@ -354,9 +354,9 @@ bool pragma::math::solve_ballistic_arc_lateral(const Vector3 &projPos, float lat
 	// peak = y0 + vertical_speed*halfTime + .5*gravity*halfTime^2
 	// end = y0 + vertical_speed*time + .5*gravity*time^s
 	// Wolfram Alpha: solve b = a + .5*v*t + .5*g*(.5*t)^2, c = a + vt + .5*g*t^2 for g, v
-	auto a = projPos.y;                                              // initial
+	auto a = projPos.y;                                       // initial
 	auto b = max(projPos.y, impactPoint.y) + maxHeightOffset; // peak
-	auto cr = impactPoint.y;                                         // final
+	auto cr = impactPoint.y;                                  // final
 
 	gravity = -4 * (a - 2 * b + cr) / (tr * tr);
 	fireVelocity.y = -(3 * a - 4 * b + cr) / tr;

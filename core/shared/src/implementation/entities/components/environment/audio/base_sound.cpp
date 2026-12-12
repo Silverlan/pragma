@@ -391,9 +391,9 @@ void BaseEnvSoundComponent::InitializeSound()
 	nw->PrecacheSound(m_kvSoundName, mode);
 
 	auto type = m_soundTypes;
-	const std::unordered_map<SpawnFlags, audio::ALSoundType> types = {{SpawnFlags::Effect, audio::ALSoundType::Effect}, {SpawnFlags::Music, audio::ALSoundType::Music}, {SpawnFlags::Voice, audio::ALSoundType::Voice},
-	  {SpawnFlags::Weapon, audio::ALSoundType::Weapon}, {SpawnFlags::NPC, audio::ALSoundType::NPC}, {SpawnFlags::Player, audio::ALSoundType::Player}, {SpawnFlags::Vehicle, audio::ALSoundType::Vehicle},
-	  {SpawnFlags::Physics, audio::ALSoundType::Physics}, {SpawnFlags::Environment, audio::ALSoundType::Environment}, {SpawnFlags::GUI, audio::ALSoundType::GUI}};
+	const std::unordered_map<SpawnFlags, audio::ALSoundType> types
+	  = {{SpawnFlags::Effect, audio::ALSoundType::Effect}, {SpawnFlags::Music, audio::ALSoundType::Music}, {SpawnFlags::Voice, audio::ALSoundType::Voice}, {SpawnFlags::Weapon, audio::ALSoundType::Weapon}, {SpawnFlags::NPC, audio::ALSoundType::NPC},
+	    {SpawnFlags::Player, audio::ALSoundType::Player}, {SpawnFlags::Vehicle, audio::ALSoundType::Vehicle}, {SpawnFlags::Physics, audio::ALSoundType::Physics}, {SpawnFlags::Environment, audio::ALSoundType::Environment}, {SpawnFlags::GUI, audio::ALSoundType::GUI}};
 	for(auto &pair : types) {
 		if((spawnFlags & pair.first) != SpawnFlags::None)
 			type |= pair.second;

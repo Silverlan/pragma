@@ -207,7 +207,7 @@ export {
 
 	namespace pragma::geometry {
 		class DLLNETWORK geometry::ModelMesh : public std::enable_shared_from_this<ModelMesh> {
-		public:
+		  public:
 			static constexpr std::uint32_t layout_version = 1;
 
 			ModelMesh();
@@ -236,7 +236,7 @@ export {
 
 			uint32_t GetReferenceId() const;
 			void SetReferenceId(uint32_t refId);
-		protected:
+		  protected:
 			Vector3 m_min;
 			Vector3 m_max;
 			uint32_t m_numVerts;

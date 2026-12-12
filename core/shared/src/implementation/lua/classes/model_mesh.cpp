@@ -202,7 +202,8 @@ void Lua::ModelSubMesh::register_class(luabind::class_<pragma::geometry::ModelSu
 		  });
 		  return tri;
 	  });
-	classDef.def("Copy", static_cast<std::shared_ptr<pragma::geometry::ModelSubMesh> (*)(lua::State *, pragma::geometry::ModelSubMesh &, bool)>([](lua::State *l, pragma::geometry::ModelSubMesh &mesh, bool fullCopy) -> std::shared_ptr<pragma::geometry::ModelSubMesh> { return mesh.Copy(fullCopy); }));
+	classDef.def("Copy",
+	  static_cast<std::shared_ptr<pragma::geometry::ModelSubMesh> (*)(lua::State *, pragma::geometry::ModelSubMesh &, bool)>([](lua::State *l, pragma::geometry::ModelSubMesh &mesh, bool fullCopy) -> std::shared_ptr<pragma::geometry::ModelSubMesh> { return mesh.Copy(fullCopy); }));
 	classDef.def("Copy", static_cast<std::shared_ptr<pragma::geometry::ModelSubMesh> (*)(lua::State *, pragma::geometry::ModelSubMesh &)>([](lua::State *l, pragma::geometry::ModelSubMesh &mesh) -> std::shared_ptr<pragma::geometry::ModelSubMesh> { return mesh.Copy(); }));
 	classDef.def("SetVertexTangent", static_cast<void (*)(lua::State *, pragma::geometry::ModelSubMesh &, uint32_t, const ::Vector4 &)>([](lua::State *l, pragma::geometry::ModelSubMesh &mesh, uint32_t idx, const ::Vector4 &t) {
 		if(idx >= mesh.GetVertexCount())
@@ -244,7 +245,8 @@ void Lua::ModelSubMesh::register_class(luabind::class_<pragma::geometry::ModelSu
 	  });
 	classDef.def("GetReferenceId", static_cast<void (*)(lua::State *, pragma::geometry::ModelSubMesh &)>([](lua::State *l, pragma::geometry::ModelSubMesh &mesh) { PushInt(l, mesh.GetReferenceId()); }));
 	classDef.def("GetGeometryType", static_cast<void (*)(lua::State *, pragma::geometry::ModelSubMesh &)>([](lua::State *l, pragma::geometry::ModelSubMesh &mesh) { PushInt(l, pragma::math::to_integral(mesh.GetGeometryType())); }));
-	classDef.def("SetGeometryType", static_cast<void (*)(lua::State *, pragma::geometry::ModelSubMesh &, uint32_t)>([](lua::State *l, pragma::geometry::ModelSubMesh &mesh, uint32_t geometryType) { mesh.SetGeometryType(static_cast<pragma::geometry::ModelSubMesh::GeometryType>(geometryType)); }));
+	classDef.def("SetGeometryType",
+	  static_cast<void (*)(lua::State *, pragma::geometry::ModelSubMesh &, uint32_t)>([](lua::State *l, pragma::geometry::ModelSubMesh &mesh, uint32_t geometryType) { mesh.SetGeometryType(static_cast<pragma::geometry::ModelSubMesh::GeometryType>(geometryType)); }));
 	classDef.def("AddLine", static_cast<void (*)(lua::State *, pragma::geometry::ModelSubMesh &, uint32_t, uint32_t)>([](lua::State *l, pragma::geometry::ModelSubMesh &mesh, uint32_t idx0, uint32_t idx1) { mesh.AddLine(idx0, idx1); }));
 	classDef.def("AddPoint", static_cast<void (*)(lua::State *, pragma::geometry::ModelSubMesh &, uint32_t)>([](lua::State *l, pragma::geometry::ModelSubMesh &mesh, uint32_t idx) { mesh.AddPoint(idx); }));
 	classDef.def("GetPose", static_cast<void (*)(lua::State *, pragma::geometry::ModelSubMesh &)>([](lua::State *l, pragma::geometry::ModelSubMesh &mesh) { Lua::Push<pragma::math::ScaledTransform>(l, mesh.GetPose()); }));

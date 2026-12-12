@@ -10,7 +10,10 @@ import :physics.water_surface_simulator;
 
 // See http://www.randygaul.net/wp-content/uploads/2014/02/RigidBodies_WaterSurface.pdf for surface simulation algorithms
 
-pragma::physics::PhysWaterSurfaceSimulator::SplashInfo::SplashInfo(const Vector3 &_origin, float _radius, float _force, uint32_t _width, uint32_t _length) : origin(_origin.x, _origin.y, _origin.z), radius(_radius), radiusSqr(math::pow2(_radius)), force(_force), width(_width), length(_length) {}
+pragma::physics::PhysWaterSurfaceSimulator::SplashInfo::SplashInfo(const Vector3 &_origin, float _radius, float _force, uint32_t _width, uint32_t _length)
+    : origin(_origin.x, _origin.y, _origin.z), radius(_radius), radiusSqr(math::pow2(_radius)), force(_force), width(_width), length(_length)
+{
+}
 
 float pragma::physics::PhysWaterSurfaceSimulator::Particle::GetHeight() const { return m_height; }
 void pragma::physics::PhysWaterSurfaceSimulator::Particle::SetHeight(float height) { m_height = height; }

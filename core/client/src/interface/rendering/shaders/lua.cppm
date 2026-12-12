@@ -171,7 +171,7 @@ export namespace pragma {
 		using TBaseShader = prosper::ShaderGraphics;
 
 		template<typename... TArgs>
-			requires(std::constructible_from<TShader, TArgs...> && !(std::is_base_of_v<TLShaderBase, std::remove_cvref_t<TArgs>> || ...))
+		    requires(std::constructible_from<TShader, TArgs...> && !(std::is_base_of_v<TLShaderBase, std::remove_cvref_t<TArgs>> || ...))
 		TLShaderBase(TArgs &&...args) : TShader(std::forward<TArgs>(args)...)
 		{
 		}

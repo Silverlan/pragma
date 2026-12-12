@@ -20,7 +20,7 @@ static std::optional<pragma::util::EventReply> GUI_Callback_OnMouseEvent(pragma:
 {
 	lua::State *luaStates[2] = {nullptr, nullptr};
 #ifdef ENABLE_GUI_LUA_STATE
-    luaStates[0] = pragma::get_client_state()->GetGUILuaState();
+	luaStates[0] = pragma::get_client_state()->GetGUILuaState();
 #endif
 	if(pragma::get_cgame() != nullptr)
 		luaStates[1] = pragma::get_cgame()->GetLuaState();
@@ -66,7 +66,7 @@ static std::optional<pragma::util::EventReply> GUI_Callback_OnKeyEvent(pragma::g
 {
 	lua::State *luaStates[2] = {nullptr, nullptr};
 #ifdef ENABLE_GUI_LUA_STATE
-    luaStates[0] = pragma::get_client_state()->GetGUILuaState();
+	luaStates[0] = pragma::get_client_state()->GetGUILuaState();
 #endif
 	if(pragma::get_cgame() != nullptr)
 		luaStates[1] = pragma::get_cgame()->GetLuaState();
@@ -112,7 +112,7 @@ static std::optional<pragma::util::EventReply> GUI_Callback_OnCharEvent(pragma::
 {
 	lua::State *luaStates[2] = {nullptr, nullptr};
 #ifdef ENABLE_GUI_LUA_STATE
-    luaStates[0] = pragma::get_client_state()->GetGUILuaState();
+	luaStates[0] = pragma::get_client_state()->GetGUILuaState();
 #endif
 	if(pragma::get_cgame() != nullptr)
 		luaStates[1] = pragma::get_cgame()->GetLuaState();

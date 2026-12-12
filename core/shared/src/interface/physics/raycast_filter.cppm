@@ -71,8 +71,7 @@ export {
 
 		class DLLNETWORK CustomRayCastFilterCallback : public IRayCastFilterCallback {
 		  public:
-			CustomRayCastFilterCallback(const std::function<RayCastHitType(IShape &, IRigidBody &)> &preFilter,
-			  const std::function<RayCastHitType(IShape &, IRigidBody &)> &postFilter = nullptr);
+			CustomRayCastFilterCallback(const std::function<RayCastHitType(IShape &, IRigidBody &)> &preFilter, const std::function<RayCastHitType(IShape &, IRigidBody &)> &postFilter = nullptr);
 			virtual RayCastHitType PreFilter(IShape &shape, IRigidBody &rigidBody) const override;
 			virtual RayCastHitType PostFilter(IShape &shape, IRigidBody &rigidBody) const override;
 			virtual bool HasPreFilter() const override;

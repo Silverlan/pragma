@@ -387,8 +387,7 @@ void CFlexComponent::RegisterLuaBindings(lua::State *l, luabind::module_ &modEnt
 	defCFlex.def("SetFlexController", static_cast<void (*)(lua::State *, CFlexComponent &, const std::string &, float, float, bool)>([](lua::State *l, CFlexComponent &hEnt, const std::string &flexName, float value, float duration, bool clampToLimits) {
 		hEnt.SetFlexController(flexName, value, duration, clampToLimits);
 	}));
-	defCFlex.def("SetFlexController",
-	  static_cast<void (*)(lua::State *, CFlexComponent &, const std::string &, float, float)>([](lua::State *l, CFlexComponent &hEnt, const std::string &flexName, float value, float duration) { hEnt.SetFlexController(flexName, value, duration); }));
+	defCFlex.def("SetFlexController", static_cast<void (*)(lua::State *, CFlexComponent &, const std::string &, float, float)>([](lua::State *l, CFlexComponent &hEnt, const std::string &flexName, float value, float duration) { hEnt.SetFlexController(flexName, value, duration); }));
 	defCFlex.def("SetFlexController", static_cast<void (*)(lua::State *, CFlexComponent &, const std::string &, float)>([](lua::State *l, CFlexComponent &hEnt, const std::string &flexName, float value) { hEnt.SetFlexController(flexName, value); }));
 	defCFlex.def("GetFlexController", static_cast<std::optional<float> (*)(CFlexComponent &, uint32_t)>(&Lua::Flex::GetFlexController));
 	defCFlex.def("GetFlexController", static_cast<std::optional<float> (*)(CFlexComponent &, const std::string &)>(&Lua::Flex::GetFlexController));

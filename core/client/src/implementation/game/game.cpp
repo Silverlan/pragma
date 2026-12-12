@@ -226,11 +226,10 @@ void pragma::CGame::OnRemove()
 			hElement->Remove();
 		m_luaGUIObjects.pop();
 	}
-	for (auto &hEl : gui::WGUI::GetInstance().GetBaseElements())
-	{
-		if (!hEl.IsValid())
+	for(auto &hEl : gui::WGUI::GetInstance().GetBaseElements()) {
+		if(!hEl.IsValid())
 			continue;
-		gui::WGUILuaInterface::ClearLuaObjects(*const_cast<gui::types::WIBase*>(hEl.get()));
+		gui::WGUILuaInterface::ClearLuaObjects(*const_cast<gui::types::WIBase *>(hEl.get()));
 	}
 	Lua::gui::clear_lua_callbacks(GetLuaState());
 
@@ -415,7 +414,8 @@ TCPPM *pragma::CGame::CreateParticleTracer(const Vector3 &start, const Vector3 &
 {
 	std::stringstream ssColor;
 	ssColor << col.r << " " << col.g << " " << col.b << " " << col.a;
-	std::unordered_map<std::string, std::string> values {{"maxparticles", "1"}, {"max_node_count", "2"}, {"emission_rate", "10000"}, {"material", material}, {"radius", util::to_string(radius)}, {"color", ssColor.str()}, {"sort_particles", "0"}, {"bloom_scale", util::to_string(bloomScale)}};
+	std::unordered_map<std::string, std::string> values {{"maxparticles", "1"}, {"max_node_count", "2"}, {"emission_rate", "10000"}, {"material", material}, {"radius", util::to_string(radius)}, {"color", ssColor.str()}, {"sort_particles", "0"},
+	  {"bloom_scale", util::to_string(bloomScale)}};
 	auto *particle = ecs::CParticleSystemComponent::Create(values, nullptr);
 	if(particle == nullptr)
 		return nullptr;

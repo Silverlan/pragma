@@ -33,7 +33,7 @@ pragma::console::ConCommandResult pragma::CEngine::RunConsoleCommand(std::string
 	if(stateCl)
 		result = stateCl->RunConsoleCommand(cmd, argv, pl, cmdInfo.pressState, cmdInfo.magnitude, cmdInfo.callback);
 	if(!result) {
-		if (!cmdInfo.suppressOutput) {
+		if(!cmdInfo.suppressOutput) {
 			Con::CWAR << "Unknown console command '" << cmd << "'!" << Con::endl;
 			auto similar = (stateCl != nullptr) ? stateCl->FindSimilarConVars(cmd) : FindSimilarConVars(cmd);
 			if(similar.empty() == true)

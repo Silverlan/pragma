@@ -145,8 +145,8 @@ export {
 				MemberInfo() = default;
 				MemberInfo(const MemberInfo &other);
 				MemberInfo(MemberInfo &&other);
-				MemberInfo(const std::string &functionName, const std::string &memberName, size_t memberNameHash, const std::string &memberVariableName, ents::EntityMemberType type, const std::any &initialValue, MemberFlags flags,
-				  const luabind::object &onChange, const std::optional<ComponentMemberInfo> &componentMemberInfo);
+				MemberInfo(const std::string &functionName, const std::string &memberName, size_t memberNameHash, const std::string &memberVariableName, ents::EntityMemberType type, const std::any &initialValue, MemberFlags flags, const luabind::object &onChange,
+				  const std::optional<ComponentMemberInfo> &componentMemberInfo);
 				MemberInfo &operator=(const MemberInfo &other);
 				MemberInfo &operator=(MemberInfo &&other);
 
@@ -317,8 +317,7 @@ export {
 			{
 				def.def(
 				  "RegisterMember",
-				  +[](lua::State *l, T &hComponent, const std::string &memberName, ents::EntityMemberType memberType, Lua::udm_type oDefault, const Lua::map<std::string, void> &attributes,
-				     BaseLuaBaseEntityComponent::MemberFlags memberFlags) -> std::optional<ComponentMemberIndex> {
+				  +[](lua::State *l, T &hComponent, const std::string &memberName, ents::EntityMemberType memberType, Lua::udm_type oDefault, const Lua::map<std::string, void> &attributes, BaseLuaBaseEntityComponent::MemberFlags memberFlags) -> std::optional<ComponentMemberIndex> {
 					  luabind::object onChange;
 					  auto anyInitialValue = Lua::GetAnyValue(l, detail::member_type_to_util_type(memberType), 4);
 					  auto memberInfo = get_component_member_info(l, memberName, memberType, anyInitialValue, memberFlags, attributes, onChange, true);
@@ -337,8 +336,7 @@ export {
 					  return hComponent.RegisterMember(std::move(*memberInfo), onChange);
 				  });
 				def.def(
-				  "RegisterMember",
-				  +[](lua::State *l, T &hComponent, const std::string &memberName, ents::EntityMemberType memberType, Lua::udm_type oDefault, const Lua::map<std::string, void> &attributes, const std::string &memberFlags) -> std::optional<ComponentMemberIndex> {
+				  "RegisterMember", +[](lua::State *l, T &hComponent, const std::string &memberName, ents::EntityMemberType memberType, Lua::udm_type oDefault, const Lua::map<std::string, void> &attributes, const std::string &memberFlags) -> std::optional<ComponentMemberIndex> {
 					  luabind::object onChange;
 					  auto anyInitialValue = Lua::GetAnyValue(l, detail::member_type_to_util_type(memberType), 4);
 					  auto memberInfo = get_component_member_info(l, memberName, memberType, anyInitialValue, string_to_member_flags(l, memberFlags), attributes, onChange, true);

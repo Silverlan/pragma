@@ -105,7 +105,9 @@ pragma::physics::TraceData::TraceData() : m_flags(RayCastFlags::Default), m_filt
 	m_tStart.SetIdentity();
 	m_tEnd.SetIdentity();
 }
-pragma::physics::TraceData::TraceData(const TraceData &other) : m_tStart(other.m_tStart), m_tEnd(other.m_tEnd), m_flags(other.m_flags), m_bHasTarget(other.m_bHasTarget), m_shape {other.m_shape}, m_filter {other.m_filter}, m_filterMask(other.m_filterMask), m_filterGroup(other.m_filterGroup) {}
+pragma::physics::TraceData::TraceData(const TraceData &other) : m_tStart(other.m_tStart), m_tEnd(other.m_tEnd), m_flags(other.m_flags), m_bHasTarget(other.m_bHasTarget), m_shape {other.m_shape}, m_filter {other.m_filter}, m_filterMask(other.m_filterMask), m_filterGroup(other.m_filterGroup)
+{
+}
 pragma::physics::TraceData::~TraceData() {}
 void pragma::physics::TraceData::SetShape(const IConvexShape &shape) { m_shape = std::dynamic_pointer_cast<IConvexShape>(const_cast<IConvexShape &>(shape).shared_from_this()); }
 const pragma::physics::IConvexShape *pragma::physics::TraceData::GetShape() const { return m_shape.get(); }
@@ -158,10 +160,7 @@ void pragma::physics::TraceData::SetFilter(ecs::BaseEntity &ent) { SetFilter(std
 void pragma::physics::TraceData::SetFilter(std::vector<EntityHandle> &&ents) { SetFilter(std::make_unique<MultiEntityRayCastFilterCallback>(std::move(ents))); }
 void pragma::physics::TraceData::SetFilter(PhysObj &phys) { SetFilter(std::make_unique<PhysObjRayCastFilterCallback>(phys)); }
 void pragma::physics::TraceData::SetFilter(ICollisionObject &colObj) { SetFilter(std::make_unique<CollisionObjRayCastFilterCallback>(colObj)); }
-void pragma::physics::TraceData::SetFilter(const std::function<RayCastHitType(IShape &, IRigidBody &)> &preFilter, const std::function<RayCastHitType(IShape &, IRigidBody &)> &postFilter)
-{
-	SetFilter(std::make_unique<CustomRayCastFilterCallback>(preFilter, postFilter));
-}
+void pragma::physics::TraceData::SetFilter(const std::function<RayCastHitType(IShape &, IRigidBody &)> &preFilter, const std::function<RayCastHitType(IShape &, IRigidBody &)> &postFilter) { SetFilter(std::make_unique<CustomRayCastFilterCallback>(preFilter, postFilter)); }
 const std::shared_ptr<pragma::physics::IRayCastFilterCallback> &pragma::physics::TraceData::GetFilter() const { return m_filter; }
 Vector3 pragma::physics::TraceData::GetDirection() const
 {

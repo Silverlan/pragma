@@ -8,7 +8,7 @@ export module pragma.wms:core;
 export import std.compat;
 
 export {
-    constexpr uint32_t WMS_PROTOCOL_VERSION = 2;
-    std::string GetMasterServerIP();
-    unsigned short GetMasterServerPort();
+	constexpr uint32_t WMS_PROTOCOL_VERSION = 2;
+	std::string GetMasterServerIP();
+	unsigned short GetMasterServerPort();
 }

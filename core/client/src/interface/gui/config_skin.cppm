@@ -7,15 +7,14 @@ export import pragma.lua;
 export import pragma.gui;
 
 namespace pragma::gui {
-	export class DLLCLIENT ConfigSkinWithLua : public ConfigSkin
-	{
-	public:
+	export class DLLCLIENT ConfigSkinWithLua : public ConfigSkin {
+	  public:
 		ConfigSkinWithLua();
 		using ConfigSkin::Load;
-	protected:
+	  protected:
 		void ApplyStyle(types::WIBase &el, Style &style) const override;
 		void Initialize(StyleProperty &rootStyle, const udm::PropertyWrapper &data) override;
-	private:
+	  private:
 		void ApplyStyleLua(types::WIBase &el, Style &style) const;
 	};
 };

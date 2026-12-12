@@ -52,7 +52,10 @@ bool pragma::math::intersection::line_with_mesh(const Vector3 &_start, const Vec
 	return hasFoundBetterCandidate;
 }
 bool pragma::math::intersection::line_with_mesh(const Vector3 &start, const Vector3 &dir, asset::Model &mdl, LineMeshResult &r, bool precise, uint32_t lod, const Vector3 &origin, const Quat &rot) { return line_with_mesh(start, dir, mdl, r, precise, nullptr, lod, origin, rot); }
-bool pragma::math::intersection::line_with_mesh(const Vector3 &start, const Vector3 &dir, asset::Model &mdl, LineMeshResult &r, bool precise, const std::vector<uint32_t> &bodyGroups, const Vector3 &origin, const Quat &rot) { return line_with_mesh(start, dir, mdl, r, precise, &bodyGroups, 0, origin, rot); }
+bool pragma::math::intersection::line_with_mesh(const Vector3 &start, const Vector3 &dir, asset::Model &mdl, LineMeshResult &r, bool precise, const std::vector<uint32_t> &bodyGroups, const Vector3 &origin, const Quat &rot)
+{
+	return line_with_mesh(start, dir, mdl, r, precise, &bodyGroups, 0, origin, rot);
+}
 bool pragma::math::intersection::line_with_mesh(const Vector3 &start, const Vector3 &dir, asset::Model &mdl, LineMeshResult &r, bool precise, const Vector3 &origin, const Quat &rot) { return line_with_mesh(start, dir, mdl, r, precise, 0, origin, rot); }
 
 bool pragma::math::intersection::line_with_mesh(const Vector3 &_start, const Vector3 &_dir, pragma::geometry::ModelMesh &mesh, LineMeshResult &r, bool precise, const Vector3 *origin, const Quat *rot)

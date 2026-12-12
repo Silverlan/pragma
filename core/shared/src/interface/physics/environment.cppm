@@ -204,9 +204,9 @@ export {
 		util::TSharedHandle<T> IEnvironment::CreateSharedHandle(TARGS &&...args)
 		{
 			auto handle = pragma::util::TSharedHandle<T> {new T {std::forward<TARGS>(args)...}, [](T *o) {
-				                                      o->OnRemove();
-				                                      delete o;
-			                                      }};
+				                                              o->OnRemove();
+				                                              delete o;
+			                                              }};
 			handle->Initialize();
 			handle->InitializeLuaHandle(pragma::util::TWeakSharedHandle<IBase> {util::shared_handle_cast<T, IBase>(handle)});
 			return handle;

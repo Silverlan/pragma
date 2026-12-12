@@ -38,10 +38,7 @@ void pragma::gui::types::WIImageSlideShow::DoUpdate()
 	//m_blurTexture.Initialize(*WGUI::GetContext(),m_texture,GetWidth(),GetHeight());
 }
 
-void pragma::gui::types::WIImageSlideShow::OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource)
-{
-	ScheduleUpdate();
-}
+void pragma::gui::types::WIImageSlideShow::OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) { ScheduleUpdate(); }
 
 void pragma::gui::types::WIImageSlideShow::Think(const std::shared_ptr<prosper::IPrimaryCommandBuffer> &drawCmd)
 {

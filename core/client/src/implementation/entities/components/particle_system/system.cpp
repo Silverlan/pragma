@@ -656,9 +656,8 @@ static void register_modifier_class(luabind::class_<ecs::CParticleSystemComponen
 	defPtRendererBase.def("OnParticleCreated", &pts::CParticleRendererLua::Lua_OnParticleCreated, &pts::CParticleRendererLua::Lua_default_OnParticleCreated);
 	defPtRendererBase.def("OnParticleDestroyed", &pts::CParticleRendererLua::Lua_OnParticleDestroyed, &pts::CParticleRendererLua::Lua_default_OnParticleDestroyed);
 	defPtRendererBase.def("Render", &pts::CParticleRendererLua::Lua_Render, &pts::CParticleRendererLua::Lua_default_Render);
-	defPtRendererBase.def("SetShader", static_cast<void (*)(lua::State *, pts::CParticleRendererLua &, LuaShaderWrapperParticle2D &)>([](lua::State *l, pts::CParticleRendererLua &renderer, LuaShaderWrapperParticle2D &shader) {
-		renderer.SetShader(&static_cast<LShaderParticle2D &>(shader.GetShader()));
-	}));
+	defPtRendererBase.def("SetShader",
+	  static_cast<void (*)(lua::State *, pts::CParticleRendererLua &, LuaShaderWrapperParticle2D &)>([](lua::State *l, pts::CParticleRendererLua &renderer, LuaShaderWrapperParticle2D &shader) { renderer.SetShader(&static_cast<LShaderParticle2D &>(shader.GetShader())); }));
 	defPtRendererBase.def("GetShader", static_cast<void (*)(lua::State *, pts::CParticleRendererLua &)>([](lua::State *l, pts::CParticleRendererLua &renderer) {
 		auto *shader = dynamic_cast<LShaderParticle2D *>(renderer.GetShader());
 		if(shader == nullptr)
@@ -716,8 +715,7 @@ void ecs::CParticleSystemComponent::RegisterLuaBindings(lua::State *l, luabind::
 	defCParticleSystem.def("RemoveInitializer", static_cast<void (*)(lua::State *, CParticleSystemComponent &, const std::string &)>([](lua::State *l, CParticleSystemComponent &hComponent, const std::string &name) { hComponent.RemoveInitializer(name); }));
 	defCParticleSystem.def("RemoveOperator", static_cast<void (*)(lua::State *, CParticleSystemComponent &, const std::string &)>([](lua::State *l, CParticleSystemComponent &hComponent, const std::string &name) { hComponent.RemoveOperator(name); }));
 	defCParticleSystem.def("RemoveRenderer", static_cast<void (*)(lua::State *, CParticleSystemComponent &, const std::string &)>([](lua::State *l, CParticleSystemComponent &hComponent, const std::string &name) { hComponent.RemoveRenderer(name); }));
-	defCParticleSystem.def("RemoveInitializerByType",
-	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, const std::string &)>([](lua::State *l, CParticleSystemComponent &hComponent, const std::string &name) { hComponent.RemoveInitializersByType(name); }));
+	defCParticleSystem.def("RemoveInitializerByType", static_cast<void (*)(lua::State *, CParticleSystemComponent &, const std::string &)>([](lua::State *l, CParticleSystemComponent &hComponent, const std::string &name) { hComponent.RemoveInitializersByType(name); }));
 	defCParticleSystem.def("RemoveOperatorByType", static_cast<void (*)(lua::State *, CParticleSystemComponent &, const std::string &)>([](lua::State *l, CParticleSystemComponent &hComponent, const std::string &name) { hComponent.RemoveOperatorsByType(name); }));
 	defCParticleSystem.def("RemoveRendererByType", static_cast<void (*)(lua::State *, CParticleSystemComponent &, const std::string &)>([](lua::State *l, CParticleSystemComponent &hComponent, const std::string &name) { hComponent.RemoveRenderersByType(name); }));
 	defCParticleSystem.def("GetInitializers", static_cast<void (*)(lua::State *, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent) {
@@ -810,13 +808,10 @@ void ecs::CParticleSystemComponent::RegisterLuaBindings(lua::State *l, luabind::
 			return;
 		Lua::Push(l, pt->GetHandle());
 	}));
-	defCParticleSystem.def("AddChild",
-	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent, CParticleSystemComponent &hChild) { hComponent.AddChild(hChild); }));
-	defCParticleSystem.def("SetNodeTarget", static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t, BaseEntity &)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t nodeId, BaseEntity &ent) {
-		hComponent.SetNodeTarget(nodeId, static_cast<CBaseEntity *>(&ent));
-	}));
+	defCParticleSystem.def("AddChild", static_cast<void (*)(lua::State *, CParticleSystemComponent &, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent, CParticleSystemComponent &hChild) { hComponent.AddChild(hChild); }));
 	defCParticleSystem.def("SetNodeTarget",
-	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t, const Vector3 &)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t nodeId, const Vector3 &pos) { hComponent.SetNodeTarget(nodeId, pos); }));
+	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t, BaseEntity &)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t nodeId, BaseEntity &ent) { hComponent.SetNodeTarget(nodeId, static_cast<CBaseEntity *>(&ent)); }));
+	defCParticleSystem.def("SetNodeTarget", static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t, const Vector3 &)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t nodeId, const Vector3 &pos) { hComponent.SetNodeTarget(nodeId, pos); }));
 	defCParticleSystem.def("GetNodeCount", static_cast<void (*)(lua::State *, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent) { Lua::PushInt(l, hComponent.GetNodeCount()); }));
 	defCParticleSystem.def("GetNodePosition", static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t nodeId) { Lua::Push<Vector3>(l, hComponent.GetNodePosition(nodeId)); }));
 	defCParticleSystem.def("GetNodeTarget", static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t nodeId) {
@@ -849,9 +844,8 @@ void ecs::CParticleSystemComponent::RegisterLuaBindings(lua::State *l, luabind::
 			return;
 		Lua::Push<material::Material *>(l, mat);
 	}));
-	defCParticleSystem.def("SetOrientationType", static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t orientationType) {
-		hComponent.SetOrientationType(static_cast<pts::ParticleOrientationType>(orientationType));
-	}));
+	defCParticleSystem.def("SetOrientationType",
+	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t orientationType) { hComponent.SetOrientationType(static_cast<pts::ParticleOrientationType>(orientationType)); }));
 	defCParticleSystem.def("GetOrientationType", static_cast<void (*)(lua::State *, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent) { Lua::PushInt(l, math::to_integral(hComponent.GetOrientationType())); }));
 	defCParticleSystem.def("IsContinuous", static_cast<void (*)(lua::State *, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent) { Lua::PushBool(l, hComponent.IsContinuous()); }));
 	defCParticleSystem.def("SetContinuous", static_cast<void (*)(lua::State *, CParticleSystemComponent &, bool)>([](lua::State *l, CParticleSystemComponent &hComponent, bool b) { hComponent.SetContinuous(b); }));
@@ -890,8 +884,7 @@ void ecs::CParticleSystemComponent::RegisterLuaBindings(lua::State *l, luabind::
 	defCParticleSystem.def("SetMaxParticleCount", &CParticleSystemComponent::SetMaxParticleCount);
 	defCParticleSystem.def("IsActive", static_cast<void (*)(lua::State *, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent) { Lua::PushBool(l, hComponent.IsActive()); }));
 	defCParticleSystem.def("GetSceneRenderPass", static_cast<void (*)(lua::State *, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent) { Lua::PushInt(l, hComponent.GetSceneRenderPass()); }));
-	defCParticleSystem.def("SetSceneRenderPass",
-	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t renderMode) { hComponent.SetSceneRenderPass(static_cast<rendering::SceneRenderPass>(renderMode)); }));
+	defCParticleSystem.def("SetSceneRenderPass", static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t renderMode) { hComponent.SetSceneRenderPass(static_cast<rendering::SceneRenderPass>(renderMode)); }));
 	defCParticleSystem.def("SetName", static_cast<void (*)(lua::State *, CParticleSystemComponent &, const std::string &)>([](lua::State *l, CParticleSystemComponent &hComponent, const std::string &name) { hComponent.SetParticleSystemName(name); }));
 	defCParticleSystem.def("GetName", static_cast<void (*)(lua::State *, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent) { Lua::PushString(l, hComponent.GetParticleSystemName()); }));
 	defCParticleSystem.def("IsStatic", static_cast<void (*)(lua::State *, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent) { Lua::PushBool(l, hComponent.IsStatic()); }));
@@ -910,8 +903,7 @@ void ecs::CParticleSystemComponent::RegisterLuaBindings(lua::State *l, luabind::
 	}));
 	defCParticleSystem.def("GetAlphaMode", static_cast<void (*)(lua::State *, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent) { Lua::PushInt(l, math::to_integral(hComponent.GetAlphaMode())); }));
 	defCParticleSystem.def("GetEffectiveAlphaMode", static_cast<void (*)(lua::State *, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent) { Lua::PushInt(l, math::to_integral(hComponent.GetEffectiveAlphaMode())); }));
-	defCParticleSystem.def("SetAlphaMode",
-	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t alphaMode) { hComponent.SetAlphaMode(static_cast<rendering::ParticleAlphaMode>(alphaMode)); }));
+	defCParticleSystem.def("SetAlphaMode", static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t alphaMode) { hComponent.SetAlphaMode(static_cast<rendering::ParticleAlphaMode>(alphaMode)); }));
 	defCParticleSystem.def("GetEmissionRate", static_cast<void (*)(lua::State *, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent) { Lua::PushInt(l, hComponent.GetEmissionRate()); }));
 	defCParticleSystem.def("SetEmissionRate", static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t emissionRate) { hComponent.SetEmissionRate(emissionRate); }));
 	defCParticleSystem.def("SetNextParticleEmissionCount", static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t count) { hComponent.SetNextParticleEmissionCount(count); }));
@@ -935,18 +927,12 @@ void ecs::CParticleSystemComponent::RegisterLuaBindings(lua::State *l, luabind::
 #endif
 	defCParticleSystem.def("GetRenderParticleCount", static_cast<void (*)(lua::State *, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent) { Lua::PushInt(l, hComponent.GetRenderParticleCount()); }));
 	defCParticleSystem.def("IsActiveOrPaused", static_cast<void (*)(lua::State *, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent) { Lua::PushBool(l, hComponent.IsActiveOrPaused()); }));
-	defCParticleSystem.def("GetParticleBufferIndexFromParticleIndex",
-	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t ptIdx) { Lua::PushInt(l, hComponent.TranslateParticleIndex(ptIdx)); }));
-	defCParticleSystem.def("GetParticleIndexFromParticleBufferIndex",
-	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t ptBufIdx) { Lua::PushInt(l, hComponent.TranslateBufferIndex(ptBufIdx)); }));
+	defCParticleSystem.def("GetParticleBufferIndexFromParticleIndex", static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t ptIdx) { Lua::PushInt(l, hComponent.TranslateParticleIndex(ptIdx)); }));
+	defCParticleSystem.def("GetParticleIndexFromParticleBufferIndex", static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t ptBufIdx) { Lua::PushInt(l, hComponent.TranslateBufferIndex(ptBufIdx)); }));
 	defCParticleSystem.def("IsEmissionPaused", static_cast<void (*)(lua::State *, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent) { Lua::PushBool(l, hComponent.IsEmissionPaused()); }));
-	defCParticleSystem.def("SetParent",
-	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent, CParticleSystemComponent &hParent) { hComponent.SetParent(&hParent); }));
-	defCParticleSystem.def("RemoveChild",
-	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent, CParticleSystemComponent &hChild) { hComponent.RemoveChild(&hChild); }));
-	defCParticleSystem.def("HasChild", static_cast<void (*)(lua::State *, CParticleSystemComponent &, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent, CParticleSystemComponent &hChild) {
-		Lua::PushBool(l, hComponent.HasChild(hChild));
-	}));
+	defCParticleSystem.def("SetParent", static_cast<void (*)(lua::State *, CParticleSystemComponent &, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent, CParticleSystemComponent &hParent) { hComponent.SetParent(&hParent); }));
+	defCParticleSystem.def("RemoveChild", static_cast<void (*)(lua::State *, CParticleSystemComponent &, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent, CParticleSystemComponent &hChild) { hComponent.RemoveChild(&hChild); }));
+	defCParticleSystem.def("HasChild", static_cast<void (*)(lua::State *, CParticleSystemComponent &, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent, CParticleSystemComponent &hChild) { Lua::PushBool(l, hComponent.HasChild(hChild)); }));
 	defCParticleSystem.def("GetParent", static_cast<void (*)(lua::State *, CParticleSystemComponent &)>([](lua::State *l, CParticleSystemComponent &hComponent) {
 		auto *hParent = hComponent.GetParent();
 		if(hParent == nullptr)
@@ -989,18 +975,16 @@ void ecs::CParticleSystemComponent::RegisterLuaBindings(lua::State *l, luabind::
 	defCParticleSystem.def("SetAutoSimulate", static_cast<void (*)(lua::State *, CParticleSystemComponent &, bool)>([](lua::State *l, CParticleSystemComponent &hComponent, bool autoSimulate) { hComponent.SetAutoSimulate(autoSimulate); }));
 	defCParticleSystem.def("InitializeFromParticleSystemDefinition",
 	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, const std::string &)>([](lua::State *l, CParticleSystemComponent &hComponent, const std::string &name) { Lua::PushBool(l, hComponent.SetupParticleSystem(name)); }));
-	defCParticleSystem.def("SetControlPointEntity", static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t, BaseEntity &)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t cpIdx, BaseEntity &ent) {
-		hComponent.SetControlPointEntity(cpIdx, static_cast<CBaseEntity &>(ent));
-	}));
+	defCParticleSystem.def("SetControlPointEntity",
+	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t, BaseEntity &)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t cpIdx, BaseEntity &ent) { hComponent.SetControlPointEntity(cpIdx, static_cast<CBaseEntity &>(ent)); }));
 	defCParticleSystem.def("SetControlPointPosition",
 	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t, const Vector3 &)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t cpIdx, const Vector3 &pos) { hComponent.SetControlPointPosition(cpIdx, pos); }));
-	defCParticleSystem.def("SetControlPointRotation",
-	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t, const Quat &)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t cpIdx, const Quat &rot) { hComponent.SetControlPointRotation(cpIdx, rot); }));
+	defCParticleSystem.def("SetControlPointRotation", static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t, const Quat &)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t cpIdx, const Quat &rot) { hComponent.SetControlPointRotation(cpIdx, rot); }));
 	defCParticleSystem.def("SetControlPointPose",
 	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t, const math::Transform &)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t cpIdx, const math::Transform &pose) { hComponent.SetControlPointPose(cpIdx, pose); }));
-	defCParticleSystem.def("SetControlPointPose",
-	  static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t, const math::Transform &, float)>(
-	    [](lua::State *l, CParticleSystemComponent &hComponent, uint32_t cpIdx, const math::Transform &pose, float timeStamp) { hComponent.SetControlPointPose(cpIdx, pose, &timeStamp); }));
+	defCParticleSystem.def("SetControlPointPose", static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t, const math::Transform &, float)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t cpIdx, const math::Transform &pose, float timeStamp) {
+		hComponent.SetControlPointPose(cpIdx, pose, &timeStamp);
+	}));
 	defCParticleSystem.def("GetControlPointEntity", static_cast<void (*)(lua::State *, CParticleSystemComponent &, uint32_t)>([](lua::State *l, CParticleSystemComponent &hComponent, uint32_t cpIdx) {
 		auto *ent = hComponent.GetControlPointEntity(cpIdx);
 		if(ent == nullptr)
@@ -1148,10 +1132,10 @@ void ecs::CParticleSystemComponent::RegisterLuaBindings(lua::State *l, luabind::
 	}))];
 	defCParticleSystem.scope[luabind::def("register_initializer",
 	  static_cast<void (*)(lua::State *, const std::string &, luabind::object)>([](lua::State *l, const std::string &name, luabind::object oClass) { register_particle_modifier(l, pts::LuaParticleModifierManager::Type::Initializer, name, oClass); }))];
-	defCParticleSystem.scope[luabind::def("register_operator",
-	  static_cast<void (*)(lua::State *, const std::string &, luabind::object)>([](lua::State *l, const std::string &name, luabind::object oClass) { register_particle_modifier(l, pts::LuaParticleModifierManager::Type::Operator, name, oClass); }))];
-	defCParticleSystem.scope[luabind::def("register_renderer",
-	  static_cast<void (*)(lua::State *, const std::string &, luabind::object)>([](lua::State *l, const std::string &name, luabind::object oClass) { register_particle_modifier(l, pts::LuaParticleModifierManager::Type::Renderer, name, oClass); }))];
+	defCParticleSystem
+	  .scope[luabind::def("register_operator", static_cast<void (*)(lua::State *, const std::string &, luabind::object)>([](lua::State *l, const std::string &name, luabind::object oClass) { register_particle_modifier(l, pts::LuaParticleModifierManager::Type::Operator, name, oClass); }))];
+	defCParticleSystem
+	  .scope[luabind::def("register_renderer", static_cast<void (*)(lua::State *, const std::string &, luabind::object)>([](lua::State *l, const std::string &name, luabind::object oClass) { register_particle_modifier(l, pts::LuaParticleModifierManager::Type::Renderer, name, oClass); }))];
 	defCParticleSystem
 	  .scope[luabind::def("register_emitter", static_cast<void (*)(lua::State *, const std::string &, luabind::object)>([](lua::State *l, const std::string &name, luabind::object oClass) { register_particle_modifier(l, pts::LuaParticleModifierManager::Type::Emitter, name, oClass); }))];
 

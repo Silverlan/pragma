@@ -10,13 +10,13 @@ export import std;
 
 export namespace pragma::console {
 	class DLLNETWORK DebugConsole {
-	public:
+	  public:
 		DebugConsole();
 		~DebugConsole();
 
 		void open();
 		void close();
-	private:
+	  private:
 		std::streambuf *_cinbuf;
 		std::streambuf *_coutbuf;
 		std::streambuf *_cerrbuf;

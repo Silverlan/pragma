@@ -58,7 +58,7 @@ pragma::gui::types::WIConsole *pragma::gui::types::WIConsole::Open()
 	s_hConsole = pConsole->GetHandle();
 
 	auto wikiUrl = engine_info::get_wiki_url();
-	if (!wikiUrl)
+	if(!wikiUrl)
 		wikiUrl = "";
 	pConsole->SetText("{[c:c2003b]}"
 	                  "    _____ ____  _   _  _____  ____  _      ______ \n"

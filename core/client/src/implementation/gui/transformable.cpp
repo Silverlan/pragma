@@ -337,11 +337,11 @@ void pragma::gui::types::WITransformable::Think(const std::shared_ptr<prosper::I
 		CallCallbacks<void, std::reference_wrapper<Vector2i>, bool>("TranslateTransformPosition", std::ref(size), false);
 		size -= pos;
 
-		Vector2i minSize { GetMinWidth(), GetMinHeight() };
-		Vector2i maxSize { std::numeric_limits<int32_t>::max(), std::numeric_limits<int32_t>::max() };
-		if (GetMaxWidth())
+		Vector2i minSize {GetMinWidth(), GetMinHeight()};
+		Vector2i maxSize {std::numeric_limits<int32_t>::max(), std::numeric_limits<int32_t>::max()};
+		if(GetMaxWidth())
 			maxSize.x = *GetMaxWidth();
-		if (GetMaxHeight())
+		if(GetMaxHeight())
 			maxSize.y = *GetMaxHeight();
 		for(size_t i = decltype(bKeepSize.size()) {0}; i < bKeepSize.size(); ++i) {
 			if(bKeepSize[i] == true)
@@ -502,11 +502,11 @@ void pragma::gui::types::WITransformable::OnSizeChanged(const Vector2i &oldSize,
 		m_dragCursorOffset.x *= static_cast<int32_t>(sc.x);
 		m_dragCursorOffset.y *= static_cast<int32_t>(sc.y);
 	}
-	Vector2i minSize { GetMinWidth(), GetMinHeight() };
-	Vector2i maxSize { std::numeric_limits<int32_t>::max(), std::numeric_limits<int32_t>::max() };
-	if (GetMaxWidth())
+	Vector2i minSize {GetMinWidth(), GetMinHeight()};
+	Vector2i maxSize {std::numeric_limits<int32_t>::max(), std::numeric_limits<int32_t>::max()};
+	if(GetMaxWidth())
 		maxSize.x = *GetMaxWidth();
-	if (GetMaxHeight())
+	if(GetMaxHeight())
 		maxSize.y = *GetMaxHeight();
 	auto w = GetWidth();
 	auto h = GetHeight();

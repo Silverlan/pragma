@@ -339,8 +339,8 @@ void Lua::game::register_shared_functions(lua::State *l, luabind::module_ &modGa
 	  luabind::def("call_callbacks", static_cast<luabind::object (*)(lua::State *, pragma::Game &, const std::string &, luabind::object, luabind::object, luabind::object, luabind::object)>(call_callbacks)),
 	  luabind::def("call_callbacks", static_cast<luabind::object (*)(lua::State *, pragma::Game &, const std::string &, luabind::object, luabind::object, luabind::object)>(call_callbacks)),
 	  luabind::def("call_callbacks", static_cast<luabind::object (*)(lua::State *, pragma::Game &, const std::string &, luabind::object, luabind::object)>(call_callbacks)),
-	  luabind::def("call_callbacks", static_cast<luabind::object (*)(lua::State *, pragma::Game &, const std::string &, luabind::object)>(call_callbacks)),
-	  luabind::def("call_callbacks", static_cast<luabind::object (*)(lua::State *, pragma::Game &, const std::string &)>(call_callbacks)), luabind::def("clear_callbacks", clear_callbacks),
+	  luabind::def("call_callbacks", static_cast<luabind::object (*)(lua::State *, pragma::Game &, const std::string &, luabind::object)>(call_callbacks)), luabind::def("call_callbacks", static_cast<luabind::object (*)(lua::State *, pragma::Game &, const std::string &)>(call_callbacks)),
+	  luabind::def("clear_callbacks", clear_callbacks),
 
 	  // Aliases
 	  luabind::def("add_event_listener", add_callback),
@@ -359,8 +359,8 @@ void Lua::game::register_shared_functions(lua::State *l, luabind::module_ &modGa
 	    "register_ammo_type", +[](lua::State *l, const std::string &name, int32_t damage) { return register_ammo_type(l, name, damage); }),
 	  luabind::def(
 	    "register_ammo_type", +[](lua::State *l, const std::string &name) { return register_ammo_type(l, name); }),
-	  luabind::def("get_ammo_type_id", get_ammo_type_id), luabind::def("get_ammo_type_name", get_ammo_type_name), luabind::def("get_game_mode", get_game_mode), luabind::def("get_light_color", get_light_color),
-	  luabind::def("get_sound_intensity", get_sound_intensity), luabind::def("get_time_scale", get_time_scale), luabind::def("is_game_mode_initialized", is_game_mode_initialized),
+	  luabind::def("get_ammo_type_id", get_ammo_type_id), luabind::def("get_ammo_type_name", get_ammo_type_name), luabind::def("get_game_mode", get_game_mode), luabind::def("get_light_color", get_light_color), luabind::def("get_sound_intensity", get_sound_intensity),
+	  luabind::def("get_time_scale", get_time_scale), luabind::def("is_game_mode_initialized", is_game_mode_initialized),
 	  // luabind::def("raycast",Lua::game::raycast),
 	  luabind::def("get_nav_mesh", get_nav_mesh), luabind::def("load_nav_mesh", load_nav_mesh),
 	  luabind::def(

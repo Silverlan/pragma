@@ -157,9 +157,7 @@ void CRenderComponent::Initialize()
 	BaseRenderComponent::Initialize();
 
 	BindEventUnhandled(cColorComponent::EVENT_ON_COLOR_CHANGED, [this](std::reference_wrapper<ComponentEvent> evData) { SetRenderBufferDirty(); });
-	BindEventUnhandled(cModelComponent::EVENT_ON_MODEL_CHANGED, [this](std::reference_wrapper<ComponentEvent> evData) {
-		UpdateModelRenderBounds();
-	});
+	BindEventUnhandled(cModelComponent::EVENT_ON_MODEL_CHANGED, [this](std::reference_wrapper<ComponentEvent> evData) { UpdateModelRenderBounds(); });
 	UpdateInstantiability();
 	UpdateAncestorHiddenState();
 	PropagateHiddenState();

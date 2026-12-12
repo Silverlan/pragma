@@ -44,7 +44,7 @@ export namespace pragma::gui::types {
 		bool IsContentsHeightFixed() const;
 	  protected:
 		void DoUpdate() override;
-	    void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
+		void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
 		void UpdateScrollBars(const Vector2i &content);
 		StateFlags m_scFlags = StateFlags::None;
 		WIHandle m_hScrollBarH = {};

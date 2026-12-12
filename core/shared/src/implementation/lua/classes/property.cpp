@@ -291,7 +291,8 @@ void Lua::Property::register_classes(Interface &l)
 	add_generic_methods<LColorProperty, ::Color, luabind::class_<LColorProperty, LBasePropertyWrapper>>(colDef);
 	colDef.def("Link", static_cast<void (*)(lua::State *, LColorProperty &, LColorProperty &)>(link<LColorProperty, ::Color>));
 	colDef.def("Link", static_cast<void (*)(lua::State *, LColorProperty &, LStringProperty &)>([](lua::State *l, LColorProperty &prop, LStringProperty &propOther) { prop->Link(*propOther); }));
-	colDef.def("Link", static_cast<void (*)(lua::State *, LColorProperty &, LVector3Property &)>([](lua::State *l, LColorProperty &prop, LVector3Property &propOther) { prop->Link<pragma::util::Vector3Property, Vector3>(*propOther, [](const Vector3 &v) -> ::Color { return ::Color {v}; }); }));
+	colDef.def("Link",
+	  static_cast<void (*)(lua::State *, LColorProperty &, LVector3Property &)>([](lua::State *l, LColorProperty &prop, LVector3Property &propOther) { prop->Link<pragma::util::Vector3Property, Vector3>(*propOther, [](const Vector3 &v) -> ::Color { return ::Color {v}; }); }));
 	colDef.def("Link",
 	  static_cast<void (*)(lua::State *, LColorProperty &, LVector4Property &)>([](lua::State *l, LColorProperty &prop, LVector4Property &propOther) { prop->Link<pragma::util::Vector4Property, ::Vector4>(*propOther, [](const ::Vector4 &v) -> ::Color { return ::Color {v}; }); }));
 	/*colDef.def("Link",static_cast<void(*)(lua::State*,LColorProperty&,LStringProperty&)>([](lua::State *l,LColorProperty &prop,LStringProperty &propOther) {
@@ -341,9 +342,11 @@ void Lua::Property::register_classes(Interface &l)
 	add_generic_vector_methods<LVector3Property, Vector3, luabind::class_<LVector3Property, LBasePropertyWrapper>>(vec3Def);
 	vec3Def.def(luabind::constructor<float, float, float>());
 	vec3Def.def("Link", static_cast<void (*)(lua::State *, LVector3Property &, LVector3Property &)>(link<LVector3Property, Vector3>));
-	vec3Def.def("Link", static_cast<void (*)(lua::State *, LVector3Property &, LColorProperty &)>([](lua::State *l, LVector3Property &prop, LColorProperty &propOther) { prop->Link<pragma::util::ColorProperty, ::Color>(*propOther, [](const ::Color &v) -> Vector3 { return v.ToVector3(); }); }));
 	vec3Def.def("Link",
-	  static_cast<void (*)(lua::State *, LVector3Property &, LVector3iProperty &)>([](lua::State *l, LVector3Property &prop, LVector3iProperty &propOther) { prop->Link<pragma::util::Vector3iProperty, Vector3i>(*propOther, [](const Vector3i &v) -> Vector3 { return Vector3(v.x, v.y, v.z); }); }));
+	  static_cast<void (*)(lua::State *, LVector3Property &, LColorProperty &)>([](lua::State *l, LVector3Property &prop, LColorProperty &propOther) { prop->Link<pragma::util::ColorProperty, ::Color>(*propOther, [](const ::Color &v) -> Vector3 { return v.ToVector3(); }); }));
+	vec3Def.def("Link", static_cast<void (*)(lua::State *, LVector3Property &, LVector3iProperty &)>([](lua::State *l, LVector3Property &prop, LVector3iProperty &propOther) {
+		prop->Link<pragma::util::Vector3iProperty, Vector3i>(*propOther, [](const Vector3i &v) -> Vector3 { return Vector3(v.x, v.y, v.z); });
+	}));
 	vec3Def.def("Link",
 	  static_cast<void (*)(lua::State *, LVector3Property &, LStringProperty &)>([](lua::State *l, LVector3Property &prop, LStringProperty &propOther) { prop->Link<pragma::util::StringProperty, std::string>(*propOther, [](const std::string &v) -> Vector3 { return uvec::create(v); }); }));
 	modUtil[vec3Def];
@@ -352,8 +355,9 @@ void Lua::Property::register_classes(Interface &l)
 	add_generic_vector_methods<LVector3iProperty, Vector3i, luabind::class_<LVector3iProperty, LBasePropertyWrapper>>(vec3iDef);
 	vec3iDef.def(luabind::constructor<int32_t, int32_t, int32_t>());
 	vec3iDef.def("Link", static_cast<void (*)(lua::State *, LVector3iProperty &, LVector3iProperty &)>(link<LVector3iProperty, Vector3i>));
-	vec3iDef.def("Link",
-	  static_cast<void (*)(lua::State *, LVector3iProperty &, LVector3Property &)>([](lua::State *l, LVector3iProperty &prop, LVector3Property &propOther) { prop->Link<pragma::util::Vector3Property, Vector3>(*propOther, [](const Vector3 &v) -> Vector3i { return Vector3i(v.x, v.y, v.z); }); }));
+	vec3iDef.def("Link", static_cast<void (*)(lua::State *, LVector3iProperty &, LVector3Property &)>([](lua::State *l, LVector3iProperty &prop, LVector3Property &propOther) {
+		prop->Link<pragma::util::Vector3Property, Vector3>(*propOther, [](const Vector3 &v) -> Vector3i { return Vector3i(v.x, v.y, v.z); });
+	}));
 	vec3iDef.def("Link", static_cast<void (*)(lua::State *, LVector3iProperty &, LStringProperty &)>([](lua::State *l, LVector3iProperty &prop, LStringProperty &propOther) {
 		prop->Link<pragma::util::StringProperty, std::string>(*propOther, [](const std::string &v) -> Vector3i {
 			Vector3i r;
@@ -445,7 +449,8 @@ void Lua::Property::register_classes(Interface &l)
 	strDef.def(luabind::constructor<std::string>());
 	strDef.def(luabind::tostring(luabind::const_self));
 	strDef.def("Link", static_cast<void (*)(lua::State *, LStringProperty &, LStringProperty &)>(link<LStringProperty, std::string>));
-	strDef.def("Link", static_cast<void (*)(lua::State *, LStringProperty &, LBoolProperty &)>([](lua::State *l, LStringProperty &prop, LBoolProperty &propOther) { prop->Link<pragma::util::BoolProperty, bool>(*propOther, [](const bool &v) -> std::string { return v ? "true" : "false"; }); }));
+	strDef.def("Link",
+	  static_cast<void (*)(lua::State *, LStringProperty &, LBoolProperty &)>([](lua::State *l, LStringProperty &prop, LBoolProperty &propOther) { prop->Link<pragma::util::BoolProperty, bool>(*propOther, [](const bool &v) -> std::string { return v ? "true" : "false"; }); }));
 	strDef.def("Link", static_cast<void (*)(lua::State *, LStringProperty &, LColorPropertyWrapper &)>([](lua::State *l, LStringProperty &prop, LColorPropertyWrapper &propOther) {
 		prop->Link<pragma::util::ColorProperty, ::Color>(*propOther, [](const ::Color &v) -> std::string { return pragma::util::to_string(v.r) + " " + pragma::util::to_string(v.g) + " " + pragma::util::to_string(v.b) + " " + pragma::util::to_string(v.a); });
 	}));

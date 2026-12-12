@@ -145,7 +145,8 @@ export module pragma.shared:networking.net_messages;
 #undef DEBUG_DRAWCYLINDER
 
 #ifdef WINDOWS_CLANG_COMPILER_FIX
-#define DECLARE_NET_MSG(NAME) CONSTEXPR_DLL_COMPAT const char *GET_##NAME() { return #NAME; }
+#define DECLARE_NET_MSG(NAME)                                                                                                                                                                                                                                                                    \
+	CONSTEXPR_DLL_COMPAT const char *GET_##NAME() { return #NAME; }
 #else
 #define DECLARE_NET_MSG(NAME) CONSTEXPR_DLL_COMPAT const char *NAME = #NAME
 #endif

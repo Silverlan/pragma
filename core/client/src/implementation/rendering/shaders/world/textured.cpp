@@ -104,7 +104,7 @@ ShaderGameWorldLightingPass::~ShaderGameWorldLightingPass()
 {
 	if(--g_instanceCount == 0) {
 		g_materialSettingsBuffer = nullptr;
-		rendering::shader_material ::clear_cache();
+		rendering::shader_material::clear_cache();
 	}
 }
 void ShaderGameWorldLightingPass::GetShaderPreprocessorDefinitions(std::unordered_map<std::string, std::string> &outDefinitions, std::string &outPrefixCode)

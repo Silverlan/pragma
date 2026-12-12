@@ -124,7 +124,7 @@ const std::optional<ConstraintComponent::ConstraintParticipants> &ConstraintComp
 
 				// TODO: Should we undo the dirty flag after the constraint has been removed?
 				auto *componentName = drivenObj.GetComponentName();
-				if (componentName) {
+				if(componentName) {
 					for(auto &name : members) {
 						auto memberPath = ecs::build_component_member_path(*componentName, name);
 						panimaC->SetPropertyAlwaysDirty(memberPath, true);

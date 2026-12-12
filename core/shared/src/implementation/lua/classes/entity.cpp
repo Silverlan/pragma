@@ -402,9 +402,9 @@ void Lua::Entity::register_class(luabind::class_<pragma::ecs::BaseEntity> &class
 	classDef.def("GetUp", &pragma::ecs::BaseEntity::GetUp);
 	classDef.def("GetRight", &pragma::ecs::BaseEntity::GetRight);
 	classDef.def("Input", &pragma::ecs::BaseEntity::Input);
-	classDef.def("Input",
-	  static_cast<void (*)(pragma::ecs::BaseEntity &, const std::string &, pragma::ecs::BaseEntity &, pragma::ecs::BaseEntity &)>(
-	    [](pragma::ecs::BaseEntity &ent, const std::string &input, pragma::ecs::BaseEntity &activator, pragma::ecs::BaseEntity &caller) { ent.Input(input, &activator, &caller); }));
+	classDef.def("Input", static_cast<void (*)(pragma::ecs::BaseEntity &, const std::string &, pragma::ecs::BaseEntity &, pragma::ecs::BaseEntity &)>([](pragma::ecs::BaseEntity &ent, const std::string &input, pragma::ecs::BaseEntity &activator, pragma::ecs::BaseEntity &caller) {
+		ent.Input(input, &activator, &caller);
+	}));
 	classDef.def("Input", static_cast<void (*)(pragma::ecs::BaseEntity &, const std::string &, pragma::ecs::BaseEntity &)>([](pragma::ecs::BaseEntity &ent, const std::string &input, pragma::ecs::BaseEntity &activator) { ent.Input(input, &activator); }));
 	classDef.def("Input", static_cast<void (*)(pragma::ecs::BaseEntity &, const std::string &)>([](pragma::ecs::BaseEntity &ent, const std::string &input) { ent.Input(input); }));
 	classDef.def("GetHealth", &pragma::ecs::BaseEntity::GetHealth);

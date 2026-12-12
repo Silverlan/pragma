@@ -195,7 +195,7 @@ void ShaderGameWorld::RecordSceneFlags(rendering::ShaderProcessor &shaderProcess
 
 bool ShaderGameWorld::RecordBindEntity(rendering::ShaderProcessor &shaderProcessor, CRenderComponent &renderC, prosper::IShaderPipelineLayout &layout, uint32_t entityInstanceDescriptorSetIndex) const
 {
-	std::array<prosper::IDescriptorSet*, 1> descSets {renderC.GetCurrentFrameRenderDescriptorSet()};
+	std::array<prosper::IDescriptorSet *, 1> descSets {renderC.GetCurrentFrameRenderDescriptorSet()};
 	auto &dynamicOffsets = renderC.GetRenderDescriptorSetDynamicOffsets();
 	return shaderProcessor.GetCommandBuffer().RecordBindDescriptorSets(prosper::PipelineBindPoint::Graphics, layout, entityInstanceDescriptorSetIndex, descSets.size(), descSets.data(), dynamicOffsets.size(), dynamicOffsets.data());
 }

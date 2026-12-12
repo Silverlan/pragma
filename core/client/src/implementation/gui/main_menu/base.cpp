@@ -278,7 +278,7 @@ Vector4 pragma::gui::types::WIMainMenuElement::GetBackgroundColor()
 	/*if(!m_hBackground.IsValid())
 		return Vector4(1, 1, 1, 1);
 	return m_hBackground->GetColor().ToVector4();*/
-	return Vector4{};
+	return Vector4 {};
 }
 void pragma::gui::types::WIMainMenuElement::SetBackgroundColor(float r, float g, float b, float a)
 {

@@ -129,13 +129,13 @@ static Lua::StatusCode execute_file(lua::State *l, const std::string &path, std:
 Lua::StatusCode pragma::scripting::lua_core::execute_file(lua::State *l, const std::string &path, std::string *optOutErrMsg, bool addToIncludeCache)
 {
 	auto statusCode = ::execute_file<false>(l, path, optOutErrMsg);
-	if (statusCode == Lua::StatusCode::Ok && addToIncludeCache) {
+	if(statusCode == Lua::StatusCode::Ok && addToIncludeCache) {
 		// Adding to include cache will enable auto-reload for the file
 		// when the contents are changed.
 		auto *lInterface = get_engine()->GetLuaInterface(l);
 		if(lInterface) {
 			auto *includeCache = &lInterface->GetIncludeCache();
-			if (includeCache)
+			if(includeCache)
 				includeCache->Add(path);
 		}
 	}

@@ -10,10 +10,10 @@ export import pragma.math;
 
 export namespace pragma::math {
 	class DLLNETWORK BoundingNode {
-	protected:
+	  protected:
 		Vector3 m_min = {};
 		Vector3 m_max = {};
-	public:
+	  public:
 		BoundingNode(const Vector3 &min, const Vector3 &max);
 		void GetBounds(Vector3 *min, Vector3 *max);
 		Vector3 &GetMin();

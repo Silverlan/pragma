@@ -114,8 +114,8 @@ bool ShaderParticleBlob::RecordBindScene(prosper::ICommandBuffer &cmd, const pro
 	return ShaderParticle2DBase::RecordBindScene(cmd, layout, scene, renderer, dsScene, dsRenderer, dsRenderSettings, dsShadows);
 }
 
-bool ShaderParticleBlob::RecordDraw(prosper::ShaderBindState &bindState, CSceneComponent &scene, const CRasterizationRendererComponent &renderer, const ecs::CParticleSystemComponent &ps, pts::ParticleOrientationType orientationType,
-  pts::ParticleRenderFlags ptRenderFlags, prosper::IBuffer &blobIndexBuffer, prosper::IDescriptorSet &dsParticles, uint32_t particleBufferOffset)
+bool ShaderParticleBlob::RecordDraw(prosper::ShaderBindState &bindState, CSceneComponent &scene, const CRasterizationRendererComponent &renderer, const ecs::CParticleSystemComponent &ps, pts::ParticleOrientationType orientationType, pts::ParticleRenderFlags ptRenderFlags,
+  prosper::IBuffer &blobIndexBuffer, prosper::IDescriptorSet &dsParticles, uint32_t particleBufferOffset)
 {
 	if(RecordParticleMaterial(bindState, renderer, ps) == false)
 		return false;
@@ -146,10 +146,10 @@ bool ShaderParticleBlob::RecordDraw(prosper::ShaderBindState &bindState, CSceneC
 	auto viewportSize = static_cast<uint32_t>(width);
 	viewportSize <<= 16;
 	viewportSize |= height;
-	PushConstants pushConstants {colorFactor, Vector3 {}, /* camRightWs */
-	  math::to_integral(orientationType), Vector3 {},                          /* camUpWs */
-	  0.f,                                                                      /* nearZ */
-	  cam.valid() ? cam->GetEntity().GetPosition() : Vector3 {}, 0.f,           /* farZ */
+	PushConstants pushConstants {colorFactor, Vector3 {},             /* camRightWs */
+	  math::to_integral(orientationType), Vector3 {},                 /* camUpWs */
+	  0.f,                                                            /* nearZ */
+	  cam.valid() ? cam->GetEntity().GetPosition() : Vector3 {}, 0.f, /* farZ */
 	  viewportSize, math::to_integral(renderFlags), math::to_integral(ps.GetAlphaMode()), ps.GetSimulationTime()};
 	Mat4 vp;
 	if(cam.valid()) {

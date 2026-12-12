@@ -248,8 +248,7 @@ bool ShaderParticle2DBase::RecordBindScene(prosper::ICommandBuffer &cmd, const p
 	return cmd.RecordBindDescriptorSets(prosper::PipelineBindPoint::Graphics, layout, GetSceneDescriptorSetIndex(), descSets, dynamicOffsets);
 }
 
-bool ShaderParticle2DBase::RecordDraw(prosper::ShaderBindState &bindState, CSceneComponent &scene, const CRasterizationRendererComponent &renderer, const ecs::CParticleSystemComponent &ps, pts::ParticleOrientationType orientationType,
-  pts::ParticleRenderFlags ptRenderFlags)
+bool ShaderParticle2DBase::RecordDraw(prosper::ShaderBindState &bindState, CSceneComponent &scene, const CRasterizationRendererComponent &renderer, const ecs::CParticleSystemComponent &ps, pts::ParticleOrientationType orientationType, pts::ParticleRenderFlags ptRenderFlags)
 {
 	if(RecordParticleMaterial(bindState, renderer, ps) == false)
 		return false;
@@ -281,7 +280,7 @@ bool ShaderParticle2DBase::RecordDraw(prosper::ShaderBindState &bindState, CScen
 	viewportSize <<= 16;
 	viewportSize |= height;
 	PushConstants pushConstants {colorFactor, Vector3 {},             /* camRightWs */
-	  math::to_integral(orientationType), Vector3 {},                /* camUpWs */
+	  math::to_integral(orientationType), Vector3 {},                 /* camUpWs */
 	  0.f,                                                            /* nearZ */
 	  cam.valid() ? cam->GetEntity().GetPosition() : Vector3 {}, 0.f, /* farZ */
 	  viewportSize, math::to_integral(renderFlags), math::to_integral(ps.GetAlphaMode()), ps.GetSimulationTime()};

@@ -205,15 +205,9 @@ namespace pragma::launch_options {
 		Con::disable_ansi_color_codes();
 	}
 
-	static void managed_by_package_manager(const std::vector<std::string> &argv)
-	{
-		get_launch_settings().Set("managed_by_package_manager", true);
-	}
+	static void managed_by_package_manager(const std::vector<std::string> &argv) { get_launch_settings().Set("managed_by_package_manager", true); }
 
-	static void sandboxed(const std::vector<std::string> &argv)
-	{
-		get_launch_settings().Set("sandboxed", true);
-	}
+	static void sandboxed(const std::vector<std::string> &argv) { get_launch_settings().Set("sandboxed", true); }
 
 	static void user_data_dir(const std::vector<std::string> &argv)
 	{

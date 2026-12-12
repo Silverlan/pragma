@@ -10,7 +10,7 @@ static spdlog::logger &LOGGER = pragma::register_logger("lua");
 
 std::optional<std::pair<std::string, int32_t>> pragma::scripting::lua_core::util::parse_syntax_error_message(const std::string &msg, size_t *optOutStartMsgPos)
 {
-	if (optOutStartMsgPos)
+	if(optOutStartMsgPos)
 		*optOutStartMsgPos = std::string::npos;
 	auto &err = msg;
 	auto brSt = err.find('[');
@@ -154,7 +154,7 @@ std::string pragma::scripting::lua_core::format_error_message(lua::State *l, con
 						filename = errInfo->first;
 					auto formattedFilename = util::make_clickable_lua_script_link(filename, errInfo->second);
 					ssMsg << formattedFilename;
-					if (startMsgPos != std::string::npos)
+					if(startMsgPos != std::string::npos)
 						ssMsg << " " << formattedMsg.substr(startMsgPos);
 					else
 						ssMsg << " " << formattedMsg;
@@ -181,7 +181,7 @@ std::string pragma::scripting::lua_core::format_error_message(lua::State *l, con
 
 	std::stringstream ss;
 	util::get_lua_doc_info(ss, formattedMsg);
-	return prefixMarker +ss.str();
+	return prefixMarker + ss.str();
 }
 
 void pragma::scripting::lua_core::raise_error(lua::State *l, const std::string &msg) { Lua::Error(l, msg); }

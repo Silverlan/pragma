@@ -66,23 +66,28 @@ void BaseEnvCameraComponent::RegisterMembers(EntityComponentManager &componentMa
 }
 
 #ifdef WINDOWS_CLANG_COMPILER_FIX
-const float &baseEnvCameraComponent::DEFAULT_NEAR_Z {
+const float &baseEnvCameraComponent::DEFAULT_NEAR_Z
+{
 	static float val = 1.f;
 	return val;
 }
-const float &baseEnvCameraComponent::DEFAULT_FAR_Z {
+const float &baseEnvCameraComponent::DEFAULT_FAR_Z
+{
 	static float val = 32'768.f;
 	return val;
 }
-const float &baseEnvCameraComponent::DEFAULT_FOV {
+const float &baseEnvCameraComponent::DEFAULT_FOV
+{
 	static float val = 90.f;
 	return val;
 }
-const float &baseEnvCameraComponent::DEFAULT_VIEWMODEL_FOV {
+const float &baseEnvCameraComponent::DEFAULT_VIEWMODEL_FOV
+{
 	static float val = 70.f;
 	return val;
 }
-const float &baseEnvCameraComponent::DEFAULT_FOCAL_DISTANCE {
+const float &baseEnvCameraComponent::DEFAULT_FOCAL_DISTANCE
+{
 	static float val = 72.f;
 	return val;
 }
@@ -502,7 +507,7 @@ void BaseEnvCameraComponent::GetFrustumPoints(std::vector<Vector3> &outPoints, f
 void BaseEnvCameraComponent::GetFrustumNeighbors(math::FrustumPlane planeID, math::FrustumPlane *neighborIDs)
 {
 	static math::FrustumPlane neighbors[6][4] = {{// Left
-	                                         math::FrustumPlane::Top, math::FrustumPlane::Bottom, math::FrustumPlane::Near, math::FrustumPlane::Far},
+	                                               math::FrustumPlane::Top, math::FrustumPlane::Bottom, math::FrustumPlane::Near, math::FrustumPlane::Far},
 	  {// Right
 	    math::FrustumPlane::Top, math::FrustumPlane::Bottom, math::FrustumPlane::Near, math::FrustumPlane::Far},
 	  {// Top
@@ -519,22 +524,22 @@ void BaseEnvCameraComponent::GetFrustumNeighbors(math::FrustumPlane planeID, mat
 void BaseEnvCameraComponent::GetFrustumPlaneCornerPoints(math::FrustumPlane planeA, math::FrustumPlane planeB, math::FrustumPoint *cornerPoints)
 {
 	static math::FrustumPoint points[6][6][2] = {{// Left
-	                                         {
-	                                           // Left
-	                                           math::FrustumPoint::FarBottomLeft, math::FrustumPoint::FarBottomLeft // Invalid
-	                                         },
-	                                         {
-	                                           // Right
-	                                           math::FrustumPoint::FarBottomLeft, math::FrustumPoint::FarBottomLeft // Invalid
-	                                         },
-	                                         {// Top
-	                                           math::FrustumPoint::NearTopLeft, math::FrustumPoint::FarTopLeft},
-	                                         {// Bottom
-	                                           math::FrustumPoint::FarBottomLeft, math::FrustumPoint::NearBottomLeft},
-	                                         {// Near
-	                                           math::FrustumPoint::NearBottomLeft, math::FrustumPoint::NearTopLeft},
-	                                         {// Far
-	                                           math::FrustumPoint::FarTopLeft, math::FrustumPoint::FarBottomLeft}},
+	                                               {
+	                                                 // Left
+	                                                 math::FrustumPoint::FarBottomLeft, math::FrustumPoint::FarBottomLeft // Invalid
+	                                               },
+	                                               {
+	                                                 // Right
+	                                                 math::FrustumPoint::FarBottomLeft, math::FrustumPoint::FarBottomLeft // Invalid
+	                                               },
+	                                               {// Top
+	                                                 math::FrustumPoint::NearTopLeft, math::FrustumPoint::FarTopLeft},
+	                                               {// Bottom
+	                                                 math::FrustumPoint::FarBottomLeft, math::FrustumPoint::NearBottomLeft},
+	                                               {// Near
+	                                                 math::FrustumPoint::NearBottomLeft, math::FrustumPoint::NearTopLeft},
+	                                               {// Far
+	                                                 math::FrustumPoint::FarTopLeft, math::FrustumPoint::FarBottomLeft}},
 	  {// Right
 	    {
 	      // Left

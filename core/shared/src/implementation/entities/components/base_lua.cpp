@@ -222,7 +222,7 @@ std::optional<ComponentMemberInfo> LuaCore::get_component_member_info(lua::State
 							auto *posInfo = component.GetMemberInfo(info->transformCompositeInfo->posIdx);
 							auto *rotInfo = component.GetMemberInfo(info->transformCompositeInfo->rotIdx);
 							if(!posInfo || !rotInfo) {
-								spdlog::trace("Transform property '" +std::string {*memberInfo.GetName()} +"' points to invalid pos or rot property!");
+								spdlog::trace("Transform property '" + std::string {*memberInfo.GetName()} + "' points to invalid pos or rot property!");
 								return;
 							}
 
@@ -235,7 +235,7 @@ std::optional<ComponentMemberInfo> LuaCore::get_component_member_info(lua::State
 							if constexpr(std::is_same_v<T, udm::ScaledTransform>) {
 								auto *scaleInfo = component.GetMemberInfo(info->transformCompositeInfo->scaleIdx);
 								if(!scaleInfo) {
-									spdlog::trace("Transform property '" +std::string {*memberInfo.GetName()} +"' points to invalid scale property!");
+									spdlog::trace("Transform property '" + std::string {*memberInfo.GetName()} + "' points to invalid scale property!");
 									return;
 								}
 								auto &scale = value.GetScale();
@@ -255,7 +255,7 @@ std::optional<ComponentMemberInfo> LuaCore::get_component_member_info(lua::State
 							  auto *posInfo = component.GetMemberInfo(info->transformCompositeInfo->posIdx);
 							  auto *rotInfo = component.GetMemberInfo(info->transformCompositeInfo->rotIdx);
 							  if(!posInfo || !rotInfo) {
-								  spdlog::trace("Transform property '" +std::string {*memberInfo.GetName()} +"' points to invalid pos or rot property!");
+								  spdlog::trace("Transform property '" + std::string {*memberInfo.GetName()} + "' points to invalid pos or rot property!");
 								  return;
 							  }
 
@@ -265,7 +265,7 @@ std::optional<ComponentMemberInfo> LuaCore::get_component_member_info(lua::State
 							  if constexpr(std::is_same_v<T, udm::ScaledTransform>) {
 								  auto *scaleInfo = component.GetMemberInfo(info->transformCompositeInfo->scaleIdx);
 								  if(!scaleInfo) {
-									  spdlog::trace("Transform property '" +std::string {*memberInfo.GetName()} +"' points to invalid scale property!");
+									  spdlog::trace("Transform property '" + std::string {*memberInfo.GetName()} + "' points to invalid scale property!");
 									  return;
 								  }
 								  scaleInfo->setterFunction(*scaleInfo, component, &value.GetScale());
@@ -1561,13 +1561,11 @@ void Lua::register_base_entity_component(luabind::module_ &modEnts)
 			    return;
 		    hComponent.FlagCallbackForRemoval(hCb, callbackType, &hComponentOther);
 	    }));
-	classDef.def("FlagCallbackForRemoval",
-	  static_cast<void (*)(lua::State *, BaseLuaBaseEntityComponent &, CallbackHandle &, BaseEntityComponent::CallbackType)>(
-	    [](lua::State *l, BaseLuaBaseEntityComponent &hComponent, CallbackHandle &hCb, BaseEntityComponent::CallbackType callbackType) {
-		    if(hCb.IsValid() == false)
-			    return;
-		    hComponent.FlagCallbackForRemoval(hCb, callbackType);
-	    }));
+	classDef.def("FlagCallbackForRemoval", static_cast<void (*)(lua::State *, BaseLuaBaseEntityComponent &, CallbackHandle &, BaseEntityComponent::CallbackType)>([](lua::State *l, BaseLuaBaseEntityComponent &hComponent, CallbackHandle &hCb, BaseEntityComponent::CallbackType callbackType) {
+		if(hCb.IsValid() == false)
+			return;
+		hComponent.FlagCallbackForRemoval(hCb, callbackType);
+	}));
 	classDef.def("BindComponentInitEvent", static_cast<CallbackHandle (*)(lua::State *, BaseLuaBaseEntityComponent &, uint32_t, luabind::object)>([](lua::State *l, BaseLuaBaseEntityComponent &hComponent, uint32_t componentId, luabind::object methodNameOrFunction) {
 		return hComponent.BindInitComponentEvent(l, componentId, methodNameOrFunction);
 	}));
@@ -1575,24 +1573,23 @@ void Lua::register_base_entity_component(luabind::module_ &modEnts)
 		return hComponent.BindEvent(l, eventId, methodNameOrFunction);
 	}));
 	classDef.def("GetEntityComponent", +[](lua::State *l, BaseLuaBaseEntityComponent &hComponent, nil_type) { return; });
-	classDef.def("GetEntityComponent",
-	  static_cast<ComponentHandle<BaseEntityComponent> (*)(lua::State *, BaseLuaBaseEntityComponent &, uint32_t)>(
-	    [](lua::State *l, BaseLuaBaseEntityComponent &hComponent, uint32_t componentId) -> ComponentHandle<BaseEntityComponent> { return hComponent.GetEntity().FindComponent(componentId); }));
+	classDef.def("GetEntityComponent", static_cast<ComponentHandle<BaseEntityComponent> (*)(lua::State *, BaseLuaBaseEntityComponent &, uint32_t)>([](lua::State *l, BaseLuaBaseEntityComponent &hComponent, uint32_t componentId) -> ComponentHandle<BaseEntityComponent> {
+		return hComponent.GetEntity().FindComponent(componentId);
+	}));
 	classDef.def("GetEntityComponent",
 	  static_cast<ComponentHandle<BaseEntityComponent> (*)(lua::State *, BaseLuaBaseEntityComponent &, const std::string &)>(
 	    [](lua::State *l, BaseLuaBaseEntityComponent &hComponent, const std::string &componentName) -> ComponentHandle<BaseEntityComponent> { return hComponent.GetEntity().FindComponent(componentName); }));
+	classDef.def("AddEntityComponent", static_cast<ComponentHandle<BaseEntityComponent> (*)(lua::State *, BaseLuaBaseEntityComponent &, uint32_t)>([](lua::State *l, BaseLuaBaseEntityComponent &hComponent, uint32_t componentId) -> ComponentHandle<BaseEntityComponent> {
+		return hComponent.GetEntity().AddComponent(componentId);
+	}));
 	classDef.def("AddEntityComponent",
-	  static_cast<ComponentHandle<BaseEntityComponent> (*)(lua::State *, BaseLuaBaseEntityComponent &, uint32_t)>(
-	    [](lua::State *l, BaseLuaBaseEntityComponent &hComponent, uint32_t componentId) -> ComponentHandle<BaseEntityComponent> { return hComponent.GetEntity().AddComponent(componentId); }));
-	classDef.def("AddEntityComponent",
-	  static_cast<ComponentHandle<BaseEntityComponent> (*)(lua::State *, BaseLuaBaseEntityComponent &, uint32_t, luabind::object)>(
-	    [](lua::State *l, BaseLuaBaseEntityComponent &hComponent, uint32_t componentId, luabind::object methodNameOrFunction) -> ComponentHandle<BaseEntityComponent> {
-		    hComponent.BindInitComponentEvent(l, componentId, methodNameOrFunction);
-		    return hComponent.GetEntity().AddComponent(componentId);
-	    }));
-	classDef.def("AddEntityComponent",
-	  static_cast<ComponentHandle<BaseEntityComponent> (*)(lua::State *, BaseLuaBaseEntityComponent &, const std::string &)>(
-	    [](lua::State *l, BaseLuaBaseEntityComponent &hComponent, const std::string &name) -> ComponentHandle<BaseEntityComponent> { return hComponent.GetEntity().AddComponent(name); }));
+	  static_cast<ComponentHandle<BaseEntityComponent> (*)(lua::State *, BaseLuaBaseEntityComponent &, uint32_t, luabind::object)>([](lua::State *l, BaseLuaBaseEntityComponent &hComponent, uint32_t componentId, luabind::object methodNameOrFunction) -> ComponentHandle<BaseEntityComponent> {
+		  hComponent.BindInitComponentEvent(l, componentId, methodNameOrFunction);
+		  return hComponent.GetEntity().AddComponent(componentId);
+	  }));
+	classDef.def("AddEntityComponent", static_cast<ComponentHandle<BaseEntityComponent> (*)(lua::State *, BaseLuaBaseEntityComponent &, const std::string &)>([](lua::State *l, BaseLuaBaseEntityComponent &hComponent, const std::string &name) -> ComponentHandle<BaseEntityComponent> {
+		return hComponent.GetEntity().AddComponent(name);
+	}));
 	classDef.def("AddEntityComponent",
 	  static_cast<ComponentHandle<BaseEntityComponent> (*)(lua::State *, BaseLuaBaseEntityComponent &, const std::string &, luabind::object)>(
 	    [](lua::State *l, BaseLuaBaseEntityComponent &hComponent, const std::string &name, luabind::object methodNameOrFunction) -> ComponentHandle<BaseEntityComponent> {
@@ -1666,8 +1663,8 @@ void Lua::register_base_entity_component(luabind::module_ &modEnts)
 	modEnts[classDef];
 }
 
-BaseLuaBaseEntityComponent::MemberInfo::MemberInfo(const std::string &functionName, const std::string &memberName, size_t memberNameHash, const std::string &memberVariableName, ents::EntityMemberType type, const std::any &initialValue, MemberFlags flags,
-  const luabind::object &onChange, const std::optional<ComponentMemberInfo> &componentMemberInfo)
+BaseLuaBaseEntityComponent::MemberInfo::MemberInfo(const std::string &functionName, const std::string &memberName, size_t memberNameHash, const std::string &memberVariableName, ents::EntityMemberType type, const std::any &initialValue, MemberFlags flags, const luabind::object &onChange,
+  const std::optional<ComponentMemberInfo> &componentMemberInfo)
     : functionName(functionName), memberName(memberName), memberNameHash(memberNameHash), memberVariableName(memberVariableName), type(type), initialValue(initialValue), flags(flags), onChange(onChange), componentMemberInfo(componentMemberInfo)
 {
 }

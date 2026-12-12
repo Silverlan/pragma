@@ -229,16 +229,15 @@ void BaseAnimatedComponent::OnModelChanged(const std::shared_ptr<asset::Model> &
 		memberInfoPose.userIndex = bone.ID;
 		memberInfoPose.SetFlag(ComponentMemberFlags::HideInInterface);
 		memberInfoPose.AddTypeMetaData(coordMetaData);
-		memberInfoPose.SetGetterFunction<BaseAnimatedComponent, math::ScaledTransform,
-		  static_cast<void (*)(const ComponentMemberInfo &, BaseAnimatedComponent &, math::ScaledTransform &)>([](const ComponentMemberInfo &memberInfo, BaseAnimatedComponent &component, math::ScaledTransform &outValue) {
+		memberInfoPose
+		  .SetGetterFunction<BaseAnimatedComponent, math::ScaledTransform, static_cast<void (*)(const ComponentMemberInfo &, BaseAnimatedComponent &, math::ScaledTransform &)>([](const ComponentMemberInfo &memberInfo, BaseAnimatedComponent &component, math::ScaledTransform &outValue) {
 			  if(!component.GetBonePose(memberInfo.userIndex, outValue)) {
 				  outValue = {};
 				  return;
 			  }
 		  })>();
 		memberInfoPose.SetSetterFunction<BaseAnimatedComponent, math::ScaledTransform,
-		  static_cast<void (*)(const ComponentMemberInfo &, BaseAnimatedComponent &, const math::ScaledTransform &)>(
-		    [](const ComponentMemberInfo &memberInfo, BaseAnimatedComponent &component, const math::ScaledTransform &value) { component.SetBonePose(memberInfo.userIndex, value); })>();
+		  static_cast<void (*)(const ComponentMemberInfo &, BaseAnimatedComponent &, const math::ScaledTransform &)>([](const ComponentMemberInfo &memberInfo, BaseAnimatedComponent &component, const math::ScaledTransform &value) { component.SetBonePose(memberInfo.userIndex, value); })>();
 
 		auto memberInfoPos = ComponentMemberInfo::CreateDummy();
 		memberInfoPos.SetName("bone/" + lname + "/position");
@@ -1502,10 +1501,7 @@ void CEOnStopLayeredAnimation::PushArguments(lua::State *l)
 
 /////////////////
 
-CEOnBlendAnimation::CEOnBlendAnimation(BaseAnimatedComponent::AnimationSlotInfo &slotInfo, Activity activity, std::vector<math::Transform> &bonePoses, std::vector<Vector3> *boneScales)
-    : slotInfo {slotInfo}, activity {activity}, bonePoses {bonePoses}, boneScales {boneScales}
-{
-}
+CEOnBlendAnimation::CEOnBlendAnimation(BaseAnimatedComponent::AnimationSlotInfo &slotInfo, Activity activity, std::vector<math::Transform> &bonePoses, std::vector<Vector3> *boneScales) : slotInfo {slotInfo}, activity {activity}, bonePoses {bonePoses}, boneScales {boneScales} {}
 void CEOnBlendAnimation::PushArguments(lua::State *l)
 {
 	Lua::PushInt(l, slotInfo.animation);

@@ -294,9 +294,9 @@ void pragma::CGame::RegisterLua()
 	    {"RENDER_FLAG_HDR_BIT", math::to_integral(rendering::RenderFlags::HDR)},
 	    {"RENDER_FLAG_PARTICLE_DEPTH_BIT", math::to_integral(rendering::RenderFlags::ParticleDepth)},
 
-	  	{"RENDER_LAYER_DEFAULT", math::to_integral(rendering::StandardLayer::Default)},
-	  	{"RENDER_LAYER_HELPER", math::to_integral(rendering::StandardLayer::Helper)},
-	  	{"RENDER_LAYER_GIZMO", math::to_integral(rendering::StandardLayer::Gizmo)},
+	    {"RENDER_LAYER_DEFAULT", math::to_integral(rendering::StandardLayer::Default)},
+	    {"RENDER_LAYER_HELPER", math::to_integral(rendering::StandardLayer::Helper)},
+	    {"RENDER_LAYER_GIZMO", math::to_integral(rendering::StandardLayer::Gizmo)},
 
 	    {"ASSET_LOAD_FLAG_NONE", math::to_integral(util::AssetLoadFlags::None)},
 	    {"ASSET_LOAD_FLAG_DONT_CACHE", math::to_integral(util::AssetLoadFlags::DontCache)},

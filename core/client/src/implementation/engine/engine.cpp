@@ -688,7 +688,7 @@ bool pragma::CEngine::ShowSplashScreen()
 	auto *mat = static_cast<material::CMaterial *>(cl->LoadMaterial(*splashscreen));
 	if(!mat) {
 		spdlog::error("Failed to load splash screen material '{}'!", *splashscreen);
-		mat = static_cast<material::CMaterial*>(cl->GetMaterialManager().GetErrorMaterial());
+		mat = static_cast<material::CMaterial *>(cl->GetMaterialManager().GetErrorMaterial());
 	}
 	if(!mat) {
 		spdlog::error("Failed to load splash screen material!");
@@ -1128,12 +1128,8 @@ bool pragma::CEngine::Initialize(int argc, char *argv[])
 	auto &fontSet = GetDefaultFontSet();
 	auto &gui = gui::WGUI::Open(GetRenderContext(), matManager);
 	static spdlog::logger &GUI_LOGGER = pragma::register_logger("gui");
-	gui.SetLogHandler([](std::string_view msg, util::LogSeverity severity) {
-		GUI_LOGGER.log(static_cast<spdlog::level::level_enum>(logging::severity_to_spdlog_level(severity)), msg);
-	});
-	gui.SetDefaultSkinFactory([]() -> gui::ConfigSkin* {
-		return new gui::ConfigSkinWithLua{};
-	});
+	gui.SetLogHandler([](std::string_view msg, util::LogSeverity severity) { GUI_LOGGER.log(static_cast<spdlog::level::level_enum>(logging::severity_to_spdlog_level(severity)), msg); });
+	gui.SetDefaultSkinFactory([]() -> gui::ConfigSkin * { return new gui::ConfigSkinWithLua {}; });
 
 	RegisterUiElementTypes();
 	gui.SetLocaleResolver([](const std::string &key, const std::vector<string::Utf8String> &args) -> string::Utf8String {
@@ -1208,8 +1204,7 @@ bool pragma::CEngine::Initialize(int argc, char *argv[])
 		RunConsoleCommand(cmd, args);
 	});
 
-	if (auto *skin = gui.LoadSkin("pragma"); !skin)
-	{
+	if(auto *skin = gui.LoadSkin("pragma"); !skin) {
 		criticalFailure(std::format("Failed to load GUI theme 'pragma'!"));
 		return false;
 	}
@@ -1366,14 +1361,15 @@ bool pragma::CEngine::Initialize(int argc, char *argv[])
 	return true;
 }
 
-luabind::object pragma::CEngine::CreateGuiElementLuaObject(lua::State *l, gui::types::WIBase &el) const {
+luabind::object pragma::CEngine::CreateGuiElementLuaObject(lua::State *l, gui::types::WIBase &el) const
+{
 	auto it = m_guiLuaObjectFactories.find(std::type_index(typeid(el)));
-	if (it == m_guiLuaObjectFactories.end()) {
+	if(it == m_guiLuaObjectFactories.end()) {
 		//throw std::runtime_error{std::format("Attempted to create lua object for unknown GUI type {}. Was it registered with the Engine?", typeid(el).name())};
 		return LuaCore::raw_object_to_luabind_object(l, util::weak_shared_handle_cast<gui::types::WIBase, gui::types::WIBase>(el.GetHandle()));
 	}
 	auto *factory = it->second;
-	return factory(l,el);
+	return factory(l, el);
 }
 
 void pragma::CEngine::RegisterUiElementTypes()
@@ -2147,9 +2143,10 @@ void pragma::CEngine::DrawScene(std::shared_ptr<prosper::RenderTarget> *rt)
 }
 
 uint32_t pragma::CEngine::GetPerformanceTimerIndex(uint32_t swapchainIdx, GPUTimer timer) const { return swapchainIdx * math::to_integral(GPUTimer::Count) + math::to_integral(timer); }
-uint32_t pragma::CEngine::GetPerformanceTimerIndex(GPUTimer timer) const {
+uint32_t pragma::CEngine::GetPerformanceTimerIndex(GPUTimer timer) const
+{
 	auto idx = GetRenderContext().GetLastAcquiredPrimaryWindowSwapchainImageIndex();
-	if (!idx)
+	if(!idx)
 		throw std::runtime_error {"No current acquired swapchain image!"};
 	return GetPerformanceTimerIndex(*idx, timer);
 }

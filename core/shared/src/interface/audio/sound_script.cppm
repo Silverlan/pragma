@@ -16,7 +16,7 @@ export namespace pragma {
 }
 export namespace pragma::audio {
 	class DLLNETWORK ALSoundScript : virtual public ALSound, virtual public ALSoundBase {
-	protected:
+	  protected:
 		std::vector<SSEBase *> m_events;
 		std::vector<SSESound *> m_sounds;
 		NetworkState *m_networkState;
@@ -25,10 +25,10 @@ export namespace pragma::audio {
 		std::unordered_map<unsigned int, Vector3> m_positions;
 		bool m_bStream = false;
 		virtual std::shared_ptr<ALSound> CreateSound(const std::string &name, ALChannel channel, ALCreateFlags createFlags);
-	protected:
+	  protected:
 		bool HandleEvents(SoundScriptEvent *ev, float eventOffset, float lastOffset, float newOffset);
 		void InitializeEvent(SoundScriptEvent *ev);
-	public:
+	  public:
 		ALSoundScript(NetworkState *nw, unsigned int idx, SoundScript *script, NetworkState *state, bool bStream);
 		virtual ~ALSoundScript() override;
 		virtual void Initialize() override;

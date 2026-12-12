@@ -186,8 +186,7 @@ export {
 		constexpr bool is_valid_component_property_type(ents::EntityMemberType type)
 		{
 			static_assert(math::to_integral(ents::EntityMemberType::VersionIndex) == 0);
-			return is_valid_component_property_type(static_cast<udm::Type>(type)) || type == ents::EntityMemberType::Entity || type == ents::EntityMemberType::MultiEntity || type == ents::EntityMemberType::ComponentProperty
-			  || type == ents::EntityMemberType::Element;
+			return is_valid_component_property_type(static_cast<udm::Type>(type)) || type == ents::EntityMemberType::Entity || type == ents::EntityMemberType::MultiEntity || type == ents::EntityMemberType::ComponentProperty || type == ents::EntityMemberType::Element;
 		}
 		template<typename T>
 		concept is_animatable_type_v = is_animatable_type(udm::type_to_enum<T>());

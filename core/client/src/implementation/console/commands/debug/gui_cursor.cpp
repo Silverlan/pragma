@@ -18,6 +18,28 @@ namespace pragma::debug {
 
 		ss << "Class: " << el.GetClass() << "\nName: " << el.GetName() << "\nIndex: " << el.GetIndex() << "\nSize: (" << size.x << "," << size.y << ")"
 		   << "\nPos: (" << pos.x << "," << pos.y << ")";
+
+		if(el.HasAnchor()) {
+			float left, top, right, bottom;
+			if(el.GetAnchor(left, top, right, bottom)) {
+				ss << "\nAnchor: (" << left << "," << top << "," << right << "," << bottom << ")";
+				ss << "\nAnchor Edges: ";
+				auto addPipe = false;
+				constexpr auto n = math::to_integral(gui::Anchor::Edge::Count);
+				for(auto i = 0; i < n; ++i) {
+					auto edge = static_cast<gui::Anchor::Edge>(i);
+					if(!el.IsAnchorEdgeEnabled(edge))
+						continue;
+					if(addPipe) {
+						ss << " | ";
+						addPipe = false;
+					}
+					ss << magic_enum::enum_name(edge);
+					addPipe = true;
+				}
+			}
+		}
+
 		if(auto &styleClasses = el.GetStyleClasses(); !styleClasses.empty()) {
 			std::vector<std::string> strings;
 			strings.reserve(styleClasses.size());

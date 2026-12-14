@@ -1044,13 +1044,16 @@ void Lua::WITextEntry::register_class(luabind::class_<pragma::gui::types::WIText
 
 void Lua::WINumericEntry::register_class(luabind::class_<pragma::gui::types::WINumericEntry, luabind::bases<pragma::gui::types::WITextEntry, pragma::gui::types::WIBase>> &classDef)
 {
-	classDef.def("SetMinValue", static_cast<void (pragma::gui::types::WINumericEntry::*)(int32_t)>(&pragma::gui::types::WINumericEntry::SetMinValue), luabind::return_self {});
-	classDef.def("SetMinValue", static_cast<void (pragma::gui::types::WINumericEntry::*)()>(&pragma::gui::types::WINumericEntry::SetMinValue), luabind::return_self {});
-	classDef.def("SetMaxValue", static_cast<void (pragma::gui::types::WINumericEntry::*)(int32_t)>(&pragma::gui::types::WINumericEntry::SetMaxValue), luabind::return_self {});
-	classDef.def("SetMaxValue", static_cast<void (pragma::gui::types::WINumericEntry::*)()>(&pragma::gui::types::WINumericEntry::SetMaxValue), luabind::return_self {});
+	classDef.def("SetMinValue", &pragma::gui::types::WINumericEntry::SetMinValue, luabind::return_self {});
+	classDef.def("SetMaxValue", &pragma::gui::types::WINumericEntry::SetMaxValue, luabind::return_self {});
 	classDef.def("SetRange", &pragma::gui::types::WINumericEntry::SetRange, luabind::return_self {});
 	classDef.def("GetMinValue", &pragma::gui::types::WINumericEntry::GetMinValue);
 	classDef.def("GetMaxValue", &pragma::gui::types::WINumericEntry::GetMaxValue);
+	classDef.def("SetIntegerOnly", &pragma::gui::types::WINumericEntry::SetIntegerOnly, luabind::return_self {});
+	classDef.def("GetValue", &pragma::gui::types::WINumericEntry::GetValue);
+	classDef.def("SetValue", &pragma::gui::types::WINumericEntry::SetValue, luabind::return_self {});
+	classDef.def("SetConstraints", &pragma::gui::types::WINumericEntry::SetConstraints, luabind::return_self {});
+	classDef.def("GetConstraints", &pragma::gui::types::WINumericEntry::GetConstraints);
 	classDef.def("SetStepArrowsEnabled", &pragma::gui::types::WINumericEntry::SetStepArrowsEnabled, luabind::return_self {});
 }
 

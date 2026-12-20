@@ -100,9 +100,19 @@ class GUIDebugCursorManager {
 	std::unordered_set<pragma::gui::types::WIBase *> m_ignoreList;
 };
 
-GUIDebugCursorManager::GUIDebugCursorManager() {}
+GUIDebugCursorManager::GUIDebugCursorManager()
+{
+	// Disable hover effects to make inspecting easier
+	pragma::gui::WGUI::GetInstance().SetHoverCheckEnabled(false);
+	pragma::gui::WGUI::GetInstance().SetCursorMoveCheckEnabled(false);
+}
 
-GUIDebugCursorManager::~GUIDebugCursorManager() { Clear(); }
+GUIDebugCursorManager::~GUIDebugCursorManager()
+{
+	pragma::gui::WGUI::GetInstance().SetHoverCheckEnabled(true);
+	pragma::gui::WGUI::GetInstance().SetCursorMoveCheckEnabled(true);
+	Clear();
+}
 
 void GUIDebugCursorManager::Clear()
 {

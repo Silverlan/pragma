@@ -13,6 +13,63 @@ import :client_state;
 
 static auto cvDebugGuiStyleLua = pragma::console::get_client_con_var("debug_gui_style_lua");
 
+namespace pragma::debug {
+	std::string get_element_info(pragma::gui::types::WIBase &el);
+	gui::types::WIBase *find_gui_element(std::vector<std::string> &argv);
+}
+
+static void debug_print_style(pragma::gui::types::WIBase &el, const pragma::gui::Style &style)
+{
+	auto print_style = [](this auto &self, const auto &s, int indent, std::ostream &os) -> void {
+		std::string ind(indent * 4, ' ');
+		std::string child_ind((indent + 1) * 4, ' ');
+
+		for(const auto &[name, prop] : s.GetProperties()) {
+			auto propStr = prop.DumpToString();
+			os << ind << name << ": " << propStr << "\n";
+		}
+
+		if(!s.descendants.empty()) {
+			os << ind << "descendants: {\n";
+			for(const auto &[name, child] : s.descendants) {
+				os << child_ind << name << ": {\n";
+				self(child, indent + 2, os);
+				os << child_ind << "}\n";
+			}
+			os << ind << "}\n";
+		}
+
+		if(!s.decorators.empty()) {
+			os << ind << "decorators: {\n";
+			for(const auto &[name, decorator] : s.decorators) {
+				os << child_ind << name << ": {\n";
+				self(decorator, indent + 2, os);
+				os << child_ind << "}\n";
+			}
+			os << ind << "}\n";
+		}
+	};
+
+	std::stringstream ss;
+	ss << "Computed Style for element \n" << pragma::debug::get_element_info(el) << "\n";
+	ss << "Style classes:\n";
+	auto className = el.GetClass();
+	ss << className << "\n";
+	for(auto &styleClass : el.GetStyleClasses())
+		ss << "." << styleClass << "\n";
+
+	auto &name = el.GetName();
+	if(!name.empty())
+		ss << "#" << name << "\n";
+
+	ss << "\nComputed:\n";
+	ss << "{\n";
+	print_style(style, 1, ss);
+	ss << "}\n";
+
+	Con::COUT << ss.str() << Con::endl;
+}
+
 pragma::gui::ConfigSkinWithLua::ConfigSkinWithLua() : ConfigSkin {} {}
 
 void pragma::gui::ConfigSkinWithLua::ApplyStyle(types::WIBase &el, Style &style, bool partial) const
@@ -130,74 +187,6 @@ void pragma::gui::ConfigSkinWithLua::ApplyStyleLua(types::WIBase &el, Style &sty
 #endif
 }
 
-namespace pragma::debug {
-	std::string get_element_info(pragma::gui::types::WIBase &el);
-	gui::types::WIBase *find_gui_element(std::vector<std::string> &argv);
-}
-
-static void debug_print_style(pragma::gui::types::WIBase &el)
-{
-	auto *skin = dynamic_cast<pragma::gui::ConfigSkin *>(el.GetSkin());
-	if(!skin) {
-		Con::CWAR << "Element has no valid skin." << Con::endl;
-		return;
-	}
-	auto style = skin->ComputeStyle(el);
-	if(!style) {
-		Con::CWAR << "Failed to compute style for element!" << Con::endl;
-		return;
-	}
-
-	auto print_style = [](this auto &self, const auto &s, int indent, std::ostream &os) -> void {
-		std::string ind(indent * 4, ' ');
-		std::string child_ind((indent + 1) * 4, ' ');
-
-		for(const auto &[name, prop] : s.GetProperties()) {
-			auto propStr = prop.DumpToString();
-			os << ind << name << ": " << propStr << "\n";
-		}
-
-		if(!s.descendants.empty()) {
-			os << ind << "descendants: {\n";
-			for(const auto &[name, child] : s.descendants) {
-				os << child_ind << name << ": {\n";
-				self(child, indent + 2, os);
-				os << child_ind << "}\n";
-			}
-			os << ind << "}\n";
-		}
-
-		if(!s.decorators.empty()) {
-			os << ind << "decorators: {\n";
-			for(const auto &[name, decorator] : s.decorators) {
-				os << child_ind << name << ": {\n";
-				self(decorator, indent + 2, os);
-				os << child_ind << "}\n";
-			}
-			os << ind << "}\n";
-		}
-	};
-
-	std::stringstream ss;
-	ss << "Computed Style for element \n" << pragma::debug::get_element_info(el) << "\n";
-	ss << "Style classes:\n";
-	auto className = el.GetClass();
-	ss << className << "\n";
-	for(auto &styleClass : el.GetStyleClasses())
-		ss << "." << styleClass << "\n";
-
-	auto &name = el.GetName();
-	if(!name.empty())
-		ss << "#" << name << "\n";
-
-	ss << "\nComputed:\n";
-	ss << "{\n";
-	print_style(*style, 1, ss);
-	ss << "}\n";
-
-	Con::COUT << ss.str() << Con::endl;
-}
-
 static void debug_gui_style(pragma::NetworkState *state, pragma::BasePlayerComponent *pl, std::vector<std::string> &argv);
 static void debug_gui_undefined_style_classes(pragma::NetworkState *state, pragma::BasePlayerComponent *pl, std::vector<std::string> &argv);
 
@@ -214,7 +203,17 @@ static void debug_gui_style(pragma::NetworkState *state, pragma::BasePlayerCompo
 	auto *el = pragma::debug::find_gui_element(argv);
 	if(!el)
 		return;
-	debug_print_style(*el);
+	auto *skin = dynamic_cast<pragma::gui::ConfigSkin *>(el->GetSkin());
+	if(!skin) {
+		Con::CWAR << "Element has no valid skin." << Con::endl;
+		return;
+	}
+	auto style = skin->ComputeStyle(*el);
+	if(!style) {
+		Con::CWAR << "Failed to compute style for element!" << Con::endl;
+		return;
+	}
+	debug_print_style(*el, *style);
 }
 
 static void debug_gui_undefined_style_classes(pragma::NetworkState *state, pragma::BasePlayerComponent *pl, std::vector<std::string> &argv)

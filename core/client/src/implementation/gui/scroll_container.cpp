@@ -37,21 +37,8 @@ void pragma::gui::types::WIScrollContainer::SizeToContents(bool x, bool y, Chang
 		SetHeight(sz.y, false, changeSource);
 }
 
-int pragma::gui::types::WIScrollContainer::GetContentWidth()
-{
-	auto w = GetWidth();
-	if(m_hScrollBarV.IsValid() && m_hScrollBarV->IsVisible())
-		w -= m_hScrollBarV->GetWidth();
-	return w;
-}
-
-int pragma::gui::types::WIScrollContainer::GetContentHeight()
-{
-	auto h = GetHeight();
-	if(m_hScrollBarH.IsValid() && m_hScrollBarH->IsVisible())
-		h -= m_hScrollBarH->GetHeight();
-	return h;
-}
+int pragma::gui::types::WIScrollContainer::GetContentWidth() { return GetWidth() - GetScrollBarWidthV(); }
+int pragma::gui::types::WIScrollContainer::GetContentHeight() { return GetHeight() - GetScrollBarHeightH(); }
 
 Vector2i pragma::gui::types::WIScrollContainer::GetContentSize()
 {
@@ -122,13 +109,13 @@ void pragma::gui::types::WIScrollContainer::UpdateFixedSizeStyles()
 
 int pragma::gui::types::WIScrollContainer::GetScrollBarWidthV()
 {
-	if(!m_hScrollBarV.IsValid() || !m_hScrollBarV->IsVisible())
+	if(IsScrollBarOverlay() || !m_hScrollBarV.IsValid() || !m_hScrollBarV->IsVisible())
 		return 0;
 	return m_hScrollBarV->GetWidth();
 }
 int pragma::gui::types::WIScrollContainer::GetScrollBarHeightH()
 {
-	if(!m_hScrollBarH.IsValid() || !m_hScrollBarH->IsVisible())
+	if(IsScrollBarOverlay() || !m_hScrollBarH.IsValid() || !m_hScrollBarH->IsVisible())
 		return 0;
 	return m_hScrollBarH->GetHeight();
 }
@@ -156,8 +143,13 @@ void pragma::gui::types::WIScrollContainer::Initialize()
 
 	auto vcontents = GetSystem().CreateVBox(this);
 	vcontents->AddStyleClass("scroll-container__outer-flexbox");
+	m_hOuterFlexBox = vcontents->GetHandle();
 	auto hcontents = GetSystem().CreateHBox(vcontents);
 	hcontents->AddStyleClass("scroll-container__inner-flexbox");
+	m_hInnerFlexBox = hcontents->GetHandle();
+
+	m_hOverlay = CreateChild<WIBase>();
+	m_hOverlay->AddStyleClass("scroll-container__overlay");
 
 	m_contentsWindow = hcontents->CreateChild<WIBase>();
 	WIBase *pWrapper = m_contentsWindow.get();
@@ -208,6 +200,34 @@ void pragma::gui::types::WIScrollContainer::Initialize()
 	});
 	m_contentsWindow->AddCallback("OnSizeChanged", scheduleUpdate);
 	m_contentsWrapper->AddCallback("OnSizeChanged", scheduleUpdate);
+
+	ApplyScrollBarMode();
+}
+void pragma::gui::types::WIScrollContainer::SetScrollBarMode(ScrollBarMode mode)
+{
+	if(mode == m_scrollBarMode)
+		return;
+	m_scrollBarMode = mode;
+	ApplyScrollBarMode();
+}
+void pragma::gui::types::WIScrollContainer::SetScrollBarAutoHide(bool autoHide)
+{
+	m_autoHide = autoHide;
+	ScheduleUpdate();
+}
+void pragma::gui::types::WIScrollContainer::ApplyScrollBarMode()
+{
+	auto *barV = GetVerticalScrollBar();
+	auto *barH = GetHorizontalScrollBar();
+	if(!barV || !barH)
+		return;
+	auto overlay = IsScrollBarOverlay();
+	barV->SetOverlay(overlay);
+	barH->SetOverlay(overlay);
+	barV->SetParent(overlay ? m_hOverlay.get() : m_hInnerFlexBox.get());
+	barH->SetParent(overlay ? m_hOverlay.get() : m_hOuterFlexBox.get());
+	UpdateScrollBarReveal();
+	ScheduleUpdate();
 }
 void pragma::gui::types::WIScrollContainer::UpdateScrollBars(const Vector2i &content)
 {
@@ -218,26 +238,32 @@ void pragma::gui::types::WIScrollContainer::UpdateScrollBars(const Vector2i &con
 	auto size = GetSize();
 	auto thicknessV = barV->GetWidth();
 	auto thicknessH = barH->GetHeight();
+	auto overlay = IsScrollBarOverlay();
+	// Overlay bars float above content (i.e. don't need actual space)
+	auto reservedV = overlay ? 0 : thicknessV;
+	auto reservedH = overlay ? 0 : thicknessH;
 	auto fixedW = IsContentsWidthFixed();
 	auto fixedH = IsContentsHeightFixed();
 
 	auto needH = false, needV = false;
 	for(auto i = 0; i < 2; ++i) {
-		needH = !fixedW && content.x > size.x - (needV ? thicknessV : 0);
-		needV = !fixedH && content.y > size.y - (needH ? thicknessH : 0);
+		needH = !fixedW && content.x > size.x - (needV ? reservedV : 0);
+		needV = !fixedH && content.y > size.y - (needH ? reservedH : 0);
 	}
 
-	auto showH = needH && !barH->IsSelfVisible();
-	auto showV = needV && !barV->IsSelfVisible();
 	barH->SetVisible(needH);
 	barV->SetVisible(needV);
+	if(overlay)
+		UpdateOverlayLayout(size, needH, needV);
 
-	Vector2i viewport {size.x - (needV ? thicknessV : 0), size.y - (needH ? thicknessH : 0)};
+	Vector2i viewport {size.x - (needV ? reservedV : 0), size.y - (needH ? reservedH : 0)};
 	auto contentW = fixedW ? viewport.x : content.x;
 	auto contentH = fixedH ? viewport.y : content.y;
 
 	barH->SetScrollAmount(m_scrollAmountX);
 	barH->SetUp(viewport.x, contentW);
+	auto showH = needH && !barH->IsSelfVisible();
+	auto showV = needV && !barV->IsSelfVisible();
 	if(showH || !needH)
 		barH->SetScrollOffset(0);
 
@@ -248,6 +274,61 @@ void pragma::gui::types::WIScrollContainer::UpdateScrollBars(const Vector2i &con
 		barV->SetScrollOffset(0);
 	if(needV && atBottom && ShouldAutoStickToBottom())
 		ScrollToBottom();
+
+	if(overlay && m_autoHide && (needH || needV))
+		EnableThinking();
+	else
+		DisableThinking();
+	UpdateScrollBarReveal();
+}
+void pragma::gui::types::WIScrollContainer::UpdateOverlayLayout(const Vector2i &size, bool needH, bool needV)
+{
+	auto *barV = GetVerticalScrollBar();
+	auto *barH = GetHorizontalScrollBar();
+	auto tV = barV->GetWidth();
+	auto tH = barH->GetHeight();
+	barV->SetPos(size.x - tV, 0);
+	barV->SetHeight(size.y - (needH ? tH : 0));
+	barH->SetPos(0, size.y - tH);
+	barH->SetWidth(size.x - (needV ? tV : 0));
+}
+
+bool pragma::gui::types::WIScrollContainer::IsCursorOverContainer()
+{
+	int x, y;
+	WGUI::GetInstance().GetMousePos(x, y);
+	auto pos = GetAbsolutePos();
+	auto size = GetSize();
+	return x >= pos.x && y >= pos.y && x < pos.x + size.x && y < pos.y + size.y;
+}
+
+void pragma::gui::types::WIScrollContainer::UpdateScrollBarReveal()
+{
+	auto *barV = GetVerticalScrollBar();
+	auto *barH = GetHorizontalScrollBar();
+	if(!barV || !barH)
+		return;
+	auto reveal = true;
+	if(IsScrollBarOverlay() && m_autoHide) {
+		auto now = std::chrono::steady_clock::now();
+		if(IsCursorOverContainer() || barV->IsDragging() || barH->IsDragging())
+			m_lastScrollActivity = now;
+		reveal = (now - m_lastScrollActivity) < m_autoHideDelay;
+	}
+	barV->SetRevealed(reveal);
+	barH->SetRevealed(reveal);
+}
+
+void pragma::gui::types::WIScrollContainer::RevealScrollBars()
+{
+	m_lastScrollActivity = std::chrono::steady_clock::now();
+	UpdateScrollBarReveal();
+}
+
+void pragma::gui::types::WIScrollContainer::Think(const std::shared_ptr<prosper::IPrimaryCommandBuffer> &drawCmd)
+{
+	WIBase::Think(drawCmd);
+	UpdateScrollBarReveal();
 }
 pragma::util::EventReply pragma::gui::types::WIScrollContainer::ScrollCallback(Vector2 offset, bool offsetAsPixels)
 {

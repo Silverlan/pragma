@@ -12,7 +12,7 @@ namespace pragma::gui {
 		ConfigSkinWithLua();
 		using ConfigSkin::Load;
 	  protected:
-		void ApplyStyle(types::WIBase &el, Style &style) const override;
+		void ApplyStyle(types::WIBase &el, Style &style, bool partial = false) const override;
 		void Initialize(StyleProperty &rootStyle, const udm::PropertyWrapper &data) override;
 	  private:
 		void ApplyStyleLua(types::WIBase &el, Style &style) const;

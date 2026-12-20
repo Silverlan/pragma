@@ -15,7 +15,7 @@ static auto cvDebugGuiStyleLua = pragma::console::get_client_con_var("debug_gui_
 
 pragma::gui::ConfigSkinWithLua::ConfigSkinWithLua() : ConfigSkin {} {}
 
-void pragma::gui::ConfigSkinWithLua::ApplyStyle(types::WIBase &el, Style &style) const
+void pragma::gui::ConfigSkinWithLua::ApplyStyle(types::WIBase &el, Style &style, bool partial) const
 {
 	auto debugMode = cvDebugGuiStyleLua->GetInt();
 	if(debugMode != 2) {
@@ -29,7 +29,11 @@ void pragma::gui::ConfigSkinWithLua::ApplyStyle(types::WIBase &el, Style &style)
 			string::replace(msg, "{self}", elStr.str());
 			Con::COUT << "GUI element debug print: " << msg << Con::endl;
 		}
-		ConfigSkin::ApplyStyle(el, style);
+		if(auto debugPrintStyle = style.GetPropertyValue<udm::String>("debugPrintStyle"); debugPrintStyle) {
+			if(*debugPrintStyle == "*" || el.GetName() == *debugPrintStyle)
+				debug_print_style(el, style);
+		}
+		ConfigSkin::ApplyStyle(el, style, partial);
 
 		constexpr std::string_view soundCacheKey = "lastSkinSound";
 		if(auto sound = style.GetPropertyValue<udm::String>("sound"); sound) {

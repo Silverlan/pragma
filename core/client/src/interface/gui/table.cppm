@@ -10,10 +10,12 @@ export namespace pragma::gui::types {
 	class DLLCLIENT WITableCell : public WIContainer {
 	  public:
 		WITableCell();
-		virtual ~WITableCell() override;
-		virtual void Initialize() override;
-		virtual void OnChildAdded(WIBase *child) override;
-		virtual void DoUpdate() override;
+		~WITableCell() override;
+		void Initialize() override;
+		void OnChildAdded(WIBase *child) override;
+		void DoUpdate() override;
+		void ApplyStyle(Style &style) override;
+		void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
 		WIBase *GetFirstElement();
 		// Not yet implemented
 		void SetRowSpan(int32_t span);
@@ -21,10 +23,15 @@ export namespace pragma::gui::types {
 		int32_t GetRowSpan() const;
 		int32_t GetColSpan() const;
 		void SetRow(WITableRow *row);
+		// The table owns the size of rows, the row owns the size of cells
+		void SizeToContents(bool x = true, bool y = true, ChangeSource changeSource = ChangeSource::User) override {}
 	  private:
 		std::pair<int32_t, int32_t> m_span;
 		WIHandle m_row;
 		WITableRow *GetRow();
+		int32_t m_paddingX = 0;
+		int32_t m_spacing = 0;
+		bool m_alignRight = false;
 	};
 
 	class DLLCLIENT WITable : public WIContainer {
@@ -34,8 +41,8 @@ export namespace pragma::gui::types {
 		enum class SelectableMode : uint8_t { None = 0u, Single, Multi };
 
 		WITable();
-		virtual ~WITable() override;
-		virtual void Initialize() override;
+		~WITable() override;
+		void Initialize() override;
 		void SetColumnWidth(unsigned int col, int width);
 		virtual WITableRow *AddRow();
 		WITableRow *AddHeaderRow();
@@ -59,7 +66,7 @@ export namespace pragma::gui::types {
 		WITableRow *GetRow(unsigned int id) const;
 		const std::vector<WIHandle> &GetSelectedRows() const;
 		WIHandle GetFirstSelectedRow() const;
-		virtual void SizeToContents(bool x = true, bool y = true, ChangeSource changeSource = ChangeSource::User) override;
+		void SizeToContents(bool x = true, bool y = true, ChangeSource changeSource = ChangeSource::User) override;
 	  protected:
 		struct SortData {
 			SortData(WITable *t, bool bAsc, unsigned int col);
@@ -84,10 +91,10 @@ export namespace pragma::gui::types {
 		void UpdateTableBounds();
 		void OnRowSelected(WITableRow *row);
 		std::vector<WIHandle> m_selectedRows;
-		virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
+		void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
 		static bool SortRows(bool bAsc, unsigned int col, const WIHandle &a, const WIHandle &b);
 		void Sort(bool bAsc, unsigned int col = 0);
-		virtual void DoUpdate() override;
+		void DoUpdate() override;
 		WITableRow *GetHeaderRow();
 		void InitializeRow(WITableRow *row, bool bHeader = false);
 		void OnRowCellCreated(WITableCell *cell);
@@ -95,7 +102,7 @@ export namespace pragma::gui::types {
 		static void OnScrollOffsetChanged(unsigned int offset, void *userData);
 		virtual void UpdateHeaderRow(WITableRow *pRow);
 		virtual float UpdateRows(float yOffset);
-		virtual void OnChildAdded(WIBase *child) override;
+		void OnChildAdded(WIBase *child) override;
 		void UpdateCell(const WITableCell &cell);
 		template<class TRow>
 		TRow *AddRow()
@@ -115,23 +122,24 @@ export namespace pragma::gui::types {
 		friend void WITableCell::SetColSpan(int32_t span);
 	};
 
-	class WITableCell;
 	class DLLCLIENT WITableRow : public WIContainer {
 	  public:
 		WITableRow();
-		virtual ~WITableRow() override;
-		virtual void Initialize() override;
-		virtual void OnChildAdded(WIBase *child) override;
+		~WITableRow() override;
+		void Initialize() override;
+		void OnChildAdded(WIBase *child) override;
 		void SetCellWidth(unsigned int col, int width);
 		WIHandle SetValue(unsigned int col, std::string val);
 		std::string GetValue(uint32_t col) const;
 		bool GetValue(uint32_t col, std::string &val) const;
 		WITableCell *InsertElement(unsigned int col, WIBase *el);
 		WITableCell *InsertElement(unsigned int col, WIHandle hElement);
-		virtual util::EventReply MouseCallback(platform::MouseButton button, platform::KeyState state, platform::Modifier mods) override;
+		util::EventReply MouseCallback(platform::MouseButton button, platform::KeyState state, platform::Modifier mods) override;
 		void Select();
 		void Deselect();
 		bool IsSelected();
+		void DoUpdate() override;
+		void LayoutCells();
 		// Clears the cell, but does NOT remove the cell GUI element!
 		void DetachCell(uint32_t colId);
 		void AttachCell(uint32_t colid, const WITableCell &cell);
@@ -149,6 +157,8 @@ export namespace pragma::gui::types {
 		friend void WITable::UpdateCell(const WITableCell &cell);
 		friend void WITableCell::SetRowSpan(int32_t span);
 		friend void WITableCell::SetColSpan(int32_t span);
-		virtual void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
+		// The table owns the size of rows, the row owns the size of cells
+		void SizeToContents(bool x = true, bool y = true, ChangeSource changeSource = ChangeSource::User) override {}
+		void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
 	};
 };

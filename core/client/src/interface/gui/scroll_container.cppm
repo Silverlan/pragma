@@ -10,14 +10,15 @@ export module pragma.client:gui.scroll_container;
 export import pragma.gui;
 
 export namespace pragma::gui::types {
+	enum class ScrollBarMode : uint8_t { Inline, Overlay };
 	class DLLCLIENT WIScrollContainer : public WIBase {
 	  public:
 		enum class StateFlags : uint8_t { None = 0u, AutoStickToBottom = 1u, ContentsWidthFixed = AutoStickToBottom << 1u, ContentsHeightFixed = ContentsWidthFixed << 1u };
 		WIScrollContainer();
-		virtual ~WIScrollContainer() override;
-		virtual void Initialize() override;
-		virtual util::EventReply ScrollCallback(Vector2 offset, bool offsetAsPixels = false) override;
-		virtual void SizeToContents(bool x = true, bool y = true, ChangeSource changeSource = ChangeSource::User) override;
+		~WIScrollContainer() override;
+		void Initialize() override;
+		util::EventReply ScrollCallback(Vector2 offset, bool offsetAsPixels = false) override;
+		void SizeToContents(bool x = true, bool y = true, ChangeSource changeSource = ChangeSource::User) override;
 		WIScrollBar *GetHorizontalScrollBar();
 		WIScrollBar *GetVerticalScrollBar();
 		int GetScrollBarWidthV();
@@ -42,10 +43,18 @@ export namespace pragma::gui::types {
 		void SetContentsHeightFixed(bool fixed);
 		bool IsContentsWidthFixed() const;
 		bool IsContentsHeightFixed() const;
+
+		void SetScrollBarMode(ScrollBarMode mode);
+		ScrollBarMode GetScrollBarMode() const { return m_scrollBarMode; }
+		bool IsScrollBarOverlay() const { return m_scrollBarMode == ScrollBarMode::Overlay; }
+		void SetScrollBarAutoHide(bool autoHide);
+		void RevealScrollBars();
+		static void SetDefaultScrollBarMode(ScrollBarMode mode) { s_defaultScrollBarMode = mode; }
 	  protected:
 		void DoUpdate() override;
 		void OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) override;
 		void UpdateScrollBars(const Vector2i &content);
+		void Think(const std::shared_ptr<prosper::IPrimaryCommandBuffer> &drawCmd) override;
 		StateFlags m_scFlags = StateFlags::None;
 		WIHandle m_hScrollBarH = {};
 		WIHandle m_hScrollBarV = {};
@@ -64,6 +73,18 @@ export namespace pragma::gui::types {
 		void OnWrapperChildRemoved(WIBase *child);
 		static void OnChildReleased(WIBase *child);
 		static void OnChildSetSize(WIBase *child);
+	  private:
+		void ApplyScrollBarMode();
+		void UpdateOverlayLayout(const Vector2i &size, bool needH, bool needV);
+		void UpdateScrollBarReveal();
+		bool IsCursorOverContainer();
+
+		inline static ScrollBarMode s_defaultScrollBarMode = ScrollBarMode::Overlay;
+		ScrollBarMode m_scrollBarMode = s_defaultScrollBarMode;
+		bool m_autoHide = true;
+		std::chrono::milliseconds m_autoHideDelay {900};
+		std::chrono::steady_clock::time_point m_lastScrollActivity {};
+		WIHandle m_hOuterFlexBox, m_hInnerFlexBox, m_hOverlay;
 	};
 	using namespace pragma::math::scoped_enum::bitwise;
 };

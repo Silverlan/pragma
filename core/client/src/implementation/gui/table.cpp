@@ -33,6 +33,8 @@ pragma::gui::types::WITable::WITable() : WIContainer(), m_bSortAsc(true), m_sort
 
 pragma::gui::types::WITable::~WITable() { SetSortable(false); }
 
+void pragma::gui::types::WITable::OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) { UpdateTableBounds(); }
+
 void pragma::gui::types::WITable::OnScrollOffsetChanged(unsigned int, void *)
 {
 	//WITable *t = static_cast<WITable*>(userData);
@@ -131,12 +133,6 @@ void pragma::gui::types::WITable::OnHeaderCellPressed(WITableCell *cell)
 				if(pArrow != nullptr) {
 					pArrow->SetParent(cell);
 					pArrow->SetVisible(true);
-					pArrow->ApplyY(CInt32(cell->GetHeight() * 0.5f - pArrow->GetHeight() * 0.5f));
-					int x = 0;
-					WIText *pText = dynamic_cast<WIText *>(cell->GetFirstElement());
-					if(pText != nullptr)
-						x = pText->GetX() + pText->GetWidth() + 5;
-					pArrow->ApplyX(x);
 					pArrow->ClearVertices();
 					if(t->m_bSortAsc == true) {
 						pArrow->AddVertex(Vector2(0.f, -1.f));
@@ -162,6 +158,11 @@ void pragma::gui::types::WITable::SetSortable(bool b)
 {
 	if(b == m_bSortable)
 		return;
+	if(b)
+		AddStyleClass("table--sortable");
+	else
+		RemoveStyleClass("table--sortable");
+	util::ScopeGuard sg {[this]() { RefreshSkin(); }};
 	m_bSortable = b;
 	if(b == false) {
 		std::vector<CallbackHandle>::iterator it;
@@ -185,8 +186,7 @@ void pragma::gui::types::WITable::SetSortable(bool b)
 	if(!m_hSortArrow.IsValid()) {
 		WIShape *pArrow = WGUI::GetInstance().Create<WIShape>();
 		pArrow->AddStyleClass("table_sort_arrow");
-		pArrow->ApplySize(10, 10);
-		pArrow->SetColor(1.f, 1.f, 1.f, 1.f);
+		pArrow->ApplySize(8, 8);
 		pArrow->SetMouseInputEnabled(true);
 		pArrow->Update();
 		pArrow->SetVisible(false);
@@ -223,6 +223,7 @@ void pragma::gui::types::WITable::SetScrollable(bool b)
 		if(!m_hScrollContainer.IsValid())
 			m_hScrollContainer = CreateChild<WIScrollContainer>();
 		WIScrollContainer *sc = m_hScrollContainer.get<WIScrollContainer>();
+		sc->SetScrollBarMode(ScrollBarMode::Inline);
 		sc->ScheduleUpdate();
 		std::vector<WIHandle>::iterator it;
 		for(it = m_rows.begin(); it != m_rows.end(); it++) {
@@ -315,6 +316,7 @@ void pragma::gui::types::WITable::UpdateRowStyle(WITableRow &row)
 {
 	if(m_hRowHeader.get() == &row) {
 		row.RemoveStyleClass("table__row--selectable");
+		row.RefreshSkin();
 		return;
 	}
 	switch(m_selectableMode) {
@@ -368,13 +370,7 @@ void pragma::gui::types::WITable::InitializeRow(WITableRow *row, bool bHeader)
 	CallCallbacks<void, WITableRow *>("OnRowCreated", row);
 }
 unsigned int pragma::gui::types::WITable::GetRowCount() const { return CUInt32(m_rows.size()); }
-pragma::gui::types::WITableRow *pragma::gui::types::WITable::AddRow()
-{
-	auto *pRow = AddRow<WITableRow>();
-	if(pRow != nullptr)
-		pRow->AddStyleClass("table_row_offset");
-	return pRow;
-}
+pragma::gui::types::WITableRow *pragma::gui::types::WITable::AddRow() { return AddRow<WITableRow>(); }
 pragma::gui::types::WITableRow *pragma::gui::types::WITable::AddHeaderRow()
 {
 	WIHandle hRow;
@@ -501,6 +497,9 @@ void pragma::gui::types::WITable::UpdateTableBounds()
 			}
 		}
 	}
+
+	if(m_hRowHeader.IsValid() && m_hScrollContainer.IsValid())
+		m_hRowHeader->ApplyWidth(m_hScrollContainer.get<WIScrollContainer>()->GetContentWidth());
 }
 
 void pragma::gui::types::WITable::DoUpdate()
@@ -564,8 +563,6 @@ float pragma::gui::types::WITable::UpdateRows(float yOffset)
 	}
 	return yOffset;
 }
-
-void pragma::gui::types::WITable::OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) { UpdateTableBounds(); }
 
 ///////////////////////////
 
@@ -700,7 +697,7 @@ void pragma::gui::types::WITableRow::SetCellCount(unsigned int numCells)
 	ScheduleUpdate();
 }
 void pragma::gui::types::WITableRow::Initialize() { WIBase::Initialize(); }
-void pragma::gui::types::WITableRow::OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource)
+void pragma::gui::types::WITableRow::LayoutCells()
 {
 	auto numCells = m_cells.size();
 	std::vector<int> widths(numCells);
@@ -744,6 +741,19 @@ void pragma::gui::types::WITableRow::OnSizeChanged(const Vector2i &oldSize, Chan
 		cell->ApplyPos(math::round(offset.x), math::round(offset.y));
 		offset.x += width;
 	}
+}
+void pragma::gui::types::WITableRow::OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource)
+{
+	if(oldSize.y != GetHeight()) {
+		if(auto *t = GetTable())
+			t->ScheduleUpdate();
+	}
+	LayoutCells();
+}
+void pragma::gui::types::WITableRow::DoUpdate()
+{
+	LayoutCells();
+	WIBase::DoUpdate();
 }
 
 pragma::gui::WIHandle pragma::gui::types::WITableRow::SetValue(unsigned int col, std::string val)
@@ -822,16 +832,37 @@ pragma::gui::types::WIBase *pragma::gui::types::WITableCell::GetFirstElement()
 	}
 	return nullptr;
 }
+void pragma::gui::types::WITableCell::ApplyStyle(Style &style)
+{
+	if(auto v = style.GetPropertyValue<udm::Int32>("paddingX"); v)
+		m_paddingX = *v;
+	if(auto v = style.GetPropertyValue<udm::Int32>("spacing"); v)
+		m_spacing = *v;
+	if(auto v = style.GetPropertyValue<udm::String>("textAlign"); v)
+		m_alignRight = (*v == "right");
+	ScheduleUpdate();
+}
+void pragma::gui::types::WITableCell::OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) { ScheduleUpdate(); }
+
 void pragma::gui::types::WITableCell::DoUpdate()
 {
-	int32_t xOffset = 0;
+	std::vector<WIBase *> items;
+	int32_t total = 0;
 	for(auto &hChild : m_children) {
-		if(!hChild.IsValid())
+		if(!hChild.IsValid() || hChild->IsBackgroundElement() || !hChild->IsSelfVisible())
 			continue;
-		hChild->ApplyX(xOffset);
-		xOffset += hChild->GetWidth();
+		items.push_back(hChild.get());
+		total += hChild->GetWidth();
 	}
-	WIContainer::DoUpdate();
+	if(items.size() > 1)
+		total += static_cast<int32_t>(items.size() - 1) * m_spacing;
+	auto x = m_alignRight ? std::max(GetWidth() - m_paddingX - total, m_paddingX) : m_paddingX;
+	for(auto *el : items) {
+		el->ApplyX(x);
+		el->ApplyY((GetHeight() - el->GetHeight()) / 2);
+		x += el->GetWidth() + m_spacing;
+	}
+	WIBase::DoUpdate();
 }
 void pragma::gui::types::WITableCell::SetRow(WITableRow *row) { m_row = row ? row->GetHandle() : WIHandle {}; }
 pragma::gui::types::WITableRow *pragma::gui::types::WITableCell::GetRow() { return static_cast<WITableRow *>(m_row.get()); }

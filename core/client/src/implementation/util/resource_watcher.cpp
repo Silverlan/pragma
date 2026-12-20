@@ -175,8 +175,10 @@ void pragma::util::CResourceWatcherManager::OnResourceChanged(const Path &rootPa
 			return;
 		}
 	}
-	else if(rootPath == "scripts/ui/skins/") {
-		std::string skinName {path.GetFileName()};
+	else if(constexpr std::string_view SKINS_ROOT_PATH = "scripts/ui/skins/"; rootPath == Path {std::string{SKINS_ROOT_PATH}}) {
+		auto relPath = path;
+		relPath.MakeRelative(std::string{SKINS_ROOT_PATH});
+		std::string skinName {relPath};
 		ufile::remove_extension_from_filename(skinName, std::vector<std::string> {"udm", "udm_b"});
 		Lua::gui::register_json_skin(get_client_state()->GetLuaState(), skinName);
 	}

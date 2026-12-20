@@ -158,21 +158,18 @@ static std::shared_ptr<prosper::Texture> draw_to_texture(pragma::gui::types::WIB
 	return context.CreateTexture({}, *imgDst, prosper::util::ImageViewCreateInfo {}, prosper::util::SamplerCreateInfo {});
 }
 
-static void clamp_to_parent_bounds(pragma::gui::types::WIBase &el, Vector2i &clampedPos, Vector2i &clamedSize)
-{
-	auto parent = el.GetParent();
-	Vector2i pos = el.GetPos();
-	Vector2i size = el.GetSize();
-}
-
-static void debug_print_hierarchy(const pragma::gui::types::WIBase &el, const std::string &t = "")
+static void debug_print_hierarchy(const pragma::gui::types::WIBase &el, const std::string &t = "", size_t depth = 0, std::optional<size_t> maxDepth = {})
 {
 	Con::COUT << t << el << Con::endl;
 	auto subT = t + "\t";
+	if(maxDepth && depth >= *maxDepth) {
+		Con::COUT << subT << "..." << Con::endl;
+		return;
+	}
 	for(auto &hChild : *const_cast<pragma::gui::types::WIBase &>(el).GetChildren()) {
 		if(hChild.IsValid() == false)
 			continue;
-		debug_print_hierarchy(*hChild, subT);
+		debug_print_hierarchy(*hChild, subT, depth +1, maxDepth);
 	}
 }
 
@@ -574,6 +571,7 @@ void Lua::WIBase::register_class(luabind::class_<pragma::gui::types::WIBase> &cl
 	classDef.def("ClampToVisibleBounds", +[](const pragma::gui::types::WIBase &el, ::Vector2i &pos) { el.ClampToVisibleBounds(pos); });
 	classDef.def("ClampToVisibleBounds", +[](const pragma::gui::types::WIBase &el, ::Vector2i &pos, ::Vector2i &size) { el.ClampToVisibleBounds(pos, size); });
 	classDef.def("DebugPrintHierarchy", +[](const pragma::gui::types::WIBase &el) { debug_print_hierarchy(el); });
+	classDef.def("DebugPrintHierarchy", +[](const pragma::gui::types::WIBase &el, size_t maxDepth) { debug_print_hierarchy(el, "", 0, maxDepth); });
 	classDef.def("IsFileHovering", &pragma::gui::types::WIBase::IsFileHovering);
 	classDef.def("SetFileHovering", &pragma::gui::types::WIBase::SetFileHovering, luabind::return_self {});
 	classDef.def("GetFileDropInputEnabled", &pragma::gui::types::WIBase::GetFileDropInputEnabled);

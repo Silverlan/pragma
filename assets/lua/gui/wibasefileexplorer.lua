@@ -19,14 +19,11 @@ function gui.BaseFileExplorer:SetPath(path)
 	path = util.DirPath(path)
 	path:Canonicalize()
 	path = path:GetString()
+	self.m_path = path
 	self:OnPathChanged(path)
 	self:CallCallbacks("OnPathChanged", path)
-	self.m_path = path
 end
-function gui.BaseFileExplorer:ReloadPath()
-	self:SetPath(self:GetPath())
-	self:Update()
-end
+function gui.BaseFileExplorer:ReloadPath() self:SetPath(self:GetPath()) end
 function gui.BaseFileExplorer:Refresh()
 	self:ReloadPath()
 end

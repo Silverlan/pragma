@@ -3,9 +3,9 @@
 		width: "100%"
 		height: "100%"
 	}
-	"witablecell" {
-		height: 32
-	}
+	//"witablecell" {
+	//	height: 32
+	//}
 
 	// Choice List
 	".choice-list__content-area" {

@@ -17,13 +17,65 @@ local names = {
 	[Element.COLUMN_DATE_MODIFIED] = locale.get_text("date_modified"),
 }
 
+local COLUMN_WIDTHS = {
+	[Element.COLUMN_TYPE] = 110,
+	[Element.COLUMN_FILE_SIZE] = 90,
+	[Element.COLUMN_DATE_MODIFIED] = 160,
+}
+
+local ICON_BY_EXTENSION = {
+	mp4 = "video", webm = "video", mkv = "video", avi = "video",
+	txt = "text", md = "text", json = "text", lua = "text", udm = "text",
+}
+
+local function get_asset_extensions(type)
+	return table.merge(asset.get_supported_extensions(type), asset.get_supported_import_file_extensions(type))
+end
+
+for _, ext in ipairs(get_asset_extensions(asset.TYPE_MODEL)) do ICON_BY_EXTENSION[ext] = "model" end
+for _, ext in ipairs(get_asset_extensions(asset.TYPE_AUDIO)) do ICON_BY_EXTENSION[ext] = "audio" end
+for _, ext in ipairs(get_asset_extensions(asset.TYPE_TEXTURE)) do ICON_BY_EXTENSION[ext] = "image" end
+for _, ext in ipairs(get_asset_extensions(asset.TYPE_MATERIAL)) do ICON_BY_EXTENSION[ext] = "image" end
+
+local function create_icon(category)
+	local container = gui.create_hbox()
+	container:AddStyleClass("file-explorer__icon-container")
+
+	local el = gui.create("WITexturedRect", container)
+	el:AddStyleClass("file-explorer__icon")
+	el:AddStyleClass("file-explorer__icon--" .. category)
+	return container
+end
+
+local function set_cell(row, colIdx, colType, text, isHeader)
+	local idx = colIdx - 1
+	local lbl = row:SetValue(idx, text)
+	if not isHeader and colType ~= Element.COLUMN_NAME and util.is_valid(lbl) then
+		lbl:AddStyleClass("file-explorer__secondary")
+	end
+	if colType == Element.COLUMN_FILE_SIZE then
+		row:GetCell(idx):AddStyleClass("table-cell--right")
+	end
+	return lbl
+end
+
 function gui.WIFileExplorer:__init()
 	gui.Base.__init(self)
 	gui.BaseFileExplorer.__init(self)
 end
 
+function gui.WIFileExplorer:InvalidateFileList()
+	self.m_listDirty = true
+	self:ScheduleUpdate()
+end
+function gui.WIFileExplorer:OnPathChanged(path) self:InvalidateFileList() end
+
 function gui.WIFileExplorer:OnUpdate()
-	self:ListFiles()
+	if self.m_listDirty then self.m_listDirty = false; self:ListFiles() end
+end
+
+function gui.WIFileExplorer:FlushFileList()
+	if self.m_listDirty then self.m_listDirty = false; self:ListFiles() end
 end
 
 function gui.WIFileExplorer:OnInitialize()
@@ -34,7 +86,6 @@ function gui.WIFileExplorer:OnInitialize()
 	t:SetAlignment(gui.ALIGNMENT_FILL)
 	t:SetScrollable(true)
 	t:SetSortable(true)
-	t:SetSelectableMode(gui.Table.SELECTABLE_MODE_MULTI)
 	t:SetSortFunction(function(a, b, colIdx, ascending)
 		local adata = self.m_tRowInfo[a]
 		local bdata = self.m_tRowInfo[b]
@@ -47,15 +98,22 @@ function gui.WIFileExplorer:OnInitialize()
 			end
 		end
 		-- ".." should always be first item
-		if a:GetValue(0) == ".." then
-			return true
+		local aIsParent = (a:GetValue(0) == "..")
+		local bIsParent = (b:GetValue(0) == "..")
+		if aIsParent or bIsParent then
+			return aIsParent and not bIsParent
 		end
-		if b:GetValue(0) == ".." then
-			return false
-		end
+
 		local valA = a:GetValue(colIdx)
 		local valB = b:GetValue(colIdx)
 		local colType = self:GetColumnType(colIdx)
+
+		-- Sort by byte size
+		if colType == Element.COLUMN_FILE_SIZE and adata ~= nil and bdata ~= nil then
+			valA = adata.size or 0
+			valB = bdata.size or 0
+		end
+
 		if colType ~= Element.COLUMN_NAME and valA == valB then
 			-- Fall-back to alphabetical sorting
 			local idx = self:GetColumnIndex(Element.COLUMN_NAME)
@@ -64,11 +122,10 @@ function gui.WIFileExplorer:OnInitialize()
 				valB = b:GetValue(idx)
 			end
 		end
-		local res = valA < valB
 		if ascending then
-			return res
+			return valA < valB
 		end
-		return not res
+		return valA > valB
 	end)
 	t:SetSelectableMode(gui.Table.SELECTABLE_MODE_SINGLE)
 	self.m_pFileList = t
@@ -84,6 +141,7 @@ function gui.WIFileExplorer:OnInitialize()
 	self:UpdateColumns()
 
 	self:SetPath("/")
+	self:AddStyleClass("file-explorer")
 end
 function gui.WIFileExplorer:SetColumnEnabled(colType, enabled)
 	self.m_columnStates[colType] = {
@@ -128,7 +186,10 @@ function gui.WIFileExplorer:UpdateColumns()
 	end
 	local row = t:AddHeaderRow()
 	for colIdx, colType in ipairs(self:GetEnabledColumns()) do
-		row:SetValue(colIdx - 1, names[colType])
+		set_cell(row, colIdx, colType, names[colType], true)
+		if COLUMN_WIDTHS[colType] then
+			t:SetColumnWidth(colIdx - 1, COLUMN_WIDTHS[colType])
+		end
 		self.m_columnStates[colType].columnIndex = colIdx - 1
 		self.m_columIndexToType[colIdx - 1] = colType
 	end
@@ -174,17 +235,6 @@ function gui.WIFileExplorer:ListFiles()
 	self.m_tRowInfo = {}
 
 	local tFiles, tDirectories = self:FindFiles()
-	local function create_icon(icon)
-		local margin = 2
-		local pContainer = gui.create("WIBase")
-		local pIcon = gui.create("WISilkIcon", pContainer)
-		pIcon:SetIcon(icon)
-		local size = pIcon:GetSize()
-		size.x = size.x + margin
-		pContainer:SetSize(size)
-		return pContainer
-	end
-
 	local cols = self:GetEnabledColumns()
 	local path = self:GetPath()
 	local rootPath = self:GetRootPath()
@@ -202,13 +252,13 @@ function gui.WIFileExplorer:ListFiles()
 		row:InsertElement(0, pIcon)
 		for colIdx, colType in ipairs(cols) do
 			if colType == Element.COLUMN_NAME then
-				row:SetValue(colIdx - 1, dirName)
+				set_cell(row, colIdx, colType, dirName)
 			elseif colType == Element.COLUMN_TYPE then
-				row:SetValue(colIdx - 1, locale.get_text("file_folder"))
+				set_cell(row, colIdx, colType, locale.get_text("file_folder"))
 			elseif colType == Element.COLUMN_FILE_SIZE then
-				row:SetValue(colIdx - 1, "")
+				set_cell(row, colIdx, colType, "")
 			elseif colType == Element.COLUMN_DATE_MODIFIED then
-				row:SetValue(colIdx - 1, file.get_last_write_time(fPath) or "")
+				set_cell(row, colIdx, colType, file.get_last_write_time(fPath) or "")
 			end
 		end
 		row:GetCell(0):SetTooltip(path .. fPath)
@@ -217,7 +267,6 @@ function gui.WIFileExplorer:ListFiles()
 				return
 			end
 			self:SetPath(self:GetPath() .. dirName)
-			self:Update()
 		end)
 		self.m_tRowInfo[row] = {
 			isDirectory = true,
@@ -227,8 +276,6 @@ function gui.WIFileExplorer:ListFiles()
 	end
 	if self.m_isDirExplorer ~= true then
 		for _, fName in ipairs(tFiles) do
-			local pIcon = create_icon("page")
-
 			local fPath = fName
 			if path ~= "/" then
 				fPath = rootPath .. path .. fPath
@@ -238,18 +285,19 @@ function gui.WIFileExplorer:ListFiles()
 			local sz = file.get_size(fPath)
 			local ext = file.get_file_extension(fPath)
 			local fileType = (ext ~= nil) and ext:upper() or locale.get_text("unknown")
+			local pIcon = create_icon(ICON_BY_EXTENSION[(ext or ""):lower()] or "file")
 
 			local row = t:AddRow()
 			row:InsertElement(0, pIcon)
 			for colIdx, colType in ipairs(cols) do
 				if colType == Element.COLUMN_NAME then
-					row:SetValue(colIdx - 1, fName)
+					set_cell(row, colIdx, colType, fName)
 				elseif colType == Element.COLUMN_TYPE then
-					row:SetValue(colIdx - 1, fileType)
+					set_cell(row, colIdx, colType, fileType)
 				elseif colType == Element.COLUMN_FILE_SIZE then
-					row:SetValue(colIdx - 1, util.get_pretty_bytes(sz))
+					set_cell(row, colIdx, colType, util.get_pretty_bytes(sz))
 				elseif colType == Element.COLUMN_DATE_MODIFIED then
-					row:SetValue(colIdx - 1, file.get_last_write_time(fPath) or "")
+					set_cell(row, colIdx, colType, file.get_last_write_time(fPath) or "")
 				end
 			end
 			row:GetCell(0):SetTooltip(path .. fPath)
@@ -273,11 +321,24 @@ function gui.WIFileExplorer:ListFiles()
 			self.m_tRowInfo[row] = {
 				isDirectory = false,
 				icon = pIcon,
+				size = sz,
 			}
 			self:CallCallbacks("OnFileRowAdded", row, fPath)
 		end
 	end
 	t:Sort()
-	t:SetSize(self:GetSize())
+
+	local numEntries = #tFiles + #tDirectories
+	if #tDirectories > 0 and tDirectories[1] == ".." then
+		numEntries = numEntries - 1
+	end
+	if util.is_valid(self.m_emptyLabel) == false then
+		local lbl = gui.create("WIText", self)
+		lbl:AddStyleClass("file-explorer__empty")
+		lbl:SetText(locale.get_text("file_explorer_empty"))
+		lbl:SizeToContents()
+		self.m_emptyLabel = lbl
+	end
+	self.m_emptyLabel:SetVisible(numEntries == 0)
 end
 gui.register("file_explorer", gui.WIFileExplorer)

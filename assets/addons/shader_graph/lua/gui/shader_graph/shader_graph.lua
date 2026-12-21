@@ -32,7 +32,7 @@ function Element:MouseCallback(button, state, mods)
 			self.m_selectionRect:SetZPos(10000)
 		else
 			local gnFrames = self.m_selectionRect:FindElements(function(el)
-				return el:IsType(gui.TYPE_WIFRAME)
+				return self.m_frameToNodeData[el] ~= nil
 			end)
 			self:DeselectAll()
 			for _, frame in ipairs(gnFrames) do
@@ -289,20 +289,13 @@ function Element:RemoveNode(name)
 end
 function Element:AddNode(graphNode)
 	local name = graphNode:GetName()
-	local frame = gui.create("WIFrame", self)
-	frame:SetTitle(name)
-	frame:SetDetachButtonEnabled(false)
-	frame:SetCloseButtonEnabled(false)
+	local frame = gui.create("WITransformable", self)
+	frame:AddStyleClass("shader-node")
+	frame:SetDraggable(true)
 	frame:SetResizable(false)
-	frame:SetSize(160, 128)
+	frame:SetAutoSizeToContents(false, true)
+	frame:SetWidth(gui.GraphNode.WIDTH)
 	frame:SetZPos(0)
-	util.remove(frame:FindDescendantByName("background"))
-
-	local elBg = gui.create("WIRoundedRect", frame)
-	elBg:SetZPos(-100)
-	elBg:SetBackgroundElement(true)
-	elBg:SetAlignment(gui.ALIGNMENT_FILL)
-	elBg:AddStyleClass("background")
 
 	frame:AddCallback("OnDragStart", function(el, x, y)
 		el:SetZPos(1)
@@ -310,6 +303,11 @@ function Element:AddNode(graphNode)
 	frame:AddCallback("OnDragEnd", function(el, x, y)
 		el:SetZPos(0)
 	end)
+
+	local content = gui.create_vbox(frame):AddStyleClass("shader-node__content-area")
+	local titleBar = gui.create_hbox(content):AddStyleClass("shader-node__title-bar")
+	local title = gui.create("WIText", titleBar):AddStyleClass("shader-node__title")
+	title:SetText(name)
 
 	frame:SetMouseInputEnabled(true)
 	frame:AddCallback("OnMouseEvent", function(el, button, state, mods)
@@ -331,18 +329,16 @@ function Element:AddNode(graphNode)
 		end
 	end)
 
-	local pDrag = frame:GetDragArea()
-	pDrag:SetHeight(31)
-	pDrag:SetHorizontalAlignment(gui.ALIGNMENT_FILL)
+	frame:GetDragArea()
+		:SetParent(titleBar)
+		:SetBackgroundElement(true)
+		:SetSize(titleBar:GetSize())
+		:SetAnchor(0, 0, 1, 1)
 
-	local elNode = gui.create("graph_node", frame)
+	local elNode = gui.create("graph_node", content)
 	elNode:SetShaderGraph(self)
-	elNode:SetFrame(frame, elBg)
+	elNode:SetFrame(frame, frame)
 	elNode:SetNode(graphNode:GetName())
-	elNode:SetY(31)
-	elNode:AddCallback("OnSizeChanged", function()
-		frame:SetHeight(elNode:GetBottom())
-	end)
 	elNode:AddCallback("OnSocketValueChanged", function(elNode, id, val)
 		local node = self.m_graph:GetNode(name)
 		if node:SetInputValue(id, val) then
@@ -382,7 +378,6 @@ function Element:AddNode(graphNode)
 	elNode:ResetControls()
 
 	for _, val in ipairs(socketValues) do
-		print(val.elWrapper)
 		val.elWrapper:SetValue(val.value)
 	end
 

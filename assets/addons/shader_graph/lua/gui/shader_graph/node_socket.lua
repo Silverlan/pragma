@@ -6,23 +6,18 @@ Element.SOCKET_TYPE_INPUT = 0
 Element.SOCKET_TYPE_OUTPUT = 1
 function Element:OnInitialize()
 	gui.Base.OnInitialize(self)
-
+	self:AddStyleClass("graph-node-socket")
 	self:SetSize(14, 14)
-
-	local bg = gui.create("WITexturedRect", self, 0, 0, self:GetWidth(), self:GetHeight(), 0, 0, 1, 1)
-	bg:SetMaterial("gui/pfm/circle_filled")
-	bg:AddStyleClass("background2")
-	self.m_bg = bg
-
-	local inner = gui.create("WITexturedRect", self, 0, 0, self:GetWidth() - 4, self:GetHeight() - 4)
-	inner:SetMaterial("gui/pfm/circle_filled")
-	inner:CenterToParent()
-	inner:SetColor(Color.Lime)
-	inner:SetVisible(false)
-	self.m_innerCircle = inner
+	gui.create("WITexturedRect", self):AddStyleClass("graph-node-socket__ring")
+	self.m_dot = gui.create("WITexturedRect", self):AddStyleClass("graph-node-socket__dot")
 end
 function Element:SetLinked(linked)
-	self.m_innerCircle:SetVisible(linked)
+	if linked then
+		self:AddStyleClass("graph-node-socket--linked")
+	else
+		self:RemoveStyleClass("graph-node-socket--linked")
+	end
+	self:RefreshSkin()
 end
 function Element:SetSocket(node, socket, socketType)
 	self.m_node = node

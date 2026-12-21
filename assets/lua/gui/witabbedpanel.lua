@@ -2,82 +2,41 @@
 -- SPDX-License-Identifier: MIT
 
 local TabbedPanelTab = util.register_class("gui.TabbedPanelTab", gui.Base)
-local TAB_HEIGHT = 14
 function TabbedPanelTab:OnInitialize()
 	gui.Base.OnInitialize(self)
-
-	self:SetSize(64,64)
-
+	self:AddStyleClass("tabbed-panel__tab")
+	self:SetAutoSizeToContents(true, true)
+	self:SetMouseInputEnabled(true)
 	self.m_bSelected = false
-	local pTab = gui.create("WIRect", self)
-	pTab:SetMouseInputEnabled(true)
-	pTab:SetAlignment(gui.ALIGNMENT_FILL)
-	pTab:AddStyleClass("tab_button_background_unpressed")
-	pTab:AddCallback("OnMousePressed", function(el)
-		if self:IsValid() == false then
-			return
-		end
+
+	local content = gui.create_hbox(self):AddStyleClass("tabbed-panel__tab-content")
+	self.m_pText = gui.create("WIText", content):AddStyleClass("tabbed-panel__tab-title")
+
+	self:AddCallback("OnMousePressed", function()
 		self:SetSelected(true)
 	end)
-	self.m_pTab = pTab
-
-	local pOutline = gui.create("WIOutlinedRect", pTab, 0, 0, self:GetWidth(), self:GetHeight() +1, 0, 0, 1, 1)
-	pOutline:SetColor(Color(38, 38, 38, 255))
-	pOutline:AddStyleClass("outline")
-
-	local pText = gui.create("WIText", pTab)
-	pText:AddStyleClass("tab_title")
-	pText:SetAlignment(gui.ALIGNMENT_CENTER)
-	self.m_pText = pText
-
-	self:UpdateStyles()
-end
-function TabbedPanelTab:UpdateStyles()
-	if util.is_valid(self.m_pTab) == false then
-		return
-	end
-	
-	-- Default colors
-	self.m_pTab:SetColor((self:IsSelected() == true) and Color(38, 38, 38, 255) or Color(10, 10, 10, 255))
-	-- self.m_pText:SetColor((self:IsSelected() == true) and Color.LightGrey or Color.Gray)
-
-	-- Custom classes for override
-	if(self:IsSelected()) then
-		self.m_pTab:RemoveStyleClass("tab_button_background_unpressed")
-		self.m_pTab:AddStyleClass("tab_button_background_pressed")
-	else
-		self.m_pTab:RemoveStyleClass("tab_button_background_pressed")
-		self.m_pTab:AddStyleClass("tab_button_background_unpressed")
-	end
-	self.m_pTab:RefreshSkin()
 end
 function TabbedPanelTab:SetSelected(b)
 	if b == self.m_bSelected then
 		return
 	end
-	self:CallCallbacks("OnSelected", b)
 	self.m_bSelected = b
-	self:UpdateStyles()
-end
-function TabbedPanelTab:IsSelected()
-	return self.m_bSelected
-end
-function TabbedPanelTab:GetTabElement()
-	return self.m_pTab
-end
-function TabbedPanelTab:SetTitle(title)
-	if util.is_valid(self.m_pText) == false then
-		return
+	if b then
+		self:AddStyleClass("tabbed-panel__tab--selected")
+	else
+		self:RemoveStyleClass("tabbed-panel__tab--selected")
 	end
-	local margin = 5
-	self.m_pText:SetText(title)
-	self:SetSize(self.m_pText:GetWidth() + margin * 2, TAB_HEIGHT + margin * 2)
+	self:RefreshSkin()
+	self:CallCallbacks("OnSelected", b)
+end
+function TabbedPanelTab:IsSelected() return self.m_bSelected end
+function TabbedPanelTab:SetTitle(title)
+	if util.is_valid(self.m_pText) then
+		self.m_pText:SetText(title)
+	end
 end
 function TabbedPanelTab:GetTitle()
-	if util.is_valid(self.m_pText) == false then
-		return ""
-	end
-	return self.m_pText:GetText()
+	return util.is_valid(self.m_pText) and self.m_pText:GetText() or ""
 end
 gui.register("tabbed_panel_tab", TabbedPanelTab)
 
@@ -86,72 +45,54 @@ gui.register("tabbed_panel_tab", TabbedPanelTab)
 local TabbedPanel = util.register_class("gui.TabbedPanel", gui.Base)
 function TabbedPanel:OnInitialize()
 	gui.Base.OnInitialize(self)
-
+	self:AddStyleClass("tabbed-panel")
 	self.m_tTabs = {}
 	self.m_tabIdentifierToTab = {}
+
+	local content = gui.create_vbox(self):AddStyleClass("tabbed-panel__content-area")
+	self.m_tabBar = gui.create_hbox(content):AddStyleClass("tabbed-panel__tab-bar")
+
+	self.m_panelArea = gui.create("WIBase", content):AddStyleClass("tabbed-panel__panels")
 end
-function TabbedPanel:FindTab(name)
-	return self.m_tabIdentifierToTab[name]
-end
+function TabbedPanel:FindTab(name) return self.m_tabIdentifierToTab[name] end
 function TabbedPanel:AddTab(name)
-	local t = gui.create("tabbed_panel_tab", self)
-	t:SetTitle(name)
-	t:AddCallback("OnSelected", function(t, b)
-		if b == false or self:IsValid() == false then
+	local tab = gui.create("tabbed_panel_tab", self.m_tabBar)
+	tab:SetTitle(name)
+
+	local panel = gui.create("WIBase", self.m_panelArea):AddStyleClass("tabbed-panel__panel")
+	panel:SetAlignment(gui.ALIGNMENT_FILL)
+	panel:SetVisible(false)
+
+	table.insert(self.m_tTabs, { tab = tab, panel = panel })
+	self.m_tabIdentifierToTab[name] = tab
+
+	tab:AddCallback("OnSelected", function(tab, selected)
+		if selected == false or self:IsValid() == false then
 			return
 		end
-		local idx
-		for tIdx, tData in ipairs(self.m_tTabs) do
-			if t ~= tData.tab then
-				tData.panel:SetVisible(false)
-				tData.tab:SetSelected(false)
+		local selectedPanel
+		for _, data in ipairs(self.m_tTabs) do
+			local isSelected = (data.tab == tab)
+			data.panel:SetVisible(isSelected)
+			if isSelected then
+				selectedPanel = data.panel
 			else
-				tData.panel:SetVisible(true)
-				idx = tIdx
+				data.tab:SetSelected(false)
 			end
 		end
-		if idx == nil then
+		self:CallCallbacks("OnTabSelected", tab, selectedPanel)
+	end)
+	self:ScheduleUpdate()
+	return panel
+end
+function TabbedPanel:OnUpdate()
+	for _, data in ipairs(self.m_tTabs) do
+		if data.tab:IsSelected() then
 			return
 		end
-		self:CallCallbacks("OnTabSelected", self.m_tTabs[idx].tab, self.m_tTabs[idx].panel)
-	end)
-	local p = gui.create("WIBase", self)
-	p:SetVisible(false)
-	p:AddStyleClass("window_frame")
-	table.insert(self.m_tTabs, {
-		tab = t,
-		panel = p,
-	})
-	self.m_tabIdentifierToTab[name] = t
-	return p
-end
-function TabbedPanel:UpdateLayout()
-	local sz = self:GetSize()
-	local xOffset = 0
-	local bGotSelected = false
-	for _, tabData in ipairs(self.m_tTabs) do
-		local elTab = tabData.tab
-		if elTab:IsValid() == true then
-			if elTab:IsSelected() == true then
-				bGotSelected = true
-			end
-			elTab:ApplyPos(xOffset, 0)
-			xOffset = xOffset + elTab:GetWidth()
-		end
-		local elBase = tabData.panel
-		if elBase:IsValid() == true then
-			elBase:ApplyPos(0, elTab:GetY() + elTab:GetHeight())
-			elBase:ApplySize(sz.x, sz.y - elBase:GetY())
-		end
 	end
-	if bGotSelected == false and #self.m_tTabs > 0 then
-		local el = self.m_tTabs[1].tab
-		if el:IsValid() == true then
-			el:SetSelected(true)
-		end
+	if #self.m_tTabs > 0 then
+		self.m_tTabs[1].tab:SetSelected(true)
 	end
-end
-function TabbedPanel:OnSizeChanged(w, h)
-	self:UpdateLayout()
 end
 gui.register("tabbed_panel", TabbedPanel)

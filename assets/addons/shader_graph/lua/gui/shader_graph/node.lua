@@ -2,45 +2,36 @@
 -- SPDX-License-Identifier: MIT
 
 local Element = util.register_class("gui.GraphNode", gui.Base)
+Element.WIDTH = 240
 function Element:OnInitialize()
 	gui.Base.OnInitialize(self)
+	self:AddStyleClass("graph-node")
+	self:SetSize(Element.WIDTH, 128)
 
-	self:SetSize(160, 128)
-
-	local box = gui.create("vbox", self, 0, 0, self:GetWidth(), self:GetHeight())
-	box:SetName("global_container")
-	box:SetFixedWidth(true)
+	local box = gui.create_vbox(self)
+		:SetSize(self:GetWidth(), self:GetHeight())
+		:SetName("global_container")
+		:SetFixedWidth(true)
 	box:AddCallback("OnSizeChanged", function()
 		self:SetHeight(box:GetBottom())
+		self:InvalidateSockets()
 	end)
 
 	local outputControls = gui.create("pfm_controls_menu", box, 0, 0, box:GetWidth(), box:GetHeight())
-	-- outputControls:SetAutoFillContentsToHeight(false)
+	outputControls:AddStyleClass("graph-node__outputs")
 	outputControls:SetAutoSizeToContents(false, true)
 	outputControls:SetFixedHeight(false)
-	outputControls:Wrap("WIContentWrapper"):SetPaddingLeftRight(10)
 	self.m_outputControls = outputControls
 
-	local offsetControls = 0
-	local inputControls = gui.create(
-		"pfm_controls_menu",
-		box,
-		offsetControls,
-		outputControls:GetBottom(),
-		box:GetWidth() - offsetControls,
-		box:GetHeight()
-	)
-	inputControls:Wrap("WIContentWrapper"):SetPaddingLeftRight(10)
-	-- inputControls:SetAutoFillContentsToHeight(false)
+	local inputControls = gui.create("pfm_controls_menu", box, 0, outputControls:GetBottom(), box:GetWidth(), box:GetHeight())
+	inputControls:AddStyleClass("graph-node__inputs")
 	inputControls:SetAutoSizeToContents(false, true)
 	inputControls:SetFixedHeight(false)
 	self.m_inputControls = inputControls
 
-	local bottomPadding = gui.create("WIBase", box, 0, 0, 1, 10)
-
+	gui.create("WIBase", box, 0, 0, 1, 10) -- bottom padding
 	self.m_inputs = {}
 	self.m_outputs = {}
-
 	outputControls:SetHeight(0)
 	inputControls:SetHeight(0)
 end
@@ -60,12 +51,16 @@ function Element:OnRemove()
 end
 function Element:SetSelected(selected)
 	self.m_selected = selected
-	if selected then
-		self.m_backgroundElement:AddStyleClass("node_background_selected")
-	else
-		self.m_backgroundElement:RemoveStyleClass("node_background_selected")
+	local el = self.m_backgroundElement
+	if util.is_valid(el) == false then
+		return
 	end
-	self.m_backgroundElement:RefreshSkin()
+	if selected then
+		el:AddStyleClass("shader-node--selected")
+	else
+		el:RemoveStyleClass("shader-node--selected")
+	end
+	el:RefreshSkin()
 end
 function Element:IsSelected()
 	return self.m_selected or false
@@ -153,7 +148,7 @@ function Element:AddControl(socketType, linkable, title, id, type, defaultVal, m
 		socketElement = el,
 		controlElement = elCtrl,
 	}
-	self:UpdateSocketPosition(t[id], socketType == gui.GraphNodeSocket.SOCKET_TYPE_OUTPUT)
+	self:InvalidateSockets()
 	return el, elWrapper
 end
 function Element:UpdateSocketPosition(elData, output)
@@ -162,17 +157,27 @@ function Element:UpdateSocketPosition(elData, output)
 	if util.is_valid(frame) == false or util.is_valid(graph) == false then
 		return
 	end
-	local graphPos = graph:GetAbsolutePos()
 	local elSocket = elData.socketElement
 	local elCtrl = elData.controlElement
-	if util.is_valid(elSocket) and elCtrl:IsValid() then
-		local pos = elCtrl:GetAbsolutePos() - graphPos
-		if output then
-			elSocket:SetX(pos.x + elCtrl:GetWidth() - elSocket:GetWidth() * 0.5 + 7)
-		else
-			elSocket:SetX(pos.x - elSocket:GetWidth() * 0.5 - 7)
-		end
-		elSocket:SetY(pos.y + elCtrl:GetHeight() * 0.5 - elSocket:GetHeight() * 0.5)
+	if util.is_valid(elSocket) == false or util.is_valid(elCtrl) == false then
+		return
+	end
+	local graphPos = graph:GetAbsolutePos()
+	local framePos = frame:GetAbsolutePos() - graphPos
+	local ctrlPos = elCtrl:GetAbsolutePos() - graphPos
+	
+	local x = output and (framePos.x + frame:GetWidth()) or framePos.x
+	elSocket:SetX(x - elSocket:GetWidth() * 0.5)
+	elSocket:SetY(ctrlPos.y + elCtrl:GetHeight() * 0.5 - elSocket:GetHeight() * 0.5)
+end
+function Element:InvalidateSockets()
+	self.m_socketsDirty = true
+	self:ScheduleUpdate()
+end
+function Element:OnUpdate()
+	if self.m_socketsDirty then
+		self.m_socketsDirty = false
+		self:UpdateSocketElementPositions()
 	end
 end
 function Element:UpdateSocketElementPositions()
@@ -205,6 +210,7 @@ end
 function Element:ResetControls()
 	self.m_outputControls:ResetControls()
 	self.m_inputControls:ResetControls()
+	self:InvalidateSockets()
 end
 function Element:AddInput(name, type, linkable, defaultVal, minVal, maxVal, enumValues)
 	local elSocket, elCtrl = self:AddControl(

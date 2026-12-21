@@ -12,7 +12,7 @@ end
 gui.DIALOG_RESULT_OK = 0
 gui.DIALOG_RESULT_CANCELLED = 1
 gui.DIALOG_RESULT_NO_SELECTION = 2
-gui.create_dialog = function(fCreateElement, parent, noFrame)
+gui.create_dialog = function(fCreateElement, parent, noFrame, minSize, maxSize)
 	gui.close_dialog()
 
 	local pDialog = gui.create("WIRect", parent)
@@ -30,8 +30,8 @@ gui.create_dialog = function(fCreateElement, parent, noFrame)
 	local frame = gui.create("WITransformable", pDialog)
 	frame:SetDraggable(true)
 	frame:SetResizable(true)
-	frame:SetMinSize(Vector2i(300, 200))
-	frame:SetMaxSize(Vector2i(800, 512))
+	frame:SetMinSize(minSize or Vector2i(300, 200))
+	frame:SetMaxSize(maxSize or Vector2i(800, 512))
 	frame:SetSize(512, 256)
 	frame:SetZPos(200000)
 

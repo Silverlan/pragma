@@ -39,7 +39,7 @@ void pragma::gui::types::WIFrame::Initialize()
 	auto contents = GetSystem().CreateVBox(this);
 	contents->SetAlignment(Alignment::Fill);
 
-	m_hTitleBar = GetSystem().CreateHBox(this);
+	m_hTitleBar = GetSystem().CreateHBox(this)->GetHandle();
 	m_hMoveRect = m_hTitleBar;
 	WIBase *pTitleBar = m_hTitleBar.get();
 	pTitleBar->AddStyleClass("frame__title-bar");

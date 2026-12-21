@@ -262,7 +262,7 @@ void pragma::gui::types::WIMainMenuNewGame::InitializeGameSettings()
 	//
 	// Player Count
 	auto *pMaxPlayers = pList->AddSlider(locale::get_text("max_players"), [](WISlider *pSlider) { pSlider->SetRange(1.f, 50.f, 1.f); }, "sv_maxplayers");
-	m_hMaxPlayers = pMaxPlayers;
+	m_hMaxPlayers = pMaxPlayers->GetHandle();
 	//
 	InitializeOptionsList(pList);
 }

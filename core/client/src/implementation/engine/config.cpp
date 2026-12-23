@@ -95,12 +95,7 @@ void pragma::CEngine::PreloadConfig(NwStateType type, const std::string &configN
 	if(args && !args->empty())
 		lan = args->front();
 	locale::set_language(lan);
-	locale::load("inputs.txt");
-	locale::load("menu.txt");
-	locale::load("misc.txt");
-	locale::load("components.txt");
-	locale::load("prompts.txt");
-	locale::load("shader_materials.txt");
+	locale::load("core");
 
 	// Update GUI text elements when changing language
 	locale::set_on_language_change_callback([](const std::string &newLan) { gui::WGUI::GetInstance().RefreshLocale(); });

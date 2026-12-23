@@ -310,7 +310,6 @@ bool CrashHandler::GenerateCrashDump() const
 
 	LOGGER.debug("Loading localization files...");
 	std::string szResult;
-	locale::load("prompts.txt");
 
 	LOGGER.debug("Creating 'crashdumps' directory...");
 	fs::create_directory("crashdumps");

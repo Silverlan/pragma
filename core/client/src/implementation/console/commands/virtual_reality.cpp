@@ -52,7 +52,6 @@ static void cl_render_vr_enabled(bool b)
 {
 	if(b == false)
 		return;
-	pragma::locale::load("vr.txt");
 	std::string err;
 	auto *client = pragma::get_client_state();
 	if(client->InitializeLibrary(OPENVR_MODULE_PATH, &err) == nullptr) {

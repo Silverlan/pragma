@@ -15,8 +15,8 @@ test_change_locale = "Modified"
 
 local checkKeyName = "test_change_locale"
 
-local localeFileName = "test_locale_change.txt"
-local testLocaleFilePath = "scripts/localization/en/texts/" .. localeFileName
+local localeFileName = "test_locale_change.toml"
+local testLocaleFilePath = "scripts/localization/en/locale_test/" .. localeFileName
 local function cleanup()
 	file.delete(testLocaleFilePath)
 end
@@ -26,7 +26,7 @@ if(not file.write(testLocaleFilePath, contents)) then
 	return false, "Failed to write test localization file '" .. testLocaleFilePath .. "'!"
 end
 
-if(not locale.load("test_locale_change.txt")) then
+if(not locale.load("locale_test")) then
 	cleanup()
 	return false, "Failed to load test localization file '" .. localeFileName .. "'!"
 end

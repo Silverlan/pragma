@@ -1,9 +1,0 @@
-"zh-cn"
-{
-	$string displayName "中文 (简体)"
-	"font"
-	{
-		$array characterSetRequirements [string]["zh"]
-	}
-	$bool enabled true
-}

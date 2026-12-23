@@ -19,6 +19,8 @@ static pragma::locale::Localization g_localization;
 static spdlog::logger &LOGGER = pragma::register_logger("locale");
 
 static constexpr auto LOCALIZATION_ROOT_PATH = "scripts/localization/";
+static constexpr std::string_view LOCALE_EXT = ".toml";
+static constexpr std::string_view LOCALE_EXT_NO_DOT = "toml";
 
 static std::unique_ptr<pragma::fs::DirectoryWatcherCallback> g_locFileWatcher = nullptr;
 
@@ -75,7 +77,19 @@ pragma::locale::LoadResult pragma::locale::load(const std::string &file, const s
 	return load_file(filePath.GetString(), lan);
 }
 
-std::string pragma::locale::get_file_location(const std::string &file, const std::string &lan) { return LOCALIZATION_ROOT_PATH + lan + "/texts/" + file; }
+static std::string get_locale_location(const std::string &dir, const std::string &lan)
+{
+	auto path = pragma::util::DirPath(LOCALIZATION_ROOT_PATH, lan, dir);
+	return path.GetString();
+}
+
+std::string pragma::locale::get_file_location(const std::string &file, const std::string &lan)
+{
+	auto path = util::DirPath(LOCALIZATION_ROOT_PATH, lan) / file;
+	path.RemoveFileExtension(std::vector<std::string_view> {LOCALE_EXT_NO_DOT});
+	path += LOCALE_EXT;
+	return path.GetString();
+}
 
 pragma::locale::LoadResult pragma::locale::parse_file(const std::string &file, const std::string &lan, std::unordered_map<std::string, string::Utf8String> &outTexts)
 {
@@ -112,6 +126,24 @@ pragma::locale::LoadResult pragma::locale::load_file(const std::string &file, co
 
 pragma::locale::LoadResult pragma::locale::load(const std::string &file, bool bReload)
 {
+	if(auto dirPath = get_locale_location(file, "en"); fs::is_dir(dirPath)) {
+		auto it = std::find(g_loadedFiles.begin(), g_loadedFiles.end(), dirPath);
+		if(it != g_loadedFiles.end()) {
+			if(bReload == false)
+				return LoadResult::AlreadyLoaded;
+			g_loadedFiles.erase(it);
+		}
+		g_loadedFiles.push_back(dirPath);
+
+		std::vector<std::string> files;
+		fs::find_files(util::DirPath(dirPath) / "*.toml", &files, nullptr);
+		for(auto &f : files) {
+			auto res = load(util::DirPath(file) / f, bReload);
+			if(res != LoadResult::Success)
+				return res;
+		}
+		return LoadResult::Success;
+	}
 	auto r = load(file, "en", bReload);
 	if(g_language == "en")
 		return r;
@@ -147,17 +179,20 @@ void pragma::locale::set_language(std::string lan)
 		load_file(fpath, lan);
 
 	try {
-		g_locFileWatcher = std::make_unique<fs::DirectoryWatcherCallback>(LOCALIZATION_ROOT_PATH + lan + '/', [](const util::Path &basePath, const util::Path &path, fs::FileWatcherEvent event) {
-			if(spdlog::should_log(spdlog::level::trace))
-				spdlog::trace("locale DirectoryWatcherCallback(basePath=\"{}\", path=\"{}\", event=\"{}\")", basePath.GetString(), path.GetString(), magic_enum::enum_name(event));
-			if(event != fs::FileWatcherEvent::Modified)
-				return;
-			auto it = std::find(g_loadedFiles.begin(), g_loadedFiles.end(), path.GetString());
-			if(it == g_loadedFiles.end())
-				return;
-			Con::COUT << "Reloading localization file '" << path << "'..." << Con::endl;
-			load(path, true);
-		});
+		g_locFileWatcher = std::make_unique<fs::DirectoryWatcherCallback>(
+		  LOCALIZATION_ROOT_PATH + lan + '/',
+		  [](const util::Path &basePath, const util::Path &path, fs::FileWatcherEvent event) {
+			  if(spdlog::should_log(spdlog::level::trace))
+				  spdlog::trace("locale DirectoryWatcherCallback(basePath=\"{}\", path=\"{}\", event=\"{}\")", basePath.GetString(), path.GetString(), magic_enum::enum_name(event));
+			  if(event != fs::FileWatcherEvent::Modified)
+				  return;
+			  auto it = std::find(g_loadedFiles.begin(), g_loadedFiles.end(), path.GetString());
+			  if(it == g_loadedFiles.end())
+				  return;
+			  Con::COUT << "Reloading localization file '" << path << "'..." << Con::endl;
+			  load(path, true);
+		  },
+		  fs::DirectoryWatcher::WatchFlags::WatchSubDirectories);
 	}
 	catch(const std::runtime_error &err) {
 	}
@@ -342,10 +377,10 @@ std::string pragma::locale::determine_system_language()
 void pragma::locale::load_all()
 {
 	auto &lan = get_language();
-	std::vector<std::string> files;
-	fs::find_files(LOCALIZATION_ROOT_PATH + lan + "/texts/*.txt", &files, nullptr);
-	for(auto &f : files)
-		load_file(f, lan);
+	std::vector<std::string> dirs;
+	fs::find_files(util::DirPath(LOCALIZATION_ROOT_PATH) / lan, nullptr, &dirs);
+	for(auto &dir : dirs)
+		load_file(dir, lan);
 }
 pragma::string::Utf8String pragma::locale::get_used_characters()
 {
@@ -364,8 +399,10 @@ pragma::string::Utf8String pragma::locale::get_used_characters()
 		usedCharsStr += static_cast<char16_t>(c);
 	return usedCharsStr;
 }
-static bool save_localization(const pragma::locale::Localization &loc, const std::string &fileName, const std::string &lan)
+static bool save_localization(const pragma::locale::Localization &loc, std::string fileName, const std::string &lan)
 {
+	ufile::remove_extension_from_filename(fileName, std::vector {LOCALE_EXT_NO_DOT});
+	fileName += LOCALE_EXT;
 	std::vector<std::string> keys;
 	keys.reserve(loc.texts.size());
 	for(auto &pair : loc.texts)
@@ -397,7 +434,7 @@ static bool save_localization(const pragma::locale::Localization &loc, const std
 }
 bool pragma::locale::relocalize(const std::string &identifier, const std::string &newIdentifier, const std::string &oldCategory, const std::string &newCategory)
 {
-	auto fileName = oldCategory + ".txt";
+	auto fileName = oldCategory;
 	for(auto &[lan, lanInfo] : get_languages()) {
 		Localization loc {};
 		if(load_file(fileName, lan, loc) == LoadResult::Failed)
@@ -416,7 +453,7 @@ bool pragma::locale::relocalize(const std::string &identifier, const std::string
 }
 bool pragma::locale::localize(const std::string &identifier, const std::string &lan, const std::string &category, const string::Utf8String &text)
 {
-	auto fileName = category + ".txt";
+	auto fileName = category;
 	Localization loc {};
 	if(load_file(fileName, lan, loc) == LoadResult::Failed) {
 		auto success = false;

@@ -1,9 +1,0 @@
-"jp"
-{
-	$string displayName "日本語"
-	"font"
-	{
-		$array characterSetRequirements [string]["jp"]
-	}
-	$bool enabled true
-}

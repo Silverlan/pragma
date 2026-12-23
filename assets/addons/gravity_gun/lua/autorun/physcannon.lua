@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: MIT
 
 if CLIENT == true then
-	locale.load("weapon_physcannon.txt")
+	-- locale.load("weapon_physcannon")
 else
 	resource.add_lua_file("physcannon.lua")
 end

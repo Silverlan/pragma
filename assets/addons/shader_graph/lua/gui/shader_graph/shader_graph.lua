@@ -5,8 +5,7 @@ include("/gui/pfm/tutorials/element_connector_line.lua")
 include("node.lua")
 include("node_socket.lua")
 
-locale.load("sg_categories.txt")
-locale.load("sg_nodes.txt")
+locale.load("shader_graph")
 
 local Element = util.register_class("gui.ShaderGraph", gui.Base)
 function Element:OnInitialize()

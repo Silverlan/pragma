@@ -27,6 +27,32 @@ namespace pragma::locale {
 	static LoadResult load_file(const std::string &file, const std::string &lan);
 };
 
+static void record_missing_localization(std::string_view id)
+{
+	if(pragma::get_engine()->IsDeveloperModeEnabled() == false)
+		return;
+	if(pragma::locale::get_language() != "en")
+		return; // Only record if the reference language (English) is active
+	constexpr std::string_view FILE_PATH = "cache/missing_locales.txt";
+	auto contents = pragma::fs::read_file(FILE_PATH);
+	std::unordered_set<std::string> missingLocales;
+	if(contents) {
+		std::vector<std::string> entries;
+		pragma::string::explode(*contents, "\n", entries);
+		for(auto &entry : entries) {
+			if(entry.empty())
+				continue;
+			missingLocales.insert(entry);
+		}
+	}
+	missingLocales.insert(std::string {id});
+
+	std::stringstream newContents;
+	for(auto &id : missingLocales)
+		newContents << id << "\n";
+	pragma::fs::write_file(FILE_PATH, newContents.str());
+}
+
 pragma::locale::Localization::Localization() {}
 
 void pragma::locale::init() {}
@@ -286,6 +312,7 @@ std::string pragma::locale::get_text(const std::string &id, const std::vector<st
 {
 	auto it = g_localization.texts.find(id);
 	if(it == g_localization.texts.end()) {
+		record_missing_localization(id);
 		LOGGER.warn("Missing localization for '{}'!", id);
 		return std::string("<MISSING LOCALIZATION: ") + id + std::string(">");
 	}
@@ -297,6 +324,7 @@ pragma::string::Utf8String pragma::locale::get_text_utf8(const std::string &id, 
 {
 	auto it = g_localization.texts.find(id);
 	if(it == g_localization.texts.end()) {
+		record_missing_localization(id);
 		LOGGER.warn("Missing localization for '{}'!", id);
 		return std::string("<MISSING LOCALIZATION: ") + id + std::string(">");
 	}

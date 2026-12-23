@@ -50,7 +50,10 @@ function TabbedPanel:OnInitialize()
 	self.m_tabIdentifierToTab = {}
 
 	local content = gui.create_vbox(self):AddStyleClass("tabbed-panel__content-area")
-	self.m_tabBar = gui.create_hbox(content):AddStyleClass("tabbed-panel__tab-bar")
+
+	local scroll = gui.create("WIScrollContainer", content):AddStyleClass("tabbed-panel__tab-bar")
+	self.m_tabScroll = scroll
+	self.m_tabBar = gui.create_hbox(scroll):AddStyleClass("tabbed-panel__tab-strip")
 
 	self.m_panelArea = gui.create("WIBase", content):AddStyleClass("tabbed-panel__panels")
 end

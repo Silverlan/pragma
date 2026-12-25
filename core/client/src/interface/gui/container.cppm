@@ -23,12 +23,13 @@ export namespace pragma::gui::types {
 		int32_t GetPaddingBottom() const;
 		int32_t GetPaddingLeft() const;
 		int32_t GetPadding(Padding paddingType) const;
-		virtual void SizeToContents(bool x = true, bool y = true, ChangeSource changeSource = ChangeSource::User) override;
+		void SizeToContents(bool x = true, bool y = true, ChangeSource changeSource = ChangeSource::User) override;
+		int32_t GetInnerWidth() const override { return GetWidth() - GetPaddingLeft() - GetPaddingRight(); }
 
-		virtual void OnChildAdded(WIBase *child) override;
-		virtual void OnChildRemoved(WIBase *child) override;
+		void OnChildAdded(WIBase *child) override;
+		void OnChildRemoved(WIBase *child) override;
 	  protected:
-		virtual void DoUpdate() override;
+		void DoUpdate() override;
 		std::array<int32_t, 4> m_padding;
 		std::unordered_map<WIBase *, std::array<CallbackHandle, 2>> m_childCallbacks = {};
 	};

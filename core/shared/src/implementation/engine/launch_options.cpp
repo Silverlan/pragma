@@ -185,6 +185,12 @@ namespace pragma::launch_options {
 			get_launch_settings().Set("icon", argv.front());
 	}
 
+	static void rcon_server(const std::vector<std::string> &argv)
+	{
+		if(argv.empty() || util::to_boolean(argv.front()))
+			get_launch_settings().Set<udm::Boolean>("rcon_server", true);
+	}
+
 	static void luaext(const std::vector<std::string> &argv)
 	{
 		Lua::set_extended_lua_modules_enabled(true);
@@ -266,6 +272,8 @@ void pragma::register_launch_parameters(LaunchParaMap &map)
 
 	get_launch_settings().Set("icon", "materials/logo/pragma_window_icon.png");
 	map.RegisterParameterHelp("-icon", launch_options::icon, "<icon>", "changes the program icon");
+
+	map.RegisterParameterHelp("-rcon_server", launch_options::rcon_server, "", "starts the remote console server on launch (requires pr_rcon module).");
 
 	map.RegisterParameter("/?", launch_options::help);
 	map.RegisterParameter("-?", launch_options::help);

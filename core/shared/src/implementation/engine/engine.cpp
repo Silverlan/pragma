@@ -748,6 +748,25 @@ bool pragma::Engine::Initialize(int argc, char *argv[])
 		spdlog::trace("");
 	}
 
+	if(auto rconServer = m_launchSettings.Get<udm::Boolean>("rcon_server", false); rconServer) {
+		constexpr std::string_view rconModulePath = "modules/pr_rcon";
+		auto path = util::FilePath(rconModulePath);
+		auto additionalSearchDirectories = util::get_default_additional_library_search_directories(path.GetString());
+		path.PopFront();
+		std::string err;
+		auto libModule = util::load_library_module(path.GetString(), additionalSearchDirectories, {}, &err);
+		if(!libModule)
+			Con::CERR << "Failed to load rcon module '" << rconModulePath << "': " << err << Con::endl;
+		else {
+			auto *ptrAttachPragma = libModule->FindSymbolAddress<bool (*)(std::string &)>("pragma_attach");
+			if(ptrAttachPragma) {
+				err = {};
+				if(!ptrAttachPragma(err))
+					Con::CERR << "Failed to initialize rcon module '" << rconModulePath << "': " << err << Con::endl;
+			}
+		}
+	}
+
 	auto f = fs::open_file("git_info.txt", fs::FileMode::Read, nullptr, fs::SearchFlags::Local | fs::SearchFlags::NoMounts);
 	if(f) {
 		spdlog::info("Git Info:");

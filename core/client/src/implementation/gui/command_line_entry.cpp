@@ -122,6 +122,8 @@ void pragma::gui::types::WICommandLineEntry::InitializeAutoCompleteList()
 		auto *pContextMenu = WGUI::GetInstance().Create<WIContextMenu>();
 		pContextMenu->SetParentAndUpdateWindow(GetRootElement());
 		pContextMenu->SetZPos(100'000);
+		if(auto skinName = GetSkinName(); skinName)
+			pContextMenu->SetSkin(*skinName);
 		m_hAutoCompleteList = pContextMenu->GetHandle();
 		RemoveOnRemoval(pContextMenu);
 	}

@@ -735,6 +735,8 @@ static void register_gui(Lua::Interface &lua)
 	wiConsoleClassDef.def("SetText", &pragma::gui::types::WIConsole::SetText, luabind::return_self {});
 	wiConsoleClassDef.def("AppendText", &pragma::gui::types::WIConsole::AppendText);
 	wiConsoleClassDef.def("Clear", &pragma::gui::types::WIConsole::Clear);
+	wiConsoleClassDef.def("SetPollConsoleOutput", &pragma::gui::types::WIConsole::SetPollConsoleOutput);
+	wiConsoleClassDef.def("IsPollingConsoleOutput", &pragma::gui::types::WIConsole::IsPollingConsoleOutput);
 	wiConsoleClassDef.def("SetMaxLogLineCount", &pragma::gui::types::WIConsole::SetMaxLogLineCount, luabind::return_self {});
 	wiConsoleClassDef.def("GetMaxLogLineCount", &pragma::gui::types::WIConsole::GetMaxLogLineCount);
 	guiMod[wiConsoleClassDef];

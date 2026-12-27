@@ -169,7 +169,7 @@ static void debug_print_hierarchy(const pragma::gui::types::WIBase &el, const st
 	for(auto &hChild : *const_cast<pragma::gui::types::WIBase &>(el).GetChildren()) {
 		if(hChild.IsValid() == false)
 			continue;
-		debug_print_hierarchy(*hChild, subT, depth +1, maxDepth);
+		debug_print_hierarchy(*hChild, subT, depth + 1, maxDepth);
 	}
 }
 

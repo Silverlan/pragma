@@ -52,6 +52,7 @@ pragma::gui::types::WIConsole *pragma::gui::types::WIConsole::Open()
 	pConsole->SetAnchor(0, 0, 1, 1);
 	pConsole->SetFrame(*pFrame);
 	pConsole->SetIgnoreParentAlpha(true);
+	pConsole->SetPollConsoleOutput(true);
 
 	pConsole->UpdateConsoleMode();
 	pConsole->RequestFocus();
@@ -122,10 +123,6 @@ void pragma::gui::types::WIConsole::SetSimpleConsoleMode(bool simple, bool force
 			pFrame->SetSize(m_menuConsoleSize);
 		}
 	}
-	if(m_hLogBg.IsValid()) {
-		m_hLogBg->SetAlpha(simple ? 0.f : 0.75f);
-		m_hLogBg->SetRenderIfZeroAlpha(simple);
-	}
 	if(m_hCommandEntry.IsValid()) {
 		m_hCommandEntry->SetVisible(!simple);
 		//static_cast<WICommandLineEntry*>(m_hCommandEntry.get())->SetAutocompleteEnabled(!simple);
@@ -138,11 +135,18 @@ void pragma::gui::types::WIConsole::SetSimpleConsoleMode(bool simple, bool force
 	if(m_hLog.IsValid())
 		m_hLog->SetIgnoreParentAlpha(simple);
 	m_mode = simple ? Mode::SimplifiedOverlay : Mode::Standard;
+
+	if(simple)
+		AddStyleClass("console--overlay");
+	else
+		RemoveStyleClass("console--overlay");
+	RefreshSkin();
 }
 
 void pragma::gui::types::WIConsole::Initialize()
 {
 	WIBase::Initialize();
+	AddStyleClass("console");
 
 	EnableThinking();
 	SetSize(512, 256);
@@ -151,19 +155,24 @@ void pragma::gui::types::WIConsole::Initialize()
 	FontManager::LoadFont("console", "dejavu/DejaVuSansMono", settings);
 
 	auto &wgui = WGUI::GetInstance();
-	auto *pLogBg = wgui.Create<WIRect>(this);
-	pLogBg->SetColor(Color {20, 20, 20, 255});
-	m_hLogBg = pLogBg->GetHandle();
 
-	auto *pLogScrollContainer = wgui.Create<WIScrollContainer>(pLogBg);
+	auto contents = GetSystem().CreateVBox(this);
+	contents->AddStyleClass("console__content-area");
+
+	auto *pLogScrollContainer = wgui.Create<WIScrollContainer>(contents);
+	pLogScrollContainer->AddStyleClass("console__scroll-container");
 	pLogScrollContainer->SetAutoStickToBottom(true);
-	pLogScrollContainer->SetAlignment(Alignment::Fill);
+	m_hScrollContainer = pLogScrollContainer->GetHandle();
+	auto hScrollContainer = m_hScrollContainer;
+	pLogScrollContainer->AddCallback("OnSizeChanged", FunctionCallback<void>::Create([this]() { ScheduleLogLayout(); }));
 
 	auto *pLog = wgui.Create<WITextEntry>(pLogScrollContainer);
+	pLog->AddStyleClass("console__log");
 	pLog->SetMultiLine(true);
 	pLog->SetEditable(false);
 	pLog->SetSelectable(true);
 	m_hLog = pLog->GetHandle();
+	auto hLog = pLog->GetHandle();
 
 	auto *pText = pLog->GetTextElement();
 	if(pText) {
@@ -171,26 +180,16 @@ void pragma::gui::types::WIConsole::Initialize()
 		pText->SetAutoBreakMode(WIText::AutoBreak::WHITESPACE);
 		pText->SetTagsEnabled(true);
 		pText->SetName("console_log");
+		auto &formattedText = pText->GetFormattedTextObject();
+		formattedText.SetEscapesEnabled(true);
+		formattedText.SetPreserveTagsOnLineRemoval(false);
+
+		pText->AddCallback("OnContentsChanged", FunctionCallback<void>::Create([this]() { ScheduleLogLayout(); }));
 	}
 
-	auto *pCaret = pLog->GetCaretElement();
-	if(pCaret)
-		pCaret->SetColor(Color {222, 222, 222, 255});
-
-	auto *pBg = pLog->FindDescendantByName("background");
-	if(pBg)
-		pBg->Remove();
-
-	auto *pBgOutline = pLog->FindDescendantByName("background_outline");
-	if(pBgOutline)
-		pBgOutline->Remove();
-
-	auto *pEntry = wgui.Create<WICommandLineEntry>(this);
+	auto *pEntry = wgui.Create<WICommandLineEntry>(contents);
+	pEntry->AddStyleClass("console__entry-field");
 	pEntry->SetName("console_entry");
-	pEntry->SetSize(GetWidth() - 20, 26);
-	pEntry->SetPos(10, GetBottom() - pEntry->GetHeight() - 10);
-	pEntry->SetAnchor(0, 1, 1, 1);
-	auto hScrollContainer = pLogScrollContainer->GetHandle();
 	auto hThis = GetHandle();
 	m_cbCommandEntryVisibility = pEntry->GetVisibilityProperty()->AddCallback([hScrollContainer, hThis](std::reference_wrapper<const bool> oldValue, std::reference_wrapper<const bool> visible) mutable {
 		if(hScrollContainer.IsValid() == false || hThis.IsValid() == false)
@@ -200,7 +199,6 @@ void pragma::gui::types::WIConsole::Initialize()
 		auto *pScrollBar = static_cast<WIScrollContainer *>(hScrollContainer.get())->GetVerticalScrollBar();
 		pScrollBar->SetIgnoreParentAlpha(visible);
 	});
-	auto hLog = pLog->GetHandle();
 	pEntry->AddCallback("OnTextEntered", FunctionCallback<void>::Create([this, hThis, pEntry, hLog]() mutable {
 		if(hThis.IsValid() == false)
 			return;
@@ -219,11 +217,8 @@ void pragma::gui::types::WIConsole::Initialize()
 		}
 #endif
 		get_cengine()->ConsoleInput(cmd.cpp_str());
-		if(hLog.IsValid()) {
-			auto &log = *static_cast<WITextEntry *>(hLog.get());
-			auto *pText = log.GetTextElement();
-			AppendText(cmd.cpp_str() + '\n');
-		}
+		if(hLog.IsValid())
+			AppendText(string::escape_formatted_text(cmd.cpp_str()) + '\n');
 	}));
 	pEntry->SetAutocompleteHandler([this, pEntry, hThis](const std::string &cmd, std::vector<std::string> &args) {
 		if(hThis.IsValid() == false)
@@ -245,27 +240,18 @@ void pragma::gui::types::WIConsole::Initialize()
 			}
 		}
 
-		std::vector<std::pair<std::string_view, float>> bestCandidates(pEntry->GetAutoCompleteEntryLimit(), std::pair<std::string_view, float> {std::string_view {}, std::numeric_limits<float>::max()});
-		const auto fProcessConVars = [&cmd, &bestCandidates](const string::OrderedStringMap<std::shared_ptr<console::ConConf>> &conVars) {
-			for(auto &pair : conVars) {
-				auto percentage = string::calc_similarity(cmd, pair.first);
-				auto it = std::find_if(bestCandidates.begin(), bestCandidates.end(), [percentage](const std::pair<std::string_view, float> &pair) { return percentage < pair.second; });
-				if(it == bestCandidates.end())
-					continue;
-				it->first = pair.first;
-				it->second = percentage;
-			}
+		std::vector<std::pair<std::string_view, float>> candidates;
+		const auto fProcessConVars = [&cmd, &candidates](const auto &conVars) {
+			for(auto &pair : conVars)
+				candidates.emplace_back(pair.first, string::calc_similarity(cmd, pair.first));
 		};
 		fProcessConVars(get_cengine()->GetConVars());
-		auto *client = get_client_state();
-		if(client != nullptr)
+		if(auto *client = get_client_state(); client != nullptr)
 			fProcessConVars(client->GetConVars());
-		args.reserve(bestCandidates.size());
-		for(auto &candidate : bestCandidates) {
-			if(candidate.second == std::numeric_limits<float>::max())
-				break;
-			args.push_back(std::string {candidate.first});
-		}
+		auto n = std::min<size_t>(pEntry->GetAutoCompleteEntryLimit(), candidates.size());
+		std::partial_sort(candidates.begin(), candidates.begin() + n, candidates.end(), [](const auto &a, const auto &b) { return a.second < b.second; });
+		for(size_t i = 0; i < n; ++i)
+			args.push_back(std::string {candidates[i].first});
 	});
 	m_hCommandEntry = pEntry->GetHandle();
 
@@ -274,21 +260,10 @@ void pragma::gui::types::WIConsole::Initialize()
 		pText->SetFont("console");
 	get_cengine()->SetRecordConsoleOutput(true);
 
-	pLog->SetColor(Color {220, 220, 220, 255});
-
-	pLogBg->SetSize(GetWidth() - 20, GetHeight() - 40);
-	pLogBg->SetPos(10, 0);
-	pLogBg->SetAnchor(0, 0, 1, 1);
-
-	pLog->SetSize(pLogBg->GetSize());
 	pLog->AddCallback("OnSizeChanged", FunctionCallback<void>::Create([pLog, hScrollContainer]() mutable {
 		if(hScrollContainer.IsValid() == false)
 			return;
 		static_cast<WIScrollContainer *>(hScrollContainer.get())->Update();
-	}));
-	pLogBg->AddCallback("OnSizeChanged", FunctionCallback<void>::Create([hLog, pLogBg]() mutable {
-		if(hLog.IsValid())
-			hLog.get()->SetWidth(pLogBg->GetWidth());
 	}));
 
 	pLog->GetTextElement()->SetTagArgument("luafile", 0u, FunctionCallback<util::EventReply, std::reference_wrapper<const std::vector<std::string>>>::CreateWithOptionalReturn([](util::EventReply *result, std::reference_wrapper<const std::vector<std::string>> args) -> CallbackReturnType {
@@ -307,9 +282,8 @@ void pragma::gui::types::WIConsole::Initialize()
 		m_hCommandEntry->SetIgnoreParentAlpha(true);
 
 	auto *pMainMenu = get_client_state()->GetMainMenu();
-	if(pMainMenu) {
+	if(pMainMenu)
 		m_cbMainMenuVisibility = pMainMenu->GetVisibilityProperty()->AddCallback([this](std::reference_wrapper<const bool> oldValue, std::reference_wrapper<const bool> visible) { UpdateConsoleMode(); });
-	}
 }
 void pragma::gui::types::WIConsole::OnDescendantFocusGained(WIBase &el)
 {
@@ -339,39 +313,56 @@ void pragma::gui::types::WIConsole::OnRemove()
 		m_cbCommandEntryVisibility.Remove();
 	get_cengine()->SetRecordConsoleOutput(false);
 }
+void pragma::gui::types::WIConsole::SetPollConsoleOutput(bool poll) { m_pollConsoleOutput = poll; }
+bool pragma::gui::types::WIConsole::IsPollingConsoleOutput() const { return m_pollConsoleOutput; }
+void pragma::gui::types::WIConsole::UpdateLogLayout()
+{
+	auto *log = GetTextLogElement();
+	auto *scroll = static_cast<WIScrollContainer *>(m_hScrollContainer.get());
+	if(!log || !scroll)
+		return;
+	auto *text = log->GetTextElement();
+	if(!text)
+		return;
+
+	const auto w = std::max<int32_t>(scroll->GetWidth(), 1);
+	if(log->GetWidth() != w)
+		log->SetWidth(w);
+
+	const auto h = std::max<int32_t>(text->GetHeight(), scroll->GetHeight());
+	if(log->GetHeight() != h)
+		log->SetHeight(h);
+}
 void pragma::gui::types::WIConsole::Think(const std::shared_ptr<prosper::IPrimaryCommandBuffer> &drawCmd)
 {
 	WIBase::Think(drawCmd);
+	if(m_logLayoutDirty) {
+		m_logLayoutDirty = false;
+		UpdateLogLayout();
+	}
+	if(!IsPollingConsoleOutput())
+		return;
 	if(m_hLog.IsValid() == false)
 		return;
 	auto conOutput = get_cengine()->PollConsoleOutput();
 	if(conOutput.has_value() == false)
 		return;
-	std::string text = "";
-	std::optional<Color> currentColor = {};
+	std::string text;
 	while(conOutput.has_value()) {
-		if(conOutput->color) {
-			if(currentColor.has_value() == false || *conOutput->color != *currentColor) {
-				if(currentColor.has_value())
-					text += "{[/c]}";
-				currentColor = *conOutput->color;
-				text += "{[c:" + conOutput->color->ToHexColor() + "]}";
-			}
-		}
-		else if(currentColor.has_value()) {
-			text += "{[/c]}";
-			currentColor = {};
-		}
-		text += conOutput->output;
+		m_ansi.Convert(conOutput->output, conOutput->color ? std::optional<Color> {*conOutput->color} : std::nullopt, text);
 		conOutput = get_cengine()->PollConsoleOutput();
 	}
-	if(currentColor.has_value()) {
-		text += "{[/c]}";
-		currentColor = {};
-	}
+	m_ansi.EndBatch(text);
 
 	if(m_pendingConsoleOutput.empty() == false)
 		text = m_pendingConsoleOutput + text;
+
+	// '\r' rewrites the unfinished last line
+	for(size_t cr; (cr = text.find('\r')) != std::string::npos;) {
+		auto lineStart = text.rfind('\n', cr);
+		lineStart = (lineStart == std::string::npos) ? 0 : lineStart + 1;
+		text.erase(lineStart, cr - lineStart + 1);
+	}
 	m_pendingConsoleOutput = AppendText(text);
 }
 
@@ -416,7 +407,8 @@ void pragma::gui::types::WIConsole::UpdateConsoleMode()
 {
 	if(m_mode == Mode::ExternalOwnership)
 		return;
-	SetSimpleConsoleMode(get_client_state()->IsMainMenuOpen() == false);
+	SetSimpleConsoleMode(false);
+	//(get_client_state()->IsMainMenuOpen() == false);
 }
 void pragma::gui::types::WIConsole::InitializeSnapAreas()
 {
@@ -472,7 +464,7 @@ void pragma::gui::types::WIConsole::SetText(const std::string &text)
 	if(pText == nullptr)
 		return;
 	pLog->SetText(text);
-	pLog->SizeToContents();
+	ScheduleLogLayout();
 	auto maxLines = GetMaxLogLineCount();
 	auto numLinesRemove = static_cast<int32_t>(pText->GetLineCount()) - static_cast<int32_t>(maxLines);
 	if(numLinesRemove <= 0)
@@ -486,7 +478,7 @@ void pragma::gui::types::WIConsole::SetText(const std::string &text)
 		--numLinesRemove;
 	}
 	pLog->SetText(ltext);
-	pLog->SizeToContents();
+	ScheduleLogLayout();
 }
 std::string_view pragma::gui::types::WIConsole::AppendText(const std::string &text)
 {
@@ -525,7 +517,7 @@ std::string_view pragma::gui::types::WIConsole::AppendText(const std::string &te
 	while(pText->GetTotalLineCount() > maxLines)
 		pText->PopFrontLine();
 
-	pLog->SizeToContents();
+	ScheduleLogLayout();
 	return remaining;
 }
 void pragma::gui::types::WIConsole::SetMaxLogLineCount(uint32_t count) { m_maxLogLineCount = count; }

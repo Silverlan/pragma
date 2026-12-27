@@ -3,6 +3,7 @@
 
 export module pragma.client:gui.console;
 
+export import :gui.ansi;
 export import :gui.command_line_entry;
 export import :gui.frame;
 
@@ -16,15 +17,18 @@ export namespace pragma::gui::types {
 		enum class Mode : uint8_t { Standard = 0, SimplifiedOverlay, ExternalWindow, ExternalOwnership };
 
 		WIConsole() = default;
-		virtual void Initialize() override;
-		virtual void OnRemove() override;
-		virtual void Think(const std::shared_ptr<prosper::IPrimaryCommandBuffer> &drawCmd) override;
-		virtual void RequestFocus() override;
-		virtual void OnDescendantFocusGained(WIBase &el) override;
-		virtual void OnDescendantFocusKilled(WIBase &el) override;
+		void Initialize() override;
+		void OnRemove() override;
+		void Think(const std::shared_ptr<prosper::IPrimaryCommandBuffer> &drawCmd) override;
+		void RequestFocus() override;
+		void OnDescendantFocusGained(WIBase &el) override;
+		void OnDescendantFocusKilled(WIBase &el) override;
 
 		WICommandLineEntry *GetCommandLineEntryElement();
 		WITextEntry *GetTextLogElement();
+
+		void SetPollConsoleOutput(bool poll);
+		bool IsPollingConsoleOutput() const;
 
 		void SetExternallyOwned(bool externallyOwned);
 		bool IsExternallyOwned() const;
@@ -52,13 +56,19 @@ export namespace pragma::gui::types {
 		std::string m_pendingConsoleOutput = {};
 		WIHandle m_hFrame = {};
 		WIHandle m_hLog = {};
-		WIHandle m_hLogBg = {};
 		WIHandle m_hCommandEntry = {};
 		WIHandle m_hTopSnapArea = {};
 		CallbackHandle m_cbConsoleOutput = {};
 		CallbackHandle m_cbMainMenuVisibility = {};
 		CallbackHandle m_cbCommandEntryVisibility = {};
 		Mode m_mode = Mode::Standard;
+		AnsiTextConverter m_ansi;
+		bool m_pollConsoleOutput = false;
+
+		WIHandle m_hScrollContainer;
+		bool m_logLayoutDirty = true;
+		void ScheduleLogLayout() { m_logLayoutDirty = true; }
+		void UpdateLogLayout();
 
 		Vector2i m_menuConsolePos = {};
 		Vector2i m_menuConsoleSize = {};

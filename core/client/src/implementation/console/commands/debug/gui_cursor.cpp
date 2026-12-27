@@ -475,7 +475,7 @@ static void debug_dump_font_glyph_map(pragma::NetworkState *state, pragma::BaseP
 		return;
 	}
 	auto &glyphImg = glyphMap->GetImage();
-	std::string fileName = "tmp/font_" + fontName + "_glyph_map";
+	std::string fileName = "temp/font_" + fontName + "_glyph_map";
 
 	pragma::image::TextureInfo texInfo {};
 	texInfo.containerFormat = pragma::image::TextureInfo::ContainerFormat::DDS;

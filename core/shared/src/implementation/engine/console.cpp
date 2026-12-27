@@ -87,6 +87,33 @@ void pragma::Engine::ConsoleInput(const std::string_view &line, bool printLine) 
 	m_consoleInput.push({std::string {line}, printLine});
 }
 
+void pragma::Engine::NotifyConsoleOutputListeners(std::string_view text, const std::optional<Color> &color)
+{
+	thread_local bool inListener = false;
+	if(inListener)
+		return;
+	inListener = true;
+	{
+		std::shared_lock lock {m_outputListenerMutex};
+		for(auto &[id, listener] : m_outputListeners)
+			listener(text, color);
+	}
+	inListener = false;
+}
+
+uint32_t pragma::Engine::AddConsoleOutputListener(ConsoleOutputListener listener)
+{
+	std::unique_lock lock {m_outputListenerMutex};
+	auto id = ++m_nextOutputListenerId;
+	m_outputListeners[id] = std::move(listener);
+	return id;
+}
+void pragma::Engine::RemoveConsoleOutputListener(uint32_t id)
+{
+	std::unique_lock lock {m_outputListenerMutex};
+	m_outputListeners.erase(id);
+}
+
 void pragma::Engine::ToggleConsole()
 {
 	if(IsConsoleOpen()) {

@@ -790,6 +790,8 @@ bool pragma::Engine::Initialize(int argc, char *argv[])
 		m_consoleOutputMutex.lock();
 		m_consoleOutput.push({std::string {output}, flags, color ? pragma::util::make_shared<Color>(*color) : nullptr});
 		m_consoleOutputMutex.unlock();
+
+		NotifyConsoleOutputListeners(output, color ? *color : std::optional<Color> {});
 	});
 
 	RegisterConsoleCommands();

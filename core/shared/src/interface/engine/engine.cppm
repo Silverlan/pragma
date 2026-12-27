@@ -183,6 +183,12 @@ export {
 			// Console
 			void ConsoleInput(const std::string_view &line, bool printLine = true);
 			void ProcessConsoleInput(const std::string_view &line, KeyState pressState = KeyState::Press, float magnitude = 1.f);
+			void NotifyConsoleOutputListeners(std::string_view text, const std::optional<Color> &color);
+
+			using ConsoleOutputListener = std::function<void(std::string_view text, const std::optional<Color> &color)>;
+			uint32_t AddConsoleOutputListener(ConsoleOutputListener listener);
+			void RemoveConsoleOutputListener(uint32_t id);
+
 			// Lua
 			virtual NetworkState *GetNetworkState(lua::State *l);
 			virtual Lua::Interface *GetLuaInterface(lua::State *l);
@@ -323,6 +329,10 @@ export {
 			};
 			std::queue<ConsoleInputInfo> m_consoleInput;
 			std::mutex m_consoleInputMutex;
+
+			std::shared_mutex m_outputListenerMutex;
+			std::unordered_map<uint32_t, ConsoleOutputListener> m_outputListeners;
+			uint32_t m_nextOutputListenerId = 0;
 
 			std::queue<ConsoleOutput> m_consoleOutput = {};
 			void ProcessConsoleInput(KeyState pressState = KeyState::Press);

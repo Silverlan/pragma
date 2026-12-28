@@ -40,7 +40,7 @@ pr_fetch_external_lib("networkmanager"          "https://github.com/Silverlan/ne
 pr_fetch_external_lib("oskit"                   "https://github.com/Silverlan/oskit"                  "897e250eff19d640db31535758f8737a306056ac")
 pr_fetch_external_lib("panima"                  "https://github.com/Silverlan/panima"                 "78d454726fdd3aca3512fb52844af11fe33f11cf")
 pr_fetch_external_lib("prosper"                 "https://github.com/Silverlan/prosper"                "60b48d0397501ceb6ed749b0729e507a1b4e3dbb")
-pr_fetch_external_lib("sharedutils"             "https://github.com/Silverlan/sharedutils"            "c3e28e177e531a0cffc944510071eb23c928c6c4")
+pr_fetch_external_lib("sharedutils"             "https://github.com/Silverlan/sharedutils"            "ffd94a7c150ce93888094a61c7e579f07a8ab2be")
 pr_fetch_external_lib("util_bsp"                "https://github.com/Silverlan/util_bsp"               "6800751473a2fdad8767497283eb69853fec16bd")
 pr_fetch_external_lib("util_formatted_text"     "https://github.com/Silverlan/util_formatted_text"    "764b3430f05e601b67415ddc36dcf4ef80051d0d")
 pr_fetch_external_lib("util_image"              "https://github.com/Silverlan/util_image"             "3bcf960eab9bd9c0149f18551d1dc4de4d83ac01")

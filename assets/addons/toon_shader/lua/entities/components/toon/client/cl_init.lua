@@ -1,7 +1,7 @@
 -- SPDX-FileCopyrightText: (c) 2024 Silverlan <opensource@pragma-engine.com>
 -- SPDX-License-Identifier: MIT
 
-locale.load("toon_shader.txt")
+locale.load("toon_shader")
 
 local Component = util.register_class("ents.ToonComponent", BaseEntityComponent)
 function Component:Initialize()

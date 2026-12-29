@@ -21,6 +21,8 @@ local function cleanup()
 	file.delete(testLocaleFilePath)
 end
 
+file.create_path(file.get_file_path(testLocaleFilePath))
+
 if(not file.write(testLocaleFilePath, contents)) then
 	cleanup()
 	return false, "Failed to write test localization file '" .. testLocaleFilePath .. "'!"

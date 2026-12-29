@@ -204,6 +204,7 @@ void pragma::gui::types::WITransformable::Initialize()
 	if(!m_hMoveRect.IsValid())
 		m_hMoveRect = CreateChild<WIBase>();
 	auto *pMoveRect = m_hMoveRect.get();
+	pMoveRect->SetBackgroundElement(true, false);
 	pMoveRect->AddStyleClass("transformable__transform-rect");
 	pMoveRect->SetMouseInputEnabled(math::is_flag_set(m_stateFlags, StateFlags::Draggable));
 	pMoveRect->AddCallback("OnMouseEvent",

@@ -74,15 +74,13 @@ function gui.WIFileDialog:OnInitialize()
 	pFileName:AddCallback("OnTextEntered", function() self:Accept() end)
 	self.m_pFileName = pFileName
 
-	local pButtonOpen = gui.create("wibutton", footer)
+	local pButtonOpen = gui.create("pfm_button", footer)
 	pButtonOpen:SetName("apply")
-	pButtonOpen:AddStyleClass("file-dialog__button")
 	pButtonOpen:AddCallback("OnPressed", function(pButton) self:Accept() end)
 	self.m_pButtonOpen = pButtonOpen
 
-	local pButtonCancel = gui.create("wibutton", footer)
+	local pButtonCancel = gui.create("pfm_button", footer)
 	pButtonCancel:SetName("cancel")
-	pButtonCancel:AddStyleClass("file-dialog__button")
 	pButtonCancel:SetText(locale.get_text("cancel"))
 	pButtonCancel:AddCallback("OnPressed", function(pButton) self:Close() end)
 	self.m_pButtonCancel = pButtonCancel

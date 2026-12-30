@@ -20,9 +20,24 @@ void BaseModelComponent::RegisterMembers(EntityComponentManager &componentManage
 	using T = BaseModelComponent;
 
 	{
+		using TSkinCount = uint32_t;
+		auto memberInfo = create_component_member_info<T, TSkinCount, ComponentMemberInfo::Noop {}, static_cast<TSkinCount (T::*)() const>(&T::GetSkinCount)>("skinCount", 0);
+		memberInfo.SetFlag(ComponentMemberFlags::ReadOnly, true);
+		memberInfo.SetFlag(ComponentMemberFlags::HideInInterface, true);
+		memberInfo.SetMin(0.f);
+		registerMember(std::move(memberInfo));
+	}
+	{
 		using TSkin = uint32_t;
 		auto memberInfo = create_component_member_info<T, TSkin, static_cast<void (T::*)(TSkin)>(&T::SetSkin), static_cast<TSkin (T::*)() const>(&T::GetSkin)>("skin", 0);
 		memberInfo.SetMin(0.f);
+
+		auto skinCountName = "model/skinCount";
+		auto dynamicRangeMd = pragma::util::make_shared<ents::DynamicRangeMetaData>();
+		dynamicRangeMd->maxProperty = skinCountName;
+		dynamicRangeMd->maxIsCount = true;
+		memberInfo.AddTypeMetaData(dynamicRangeMd);
+
 		registerMember(std::move(memberInfo));
 	}
 	{
@@ -66,6 +81,13 @@ void BaseModelComponent::Initialize()
 			return util::EventReply::Unhandled;
 		return util::EventReply::Handled;
 	});
+}
+
+uint32_t BaseModelComponent::GetSkinCount() const
+{
+	if(!m_model)
+		return 0;
+	return m_model->GetTextureGroups().size();
 }
 
 void BaseModelComponent::SetMaxDrawDistance(float maxDist) { m_maxDrawDistance = maxDist; }

@@ -227,10 +227,10 @@ std::optional<ComponentMemberInfo> LuaCore::get_component_member_info(lua::State
 							}
 
 							auto &pos = value.GetOrigin();
-							posInfo->getterFunction(*posInfo, component, &pos);
+							posInfo->Get(*posInfo, component, &pos);
 
 							auto &rot = value.GetRotation();
-							rotInfo->getterFunction(*rotInfo, component, &rot);
+							rotInfo->Get(*rotInfo, component, &rot);
 
 							if constexpr(std::is_same_v<T, udm::ScaledTransform>) {
 								auto *scaleInfo = component.GetMemberInfo(info->transformCompositeInfo->scaleIdx);
@@ -239,7 +239,7 @@ std::optional<ComponentMemberInfo> LuaCore::get_component_member_info(lua::State
 									return;
 								}
 								auto &scale = value.GetScale();
-								scaleInfo->getterFunction(*scaleInfo, component, &scale);
+								scaleInfo->Get(*scaleInfo, component, &scale);
 							}
 						};
 						assert(!onChange);
@@ -259,8 +259,8 @@ std::optional<ComponentMemberInfo> LuaCore::get_component_member_info(lua::State
 								  return;
 							  }
 
-							  posInfo->setterFunction(*posInfo, component, &value.GetOrigin());
-							  rotInfo->setterFunction(*rotInfo, component, &value.GetRotation());
+							  posInfo->Set(*posInfo, component, &value.GetOrigin());
+							  rotInfo->Set(*rotInfo, component, &value.GetRotation());
 
 							  if constexpr(std::is_same_v<T, udm::ScaledTransform>) {
 								  auto *scaleInfo = component.GetMemberInfo(info->transformCompositeInfo->scaleIdx);
@@ -268,7 +268,7 @@ std::optional<ComponentMemberInfo> LuaCore::get_component_member_info(lua::State
 									  spdlog::trace("Transform property '" + std::string {*memberInfo.GetName()} + "' points to invalid scale property!");
 									  return;
 								  }
-								  scaleInfo->setterFunction(*scaleInfo, component, &value.GetScale());
+								  scaleInfo->Set(*scaleInfo, component, &value.GetScale());
 							  }
 						  },
 						  getter>(std::move(tmpMemberName));

@@ -36,7 +36,7 @@ pragma::BaseEntityComponent *pragma::Game::CreateMapComponent(ecs::BaseEntity &e
 	auto udmData = componentData.GetData();
 	for(auto &pair : udm::LinkedPropertyWrapper {*udmData}.ElIt()) {
 		auto *memberInfo = c->FindMemberInfo(std::string {pair.key});
-		if(!memberInfo || !memberInfo->setterFunction || !pragma::ents::is_udm_member_type(memberInfo->type))
+		if(!memberInfo || !memberInfo->HasSetter() || !pragma::ents::is_udm_member_type(memberInfo->type))
 			continue;
 		auto udmType = pragma::ents::member_type_to_udm_type(memberInfo->type);
 		auto &udmProp = pair.property;
@@ -50,7 +50,7 @@ pragma::BaseEntityComponent *pragma::Game::CreateMapComponent(ecs::BaseEntity &e
 				if constexpr(udm::is_convertible<T0, T1>()) {
 					auto val = udmProp.ToValue<T1>();
 					if(val)
-						memberInfo->setterFunction(*memberInfo, *c, &*val);
+						memberInfo->Set(*memberInfo, *c, &*val);
 				}
 			});
 		});

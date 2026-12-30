@@ -331,7 +331,8 @@ std::optional<Lua::udm_type> pragma::LuaCore::get_member_value(lua::State *l, Ba
 			return {};
 		else {
 			T value;
-			memberInfo.getterFunction(memberInfo, component, &value);
+			if(!memberInfo.Get(memberInfo, component, &value))
+				return Lua::nil;
 			if constexpr(std::is_same_v<T, ents::Element>) {
 				if(!value)
 					return Lua::nil;
@@ -355,24 +356,22 @@ bool pragma::LuaCore::set_member_value(lua::State *l, BaseEntityComponent &compo
 							if(!e.has_value())
 								return false;
 							auto v = static_cast<T>(*e);
-							memberInfo.setterFunction(memberInfo, component, &v);
-							return true;
+							return memberInfo.Set(memberInfo, component, &v);
 						}
 						auto v = luabind::object_cast<T>(value);
-						memberInfo.setterFunction(memberInfo, component, &v);
-						return true;
+						return memberInfo.Set(memberInfo, component, &v);
 					}
 					// Unreachable
 					return false;
 				}
 				auto v = luabind::object_cast<T>(value);
-				memberInfo.setterFunction(memberInfo, component, &v);
+				return memberInfo.Set(memberInfo, component, &v);
 			}
 			else {
 				auto *v = luabind::object_cast<T *>(value);
 				if(!v)
 					return false;
-				memberInfo.setterFunction(memberInfo, component, v);
+				return memberInfo.Set(memberInfo, component, v);
 			}
 			return true;
 		}
@@ -383,22 +382,19 @@ bool pragma::LuaCore::set_member_value(lua::State *l, BaseEntityComponent &compo
 {
 	if(memberInfo.type != ents::EntityMemberType::Entity)
 		return false;
-	memberInfo.setterFunction(memberInfo, component, &eref);
-	return true;
+	return memberInfo.Set(memberInfo, component, &eref);
 }
 bool pragma::LuaCore::set_member_value(lua::State *l, BaseEntityComponent &component, const ComponentMemberInfo &memberInfo, const MultiEntityURef &eref)
 {
 	if(memberInfo.type != ents::EntityMemberType::MultiEntity)
 		return false;
-	memberInfo.setterFunction(memberInfo, component, &eref);
-	return true;
+	return memberInfo.Set(memberInfo, component, &eref);
 }
 bool pragma::LuaCore::set_member_value(lua::State *l, BaseEntityComponent &component, const ComponentMemberInfo &memberInfo, const EntityUComponentMemberRef &eref)
 {
 	if(memberInfo.type != ents::EntityMemberType::ComponentProperty)
 		return false;
-	memberInfo.setterFunction(memberInfo, component, &eref);
-	return true;
+	return memberInfo.Set(memberInfo, component, &eref);
 }
 static void get_dynamic_member_ids(pragma::BaseEntityComponent &c, std::vector<pragma::ComponentMemberIndex> &memberIndices)
 {
@@ -795,10 +791,11 @@ void pragma::LuaCore::register_entity_component_classes(lua::State *l, luabind::
 		  if(!info || info->type != ents::EntityMemberType::Element)
 			  return;
 		  ents::Element el;
-		  info->getterFunction(*info, component, &el);
+		  if(!info->Get(*info, component, &el))
+			  return;
 		  // The property will not actually be changed, but this will invoke the setter-function,
 		  // which acts as a change callback.
-		  info->setterFunction(*info, component, &el);
+		  info->Set(*info, component, &el);
 	  });
 	entityComponentDef.def(
 	  "InvokeElementMemberChangeCallback", +[](BaseEntityComponent &component, uint32_t memberIndex) {
@@ -806,10 +803,11 @@ void pragma::LuaCore::register_entity_component_classes(lua::State *l, luabind::
 		  if(!info || info->type != ents::EntityMemberType::Element)
 			  return;
 		  ents::Element el;
-		  info->getterFunction(*info, component, &el);
+		  if(!info->Get(*info, component, &el))
+			  return;
 		  // The property will not actually be changed, but this will invoke the setter-function,
 		  // which acts as a change callback.
-		  info->setterFunction(*info, component, &el);
+		  info->Set(*info, component, &el);
 	  });
 	entityComponentDef.def("GetMemberValue", &get_member_value);
 	entityComponentDef.def(

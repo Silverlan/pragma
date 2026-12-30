@@ -154,7 +154,8 @@ void BaseEntityComponent::SetPropertyAnimated(const std::string &property, bool 
 					using T = typename decltype(tag)::type;
 					if constexpr(pragma::is_animatable_type_v<T>) {
 						T value;
-						memberInfo->getterFunction(*memberInfo, *this, &value);
+						if(!memberInfo->Get(*memberInfo, *this, &value))
+							return;;
 
 						auto channel = anim->AddChannel(targetPath, udm::type_to_enum<T>());
 						channel->template AddValue<T>(0.f, value);
@@ -191,7 +192,7 @@ template<typename TValue, bool parentSpaceOnly = false>
 static bool get_transform_member_value(const BaseEntityComponent &component, ComponentMemberIndex idx, math::CoordinateSpace space, TValue &outValue, void (*getValue)(const ComponentMemberInfo &, BaseEntityComponent &, void *, const void *))
 {
 	auto *memberInfo = component.GetMemberInfo(idx);
-	if(!memberInfo || !memberInfo->getterFunction || (space != math::CoordinateSpace::Local && space != math::CoordinateSpace::World && space != math::CoordinateSpace::Object))
+	if(!memberInfo || !memberInfo->HasGetter() || (space != math::CoordinateSpace::Local && space != math::CoordinateSpace::World && space != math::CoordinateSpace::Object))
 		return false;
 	if constexpr(std::is_same_v<TValue, math::Transform> || std::is_same_v<TValue, math::ScaledTransform>) {
 		if(memberInfo->type != ents::EntityMemberType::Transform && memberInfo->type != ents::EntityMemberType::ScaledTransform) {
@@ -324,7 +325,7 @@ static bool get_transform_member_value(const BaseEntityComponent &component, Com
 template<typename TValue, bool parentSpaceOnly>
 bool get_transform_member_value(const BaseEntityComponent &component, ComponentMemberIndex idx, math::CoordinateSpace space, TValue &outValue)
 {
-	return get_transform_member_value<TValue, parentSpaceOnly>(component, idx, space, outValue, +[](const ComponentMemberInfo &memberInfo, BaseEntityComponent &component, void *outData, const void *) { memberInfo.getterFunction(memberInfo, component, outData); });
+	return get_transform_member_value<TValue, parentSpaceOnly>(component, idx, space, outValue, +[](const ComponentMemberInfo &memberInfo, BaseEntityComponent &component, void *outData, const void *) { memberInfo.Get(memberInfo, component, outData); });
 }
 
 template<typename TValue>
@@ -405,7 +406,7 @@ static bool set_transform_member_value(BaseEntityComponent &component, Component
 				return false;
 			else {
 				auto cnvVal = udm::convert<TValue, T>(value);
-				memberInfo->setterFunction(*memberInfo, component, &cnvVal);
+				memberInfo->Set(*memberInfo, component, &cnvVal);
 				return true;
 			}
 		});

@@ -64,6 +64,7 @@ export {
 			unsigned int GetSkin() const;
 			const std::shared_ptr<util::UInt32Property> &GetSkinProperty() const;
 			virtual void SetSkin(unsigned int skin);
+			uint32_t GetSkinCount() const;
 			const std::vector<uint32_t> &GetBodyGroups() const;
 			UInt32 GetBodyGroup(unsigned int groupId) const;
 			void SetBodyGroup(const std::string &name, UInt32 id);

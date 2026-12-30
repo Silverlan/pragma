@@ -42,8 +42,8 @@ void GlobalAnimationChannelQueueProcessor::ApplyValues()
 			auto &memberInfo = *channelCacheData.memberInfo;
 			if(!math::is_flag_set(channelCacheData.changed, AnimationChannelCacheData::State::Dirty | AnimationChannelCacheData::State::AlwaysDirty))
 				continue;
-			memberInfo.setterFunction(memberInfo, component, channelCacheData.data.data());
-			math::set_flag(const_cast<AnimationChannelCacheData &>(channelCacheData).changed, AnimationChannelCacheData::State::Dirty, false);
+			if(memberInfo.Set(memberInfo, component, channelCacheData.data.data()))
+				math::set_flag(const_cast<AnimationChannelCacheData &>(channelCacheData).changed, AnimationChannelCacheData::State::Dirty, false);
 		}
 		m_itemCompleteCount += (range.indexAfterLast - range.start);
 	}

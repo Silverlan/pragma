@@ -470,9 +470,12 @@ void Lua::Entity::register_class(luabind::class_<pragma::ecs::BaseEntity> &class
 						  Con::COUT << "Unknown value";
 					  else {
 						  T value;
-						  info->getterFunction(*info, *c, &value);
-						  auto str = ::udm::convert<T, ::udm::String>(value);
-						  Con::COUT << str;
+						  if(info->Get(*info, *c, &value)) {
+							  auto str = ::udm::convert<T, ::udm::String>(value);
+							  Con::COUT << str;
+						  }
+						  else
+							  Con::COUT << "<No Getter>";
 					  }
 				  });
 				  Con::COUT << Con::endl;

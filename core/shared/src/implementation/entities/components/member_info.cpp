@@ -70,7 +70,7 @@ ComponentMemberInfo &ComponentMemberInfo::operator=(const ComponentMemberInfo &o
 			});
 		}
 	}
-	static_assert(sizeof(*this) == 144);
+	static_assert(sizeof(*this) == 152);
 	return *this;
 }
 void ComponentMemberInfo::SetSpecializationType(AttributeSpecializationType type)

@@ -121,8 +121,10 @@ game::ValueDriver::Result game::ValueDriver::Apply(ecs::BaseEntity &ent)
 	udm::visit_ng(udmType, [l, &arg, member, &component](auto tag) {
 		using T = typename decltype(tag)::type;
 		T value;
-		member->getterFunction(*member, *component, &value);
-		arg = luabind::object {l, value};
+		if(member->Get(*member, *component, &value))
+			arg = luabind::object {l, value};
+		else
+			arg = Lua::nil;
 	});
 	luaExpression.push(l);
 	arg.push(l);
@@ -138,7 +140,8 @@ game::ValueDriver::Result game::ValueDriver::Apply(ecs::BaseEntity &ent)
 				using T = typename decltype(tag)::type;
 				if constexpr(pragma::is_valid_component_property_type_v<T>) {
 					T value;
-					memInfo->getterFunction(*memInfo, *c, &value);
+					if(!memInfo->Get(*memInfo, *c, &value))
+						return Lua::nil;
 					return luabind::object {l, value};
 				}
 				else
@@ -234,7 +237,7 @@ game::ValueDriver::Result game::ValueDriver::Apply(ecs::BaseEntity &ent)
 		using T = typename decltype(tag)::type;
 		try {
 			auto ret = luabind::object_cast<T>(result);
-			member->setterFunction(*member, *component, &ret);
+			member->Set(*member, *component, &ret);
 		}
 		catch(const luabind::cast_failed &e) {
 			spdlog::trace("Failed to execute value driver (Expr: '{}') for member '{}' of component {} of driver entity '{}': Expression return value has type which is incompatible with expected type '{}'!", expression, m_memberReference.GetMemberName(), m_componentId, ent.ToString(),

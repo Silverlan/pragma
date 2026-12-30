@@ -332,15 +332,14 @@ bool PanimaComponent::GetRawPropertyValue(panima::AnimationManager &manager, con
 		return res;
 	auto memberType = static_cast<udm::Type>(memberInfo->type);
 	// No animation channel found, just return the current property value of the component
-	if(type == memberType) {
-		memberInfo->getterFunction(*memberInfo, *c, outValue);
-		return true;
-	}
+	if(type == memberType)
+		return memberInfo->Get(*memberInfo, *c, outValue);
 	// Conversion required
 	return udm::visit_ng(memberType, [type, memberInfo, &c, outValue](auto tag) {
 		using T = typename decltype(tag)::type;
 		T value;
-		memberInfo->getterFunction(*memberInfo, *c, &value);
+		if(!memberInfo->Get(*memberInfo, *c, &value))
+			return false;
 		return udm::visit_ng(type, [&value, outValue](auto tag) {
 			using TOut = typename decltype(tag)::type;
 			if constexpr(udm::is_convertible<T, TOut>()) {
@@ -477,7 +476,7 @@ void PanimaComponent::InitializeAnimationChannelValueSubmitters(AnimationManager
 
 		auto vsGetMemberChannelSubmitter = [this, valueComponents, &path, &memberIdx, channelIdx, &channelValueSubmitters, &channelCache, &component]<typename TMember>(auto tag) mutable {
 			using TChannel = typename decltype(tag)::type;
-			constexpr auto setMemberValue = [](const ComponentMemberInfo &memberInfo, BaseEntityComponent &component, const void *value, void *userData) { memberInfo.setterFunction(memberInfo, component, value); };
+			constexpr auto setMemberValue = [](const ComponentMemberInfo &memberInfo, BaseEntityComponent &component, const void *value, void *userData) { memberInfo.Set(memberInfo, component, value); };
 			if(!valueComponents || valueComponents->empty()) {
 				if constexpr(std::is_same_v<TChannel, TMember>)
 					channelValueSubmitters[channelIdx] = get_member_channel_submitter<TChannel, TMember, 0>(component, channelCache[channelIdx], *memberIdx, setMemberValue);
@@ -720,8 +719,8 @@ void PanimaComponent::ApplyAnimationValues(GlobalAnimationChannelQueueProcessor 
 				auto &memberInfo = *channelCacheData.memberInfo;
 				if(!math::is_flag_set(channelCacheData.changed, AnimationChannelCacheData::State::Dirty | AnimationChannelCacheData::State::AlwaysDirty))
 					continue;
-				memberInfo.setterFunction(memberInfo, component, channelCacheData.data.data());
-				math::set_flag(channelCacheData.changed, AnimationChannelCacheData::State::Dirty, false);
+				if(memberInfo.Set(memberInfo, component, channelCacheData.data.data()))
+					math::set_flag(channelCacheData.changed, AnimationChannelCacheData::State::Dirty, false);
 			}
 		}
 	}

@@ -192,7 +192,10 @@ static void print_component_properties(const pragma::ComponentMemberInfo &member
 		if(pragma::ents::is_udm_member_type(memberInfo.type)) {
 			if constexpr(udm::is_convertible<T, udm::String>()) {
 				T value;
-				memberInfo.getterFunction(memberInfo, component, &value);
+				if(!memberInfo.Get(memberInfo, component, &value)) {
+					Con::COUT << "<No Getter>";
+					return;
+				}
 				auto strVal = udm::convert<T, udm::String>(value);
 				Con::COUT << strVal;
 				return;

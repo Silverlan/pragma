@@ -27,6 +27,12 @@ export {
 				std::optional<float> stepSize {};
 			};
 
+			struct DLLNETWORK DynamicRangeMetaData : public TypeMetaData {
+				util::GString minProperty = nullptr;
+				util::GString maxProperty = nullptr;
+				bool maxIsCount = false;
+			};
+
 			struct DLLNETWORK CoordinateTypeMetaData : public TypeMetaData {
 				math::CoordinateSpace space = math::CoordinateSpace::World;
 				util::GString parentProperty = nullptr;
@@ -75,6 +81,12 @@ export {
 			ComponentMemberInfo(const char *name, ents::EntityMemberType type, const ApplyFunction &applyFunc, const GetFunction &getFunc);
 			ComponentMemberInfo(const std::string &name, ents::EntityMemberType type, const ApplyFunction &applyFunc, const GetFunction &getFunc);
 
+			struct Noop {};
+			template<typename TComponent, typename T, Noop>
+			void SetSetterFunction()
+			{
+				setterFunction = nullptr;
+			}
 			template<typename TComponent, typename T, void (*TApply)(const ComponentMemberInfo &, TComponent &, const T &)>
 			void SetSetterFunction()
 			{
@@ -126,6 +138,11 @@ export {
 #endif
 			}
 
+			template<typename TComponent, typename T, Noop>
+			inline void SetGetterFunction()
+			{
+				getterFunction = nullptr;
+			}
 			template<typename TComponent, typename T, void (*TGetter)(const ComponentMemberInfo &, TComponent &, T &)>
 			inline void SetGetterFunction()
 			{
@@ -245,9 +262,24 @@ export {
 			bool HasFlag(ComponentMemberFlags flag) const;
 			void SetFlag(ComponentMemberFlags flag, bool set = true);
 
+			bool Set(const ComponentMemberInfo &info, BaseEntityComponent &component, const void *value) const
+			{
+				if(!setterFunction)
+					return false;
+				setterFunction(info, component, value);
+				return true;
+			}
+			bool Get(const ComponentMemberInfo &info, BaseEntityComponent &component, void *outValue) const
+			{
+				if(!getterFunction)
+					return false;
+				getterFunction(info, component, outValue);
+				return true;
+			}
+			bool HasSetter() const { return setterFunction; }
+			bool HasGetter() const { return getterFunction; }
+
 			ents::EntityMemberType type;
-			ApplyFunction setterFunction = nullptr;
-			GetFunction getterFunction = nullptr;
 			InterpolationFunction interpolationFunction = nullptr;
 			UpdateDependenciesFunction updateDependenciesFunction = nullptr;
 
@@ -260,6 +292,9 @@ export {
 			util::GString m_name = "";
 			size_t m_nameHash = 0;
 			ComponentMemberFlags m_flags = static_cast<ComponentMemberFlags>(0);
+
+			ApplyFunction setterFunction = nullptr;
+			GetFunction getterFunction = nullptr;
 
 			AttributeSpecializationType m_specializationType;
 			std::unique_ptr<std::string> m_customSpecializationType = nullptr;

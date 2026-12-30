@@ -8,7 +8,7 @@ import :scripting.lua.libraries.ents;
 
 //import pragma.scripting.lua;
 
-enum class TypeMetaData : uint32_t { Range = 0, Coordinate, Pose, PoseComponent, Optional, Enabler, Parent, Count };
+enum class TypeMetaData : uint32_t { Range = 0, Coordinate, Pose, PoseComponent, Optional, Enabler, Parent, DynamicRange, Count };
 std::optional<std::type_index> type_meta_data_to_type_index(TypeMetaData eType)
 {
 	switch(eType) {
@@ -26,8 +26,10 @@ std::optional<std::type_index> type_meta_data_to_type_index(TypeMetaData eType)
 		return typeid(pragma::ents::EnablerTypeMetaData);
 	case TypeMetaData::Parent:
 		return typeid(pragma::ents::ParentTypeMetaData);
+	case TypeMetaData::DynamicRange:
+		return typeid(pragma::ents::DynamicRangeMetaData);
 	}
-	static_assert(pragma::math::to_integral(TypeMetaData::Count) == 7, "Update this implementation when adding news types!");
+	static_assert(pragma::math::to_integral(TypeMetaData::Count) == 8, "Update this implementation when adding news types!");
 	return {};
 }
 luabind::object meta_data_type_to_lua_object(lua::State *l, const pragma::ents::TypeMetaData &metaData, TypeMetaData eType)
@@ -47,8 +49,10 @@ luabind::object meta_data_type_to_lua_object(lua::State *l, const pragma::ents::
 		return luabind::object {l, static_cast<const pragma::ents::EnablerTypeMetaData *>(&metaData)};
 	case TypeMetaData::Parent:
 		return luabind::object {l, static_cast<const pragma::ents::ParentTypeMetaData *>(&metaData)};
+	case TypeMetaData::DynamicRange:
+		return luabind::object {l, static_cast<const pragma::ents::DynamicRangeMetaData *>(&metaData)};
 	}
-	static_assert(pragma::math::to_integral(TypeMetaData::Count) == 7, "Update this implementation when adding news types!");
+	static_assert(pragma::math::to_integral(TypeMetaData::Count) == 8, "Update this implementation when adding news types!");
 	return Lua::nil;
 }
 
@@ -364,10 +368,17 @@ void Lua::ents::register_library(lua::State *l)
 	memberInfoDef.add_static_constant("TYPE_META_DATA_OPTIONAL", pragma::math::to_integral(TypeMetaData::Optional));
 	memberInfoDef.add_static_constant("TYPE_META_DATA_ENABLER", pragma::math::to_integral(TypeMetaData::Enabler));
 	memberInfoDef.add_static_constant("TYPE_META_DATA_PARENT", pragma::math::to_integral(TypeMetaData::Parent));
-	static_assert(pragma::math::to_integral(TypeMetaData::Count) == 7, "Update this implementation when adding news types!");
+	memberInfoDef.add_static_constant("TYPE_META_DATA_DYNAMIC_RANGE", pragma::math::to_integral(TypeMetaData::DynamicRange));
+	static_assert(pragma::math::to_integral(TypeMetaData::Count) == 8, "Update this implementation when adding news types!");
 
 	auto typeMetaDataDef = luabind::class_<pragma::ents::TypeMetaData>("TypeMetaData");
 	memberInfoDef.scope[typeMetaDataDef];
+
+	auto dynamicRangeMd = luabind::class_<pragma::ents::DynamicRangeMetaData, pragma::ents::TypeMetaData>("DynamicRangeMetaData");
+	dynamicRangeMd.property("minProperty", +[](lua::State *l, const pragma::ents::DynamicRangeMetaData &metaData) { PushString(l, metaData.minProperty.c_str()); }, +[](lua::State *l, pragma::ents::DynamicRangeMetaData &metaData, const std::string &prop) { metaData.minProperty = prop; });
+	dynamicRangeMd.property("maxProperty", +[](lua::State *l, const pragma::ents::DynamicRangeMetaData &metaData) { PushString(l, metaData.maxProperty.c_str()); }, +[](lua::State *l, pragma::ents::DynamicRangeMetaData &metaData, const std::string &prop) { metaData.maxProperty = prop; });
+	dynamicRangeMd.def_readwrite("maxIsCount", &pragma::ents::DynamicRangeMetaData::maxIsCount);
+	memberInfoDef.scope[dynamicRangeMd];
 
 	auto rangeTypeMetaDataDef = luabind::class_<pragma::ents::RangeTypeMetaData, pragma::ents::TypeMetaData>("RangeTypeMetaData");
 	rangeTypeMetaDataDef.def_readwrite("min", &pragma::ents::RangeTypeMetaData::min);
@@ -408,7 +419,7 @@ void Lua::ents::register_library(lua::State *l)
 	  "targetProperty", +[](lua::State *l, const pragma::ents::EnablerTypeMetaData &metaData) { PushString(l, metaData.targetProperty.c_str()); }, +[](lua::State *l, pragma::ents::EnablerTypeMetaData &metaData, const std::string &prop) { metaData.targetProperty = prop; });
 	memberInfoDef.scope[enablerTypeMetaDataDef];
 
-	static_assert(pragma::math::to_integral(TypeMetaData::Count) == 7, "Update these bindings when adding news types!");
+	static_assert(pragma::math::to_integral(TypeMetaData::Count) == 8, "Update these bindings when adding news types!");
 
 	memberInfoDef.add_static_constant("FLAG_NONE", pragma::math::to_integral(pragma::ComponentMemberFlags::None));
 	memberInfoDef.add_static_constant("FLAG_HIDE_IN_INTERFACE_BIT", pragma::math::to_integral(pragma::ComponentMemberFlags::HideInInterface));
@@ -583,7 +594,7 @@ void Lua::ents::register_library(lua::State *l)
 	  },
 	  const std::string &>(l);
 
-	static_assert(pragma::math::to_integral(TypeMetaData::Count) == 7, "Update this implementation when adding news types!");
+	static_assert(pragma::math::to_integral(TypeMetaData::Count) == 8, "Update this implementation when adding news types!");
 }
 
 Lua::type<pragma::ecs::BaseEntity> Lua::ents::create(lua::State *l, const std::string &classname)

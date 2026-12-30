@@ -83,7 +83,7 @@ endfunction()
 
 function(pr_fetch_prebuilt_binaries base_path base_url version)
     set(options)
-    set(oneValueArgs TOOLSET PRIMARY_DIR)
+    set(oneValueArgs TOOLSET PRIMARY_DIR SHA256)
     set(multiValueArgs)
     cmake_parse_arguments(PARSE_ARGV 3 PA "${options}" "${oneValueArgs}" "${multiValueArgs}")
 
@@ -99,25 +99,50 @@ function(pr_fetch_prebuilt_binaries base_path base_url version)
         set(check_path "${base_path}")
     endif()
 
-    check_content_version("${check_path}" "${version}" "version.json" IS_VALID)
-    if(NOT IS_VALID)
-        # TODO: Ideally all directories that have previously been extracted should be removed
-        clear_content("${check_path}")
-        update_content_version("${check_path}" "${version}" "version.json")
-        
-        if(UNIX)
-            set(platform_name "linux")
-            set(prebuilt_archive_format "tar.gz")
-        else()
-            set(platform_name "windows")
-            set(prebuilt_archive_format "zip")
-        endif()
-
-        set(prebuilt_archive_name "binaries-${platform_name}-x64-${effective_toolset}.${prebuilt_archive_format}")
-        
-        pr_http_extract(
-            "${base_url}/${version}/${prebuilt_archive_name}"
-            "${base_path}"
-        )
+    if(UNIX)
+        set(platform_name "linux")
+        set(prebuilt_archive_format "tar.gz")
+    else()
+        set(platform_name "windows")
+        set(prebuilt_archive_format "zip")
     endif()
+
+    set(prebuilt_archive_name "binaries-${platform_name}-x64-${effective_toolset}.${prebuilt_archive_format}")
+    set(archive_url "${base_url}/${version}/${prebuilt_archive_name}")
+
+    # Register for flatpak
+    if(UNIX)
+        if(PA_SHA256)
+            file(RELATIVE_PATH rel_path "${CMAKE_SOURCE_DIR}" "${base_path}")
+            get_property(_sources GLOBAL PROPERTY PR_FLATPAK_SOURCES)
+            string(APPEND _sources "
+      - type: archive
+        url: ${archive_url}
+        sha256: ${PA_SHA256}
+        strip-components: 0
+        dest: 'pragma/${rel_path}'")
+            set_property(GLOBAL PROPERTY PR_FLATPAK_SOURCES "${_sources}")
+        else()
+            message(WARNING "No SHA256 for '${archive_url}', not adding it to Flatpak sources.")
+        endif()
+    endif()
+
+    check_content_version("${check_path}" "${version}" "version.json" IS_VALID)
+    if(IS_VALID)
+        return()
+    endif()
+
+    if(PRAGMA_DISABLE_BUILD_FETCH)
+        message(FATAL_ERROR
+            "PRAGMA_DISABLE_BUILD_FETCH is set, but the prebuilt binaries in "
+            "'${check_path}' are missing or not version '${version}'.")
+    endif()
+
+    # TODO: Ideally all directories that have previously been extracted should be removed
+    clear_content("${check_path}")
+
+    # Mark as incomplete in case of download failure
+    update_content_version("${check_path}" "incomplete" "version.json")
+    pr_http_extract("${archive_url}" "${base_path}")
+    update_content_version("${check_path}" "${version}" "version.json")
 endfunction()

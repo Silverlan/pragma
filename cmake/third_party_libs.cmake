@@ -66,14 +66,13 @@ function(pr_fetch_third_party_lib)
 endfunction()
 
 function(pr_fetch_third_party_repository IDENTIFIER GIT_URL GIT_SHA)
-    if(NOT PRAGMA_DISABLE_BUILD_FETCH)
+    if(ARGC GREATER 3)
+        set(SOURCE_DIR "${CMAKE_SOURCE_DIR}/${ARGV3}")
+    else()
         set(SOURCE_DIR "${CMAKE_SOURCE_DIR}/third_party_libs/${IDENTIFIER}")
-        if(ARGC GREATER 3)
-            set(SOURCE_DIR "${CMAKE_SOURCE_DIR}/${ARGV3}")
-            set(REL_SOURCE_DIR "${SOURCE_DIR}")
-        else()
-            file(RELATIVE_PATH REL_SOURCE_DIR "${CMAKE_SOURCE_DIR}" "${SOURCE_DIR}")
-        endif()
+    endif()
+    file(RELATIVE_PATH REL_SOURCE_DIR "${CMAKE_SOURCE_DIR}" "${SOURCE_DIR}")
+    if(NOT PRAGMA_DISABLE_BUILD_FETCH)
         FetchContent_Declare(
             ${IDENTIFIER}
             GIT_REPOSITORY ${GIT_URL}
@@ -82,15 +81,14 @@ function(pr_fetch_third_party_repository IDENTIFIER GIT_URL GIT_SHA)
             SOURCE_SUBDIR  "${CMAKE_SOURCE_DIR}/devnull"
         )
         FetchContent_MakeAvailable(${IDENTIFIER})
-
-        get_property(_sources GLOBAL PROPERTY PR_FLATPAK_SOURCES)
-        string(APPEND _sources "
+    endif()
+    get_property(_sources GLOBAL PROPERTY PR_FLATPAK_SOURCES)
+    string(APPEND _sources "
       - type: git
         url: ${GIT_URL}
         commit: ${GIT_SHA}
         dest: 'pragma/${REL_SOURCE_DIR}'")
-        set_property(GLOBAL PROPERTY PR_FLATPAK_SOURCES "${_sources}")
-    endif()
+    set_property(GLOBAL PROPERTY PR_FLATPAK_SOURCES "${_sources}")
 endfunction()
 
 # Disable tests and docs globally

@@ -17,6 +17,31 @@ function(pr_setup_default_project_settings TARGET_NAME)
         target_compile_definitions(${TARGET_NAME} PRIVATE _GLIBCXX_ASSERTIONS)
     endif()
 
+    # Enable additional safety checks
+    if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        add_compile_options(
+            -Werror=dangling
+            -Werror=return-type
+            -Werror=uninitialized
+            -Werror=sometimes-uninitialized
+            -Werror=delete-non-virtual-dtor
+        )
+    elseif(MSVC)
+        add_compile_options(
+            /we4172 # returning address of a local or temporary
+            /we4715 /we4716 # missing return value
+            /we4700 # uninitialized local used
+            /we5205 # deleting abstract class without virtual destructor
+        )
+    elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        add_compile_options(
+            -Werror=return-local-addr
+            -Werror=return-type
+            -Werror=uninitialized
+            -Werror=delete-non-virtual-dtor
+        )
+    endif()
+
     if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
         target_compile_options(${TARGET_NAME} PRIVATE -Wno-c++11-narrowing)
         target_compile_options(${TARGET_NAME} PUBLIC -Wno-missing-template-arg-list-after-template-kw)
@@ -37,7 +62,9 @@ function(pr_setup_default_project_settings TARGET_NAME)
                 -fno-omit-frame-pointer
                 -O0
                 -gsplit-dwarf
+                -fsanitize=address,undefined
             )
+            target_link_options(${TARGET_NAME} PRIVATE -fsanitize=address,undefined)
 
             set_property(TARGET ${TARGET_NAME} PROPERTY INTERPROCEDURAL_OPTIMIZATION OFF)
         endif()

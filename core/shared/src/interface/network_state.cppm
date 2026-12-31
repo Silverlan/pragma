@@ -73,7 +73,7 @@ export namespace pragma {
 		void InitializeLuaModules(lua::State *l);
 		virtual std::shared_ptr<util::Library> InitializeLibrary(std::string library, std::string *err = nullptr, lua::State *l = nullptr);
 		bool UnloadLibrary(const std::string &library);
-		std::shared_ptr<util::Library> LoadLibraryModule(const std::string &lib, const std::vector<std::string> &additionalSearchDirectories = {}, std::string *err = nullptr);
+		static std::shared_ptr<util::Library> LoadLibraryModule(const std::string &lib, const std::vector<std::string> &additionalSearchDirectories = {}, std::string *err = nullptr);
 		std::shared_ptr<util::Library> GetLibraryModule(const std::string &lib) const;
 
 		string::StringMap<unsigned int> &GetConCommandIDs();

@@ -11,6 +11,7 @@ export import pragma.lua;
 export namespace pragma {
 	class BaseEntityComponent;
 	struct DLLNETWORK ComponentEvent {
+		virtual ~ComponentEvent() = default;
 		virtual void PushArguments(lua::State *l) = 0;
 		virtual uint32_t GetReturnCount() { return 0u; }
 		virtual void HandleReturnValues(lua::State *l) {}

@@ -159,7 +159,8 @@ void CRendererComponent::EndRendering() { InvokeEventCallbacks(cRendererComponen
 void CRendererComponent::BeginRendering(const rendering::DrawSceneInfo &drawSceneInfo)
 {
 	const_cast<CSceneComponent *>(drawSceneInfo.scene.get())->UpdateBuffers(drawSceneInfo.commandBuffer);
-	InvokeEventCallbacks(cRendererComponent::EVENT_BEGIN_RENDERING);
+	CEBeginRendering evData {drawSceneInfo};
+	InvokeEventCallbacks(cRendererComponent::EVENT_BEGIN_RENDERING, evData);
 }
 
 ////////////

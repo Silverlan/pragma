@@ -403,7 +403,10 @@ float BaseAnimatedComponent::GetBlendController(unsigned int controller) const
 static Frame *get_frame_from_cycle(animation::Animation &anim, float cycle, uint32_t frameOffset = 0) { return anim.GetFrame(static_cast<uint32_t>((anim.GetFrameCount() - 1) * cycle) + frameOffset).get(); }
 bool BaseAnimatedComponent::GetBlendFramesFromCycle(animation::Animation &anim, float cycle, Frame **outFrameSrc, Frame **outFrameDst, float &outInterpFactor, int32_t frameOffset)
 {
-	auto frameVal = (anim.GetFrameCount() - 1) * cycle;
+	auto numFrames = anim.GetFrameCount();
+	if(numFrames == 0)
+		return false;
+	auto frameVal = (numFrames - 1) * cycle;
 	outInterpFactor = frameVal - static_cast<float>(math::floor(frameVal));
 	*outFrameSrc = anim.GetFrame(math::max(static_cast<int32_t>(frameVal) + frameOffset, 0)).get();
 	if(*outFrameSrc == nullptr)

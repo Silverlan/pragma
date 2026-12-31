@@ -99,6 +99,7 @@ export namespace pragma {
 		void SetConsoleCommandOverride(const std::string &src, const std::string &dst);
 		void ClearConsoleCommandOverride(const std::string &src);
 		void ClearConsoleCommandOverrides();
+		void ClearGameConVars();
 
 		// Game
 		virtual void StartGame(bool singlePlayer);
@@ -180,7 +181,6 @@ export namespace pragma {
 		void InitializeDLLModule(lua::State *l, std::shared_ptr<util::Library> module);
 
 		virtual void InitializeResourceManager();
-		void ClearGameConVars();
 		virtual void implFindSimilarConVars(std::string_view input, std::vector<SimilarCmdInfo> &similarCmds) const override;
 	};
 

@@ -205,6 +205,7 @@ void pragma::Game::OnRemove()
 	auto *state = m_lua->GetState();
 	auto identifier = m_lua->GetIdentifier();
 	GetNetworkState()->ClearConsoleCommandOverrides();
+	GetNetworkState()->ClearGameConVars();
 	GetNetworkState()->TerminateLuaModules(state);
 	BaseLuaBaseEntityComponent::ClearMembers(state);
 	m_surfaceMaterialManager = nullptr; // Has to be destroyed before physics environment!

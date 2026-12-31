@@ -1456,9 +1456,9 @@ static void QuickSort(int* pSortBuffer, int iLeft, int iRight, unsigned int uSee
 	int iL, iR, n, index, iMid, iTmp;
 
 	// Random
-	unsigned int t=uSeed&31;
-	t=(uSeed<<t)|(uSeed>>(32-t));
-	uSeed=uSeed+t+3;
+	unsigned int t = uSeed & 31;
+	t = (uSeed << t) | (uSeed >> ((32 - t) & 31));
+	uSeed = uSeed + t + 3;
 	// Random end
 
 	iL=iLeft; iR=iRight;
@@ -1663,9 +1663,9 @@ static void QuickSortEdges(SEdge * pSortBuffer, int iLeft, int iRight, const int
 	}
 
 	// Random
-	t=uSeed&31;
-	t=(uSeed<<t)|(uSeed>>(32-t));
-	uSeed=uSeed+t+3;
+	t = uSeed & 31;
+	t = (uSeed << t) | (uSeed >> ((32 - t) & 31));
+	uSeed = uSeed + t + 3;
 	// Random end
 
 	iL = iLeft;

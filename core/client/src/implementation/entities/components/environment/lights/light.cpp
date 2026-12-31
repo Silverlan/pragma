@@ -203,10 +203,10 @@ void CLightComponent::DestroyShadowBuffer(bool freeBuffer)
 		return;
 	auto bufIdx = *m_shadowBufferIndex;
 	m_shadowBufferIndex = {};
-	m_shadowBufferData = nullptr;
 	math::remove_flag(m_stateFlags, StateFlags::ShadowBufferDirty);
 	if(freeBuffer)
-		LightDataBufferManager::GetInstance().Free(bufIdx);
+		ShadowDataBufferManager::GetInstance().Free(bufIdx);
+	m_shadowBufferData = nullptr;
 }
 
 bool CLightComponent::ShouldRender() { return true; }

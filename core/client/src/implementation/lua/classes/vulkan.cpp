@@ -628,6 +628,18 @@ static std::optional<std::vector<std::shared_ptr<prosper::IImage>>> create_indiv
 }
 
 void register_vulkan_lua_interface2(Lua::Interface &lua, luabind::module_ &prosperMod); // Registration is split up to avoid compiler errors
+
+template<auto Member, class T, class TClass>
+void def_enum_property(TClass &def, const char *name)
+{
+	def.property(
+	  name, +[](const T &self) { return static_cast<uint32_t>(self.*Member); },
+	  +[](T &self, uint32_t value) {
+		  using E = std::remove_reference_t<decltype(self.*Member)>;
+		  self.*Member = static_cast<E>(value);
+	  });
+}
+
 void pragma::ClientState::RegisterVulkanLuaInterface(Lua::Interface &lua)
 {
 	auto prosperMod = luabind::module_(lua.GetState(), "prosper");
@@ -1128,8 +1140,8 @@ void pragma::ClientState::RegisterVulkanLuaInterface(Lua::Interface &lua)
 
 #if 0
 	auto defShaderStatisticsInfoAMD = luabind::class_<prosper::ShaderStatisticsInfoAMD>("ShaderStatisticsInfoAMD");
-	defShaderStatisticsInfoAMD.def_readwrite("shaderStageMask",reinterpret_cast<uint32_t prosper::ShaderStatisticsInfoAMD::*>(&prosper::ShaderStatisticsInfoAMD::shaderStageMask));
-	defShaderStatisticsInfoAMD.def_readwrite("resourceUsage",reinterpret_cast<uint32_t prosper::ShaderStatisticsInfoAMD::*>(&prosper::ShaderStatisticsInfoAMD::resourceUsage));
+	def_enum_property<&prosper::ShaderStatisticsInfoAMD::shaderStageMask, prosper::ShaderStatisticsInfoAMD>(defShaderStatisticsInfoAMD, "shaderStageMask");
+	def_enum_property<&prosper::ShaderStatisticsInfoAMD::resourceUsage, prosper::ShaderStatisticsInfoAMD>(defShaderStatisticsInfoAMD, "resourceUsage");
 	defShaderStatisticsInfoAMD.def_readwrite("numPhysicalVgprs",&prosper::ShaderStatisticsInfoAMD::numPhysicalVgprs);
 	defShaderStatisticsInfoAMD.def_readwrite("numPhysicalSgprs",&prosper::ShaderStatisticsInfoAMD::numPhysicalSgprs);
 	defShaderStatisticsInfoAMD.def_readwrite("numAvailableVgprs",&prosper::ShaderStatisticsInfoAMD::numAvailableVgprs);
@@ -1151,16 +1163,17 @@ void pragma::ClientState::RegisterVulkanLuaInterface(Lua::Interface &lua)
 	defShaderResourceUsageAMD.def_readwrite("scratchMemUsageInBytes",&prosper::ShaderResourceUsageAMD::scratchMemUsageInBytes);
 	prosperMod[defShaderResourceUsageAMD];
 
-	auto defPipelineColorBlendAttachmentState = luabind::class_<prosper::PipelineColorBlendAttachmentState>("PipelineColorBlendAttachmentState");
+	auto defPipelineColorBlendAttachmentState = luabind::class_<prosper::>("PipelineColorBlendAttachmentState");
 	defPipelineColorBlendAttachmentState.def(luabind::constructor<>());
 	defPipelineColorBlendAttachmentState.def_readwrite("blendEnable",reinterpret_cast<bool prosper::PipelineColorBlendAttachmentState::*>(&prosper::PipelineColorBlendAttachmentState::blendEnable));
-	defPipelineColorBlendAttachmentState.def_readwrite("srcColorBlendFactor",reinterpret_cast<uint32_t prosper::PipelineColorBlendAttachmentState::*>(&prosper::PipelineColorBlendAttachmentState::srcColorBlendFactor));
-	defPipelineColorBlendAttachmentState.def_readwrite("dstColorBlendFactor",reinterpret_cast<uint32_t prosper::PipelineColorBlendAttachmentState::*>(&prosper::PipelineColorBlendAttachmentState::dstColorBlendFactor));
-	defPipelineColorBlendAttachmentState.def_readwrite("colorBlendOp",reinterpret_cast<uint32_t prosper::PipelineColorBlendAttachmentState::*>(&prosper::PipelineColorBlendAttachmentState::colorBlendOp));
-	defPipelineColorBlendAttachmentState.def_readwrite("srcAlphaBlendFactor",reinterpret_cast<uint32_t prosper::PipelineColorBlendAttachmentState::*>(&prosper::PipelineColorBlendAttachmentState::srcAlphaBlendFactor));
-	defPipelineColorBlendAttachmentState.def_readwrite("dstAlphaBlendFactor",reinterpret_cast<uint32_t prosper::PipelineColorBlendAttachmentState::*>(&prosper::PipelineColorBlendAttachmentState::dstAlphaBlendFactor));
-	defPipelineColorBlendAttachmentState.def_readwrite("alphaBlendOp",reinterpret_cast<uint32_t prosper::PipelineColorBlendAttachmentState::*>(&prosper::PipelineColorBlendAttachmentState::alphaBlendOp));
-	defPipelineColorBlendAttachmentState.def_readwrite("colorWriteMask",reinterpret_cast<uint32_t prosper::PipelineColorBlendAttachmentState::*>(&prosper::PipelineColorBlendAttachmentState::colorWriteMask));
+	def_enum_property<&prosper::PipelineColorBlendAttachmentState::srcColorBlendFactor, prosper::PipelineColorBlendAttachmentState>(defPipelineColorBlendAttachmentState, "srcColorBlendFactor");
+
+	def_enum_property<&prosper::PipelineColorBlendAttachmentState::dstColorBlendFactor, prosper::PipelineColorBlendAttachmentState>(defPipelineColorBlendAttachmentState, "dstColorBlendFactor");
+	def_enum_property<&prosper::PipelineColorBlendAttachmentState::colorBlendOp, prosper::PipelineColorBlendAttachmentState>(defPipelineColorBlendAttachmentState, "colorBlendOp");
+	def_enum_property<&prosper::PipelineColorBlendAttachmentState::srcAlphaBlendFactor, prosper::PipelineColorBlendAttachmentState>(defPipelineColorBlendAttachmentState, "srcAlphaBlendFactor");
+	def_enum_property<&prosper::PipelineColorBlendAttachmentState::dstAlphaBlendFactor, prosper::PipelineColorBlendAttachmentState>(defPipelineColorBlendAttachmentState, "dstAlphaBlendFactor");
+	def_enum_property<&prosper::PipelineColorBlendAttachmentState::alphaBlendOp, prosper::PipelineColorBlendAttachmentState>(defPipelineColorBlendAttachmentState, "alphaBlendOp");
+	def_enum_property<&prosper::PipelineColorBlendAttachmentState::colorWriteMask, prosper::PipelineColorBlendAttachmentState>(defPipelineColorBlendAttachmentState, "colorWriteMask");
 	prosperMod[defPipelineColorBlendAttachmentState];
 #endif
 
@@ -1172,10 +1185,10 @@ void pragma::ClientState::RegisterVulkanLuaInterface(Lua::Interface &lua)
 		  bufCreateInfo.debugName = gname;
 	  });
 	defBufferCreateInfo.def_readwrite("size", &prosper::util::BufferCreateInfo::size);
-	defBufferCreateInfo.def_readwrite("queueFamilyMask", reinterpret_cast<uint32_t prosper::util::BufferCreateInfo::*>(&prosper::util::BufferCreateInfo::queueFamilyMask));
-	defBufferCreateInfo.def_readwrite("flags", reinterpret_cast<uint32_t prosper::util::BufferCreateInfo::*>(&prosper::util::BufferCreateInfo::flags));
-	defBufferCreateInfo.def_readwrite("usageFlags", reinterpret_cast<uint32_t prosper::util::BufferCreateInfo::*>(&prosper::util::BufferCreateInfo::usageFlags));
-	defBufferCreateInfo.def_readwrite("memoryFeatures", reinterpret_cast<uint32_t prosper::util::BufferCreateInfo::*>(&prosper::util::BufferCreateInfo::memoryFeatures));
+	def_enum_property<&prosper::util::BufferCreateInfo::queueFamilyMask, prosper::util::BufferCreateInfo>(defBufferCreateInfo, "queueFamilyMask");
+	def_enum_property<&prosper::util::BufferCreateInfo::flags, prosper::util::BufferCreateInfo>(defBufferCreateInfo, "flags");
+	def_enum_property<&prosper::util::BufferCreateInfo::usageFlags, prosper::util::BufferCreateInfo>(defBufferCreateInfo, "usageFlags");
+	def_enum_property<&prosper::util::BufferCreateInfo::memoryFeatures, prosper::util::BufferCreateInfo>(defBufferCreateInfo, "memoryFeatures");
 	defBufferCreateInfo.add_static_constant("FLAG_NONE", math::to_integral(prosper::util::BufferCreateInfo::Flags::None));
 	defBufferCreateInfo.add_static_constant("FLAG_CONCURRENT_SHARING_BIT", math::to_integral(prosper::util::BufferCreateInfo::Flags::ConcurrentSharing));
 	defBufferCreateInfo.add_static_constant("FLAG_DONT_ALLOCATE_MEMORY_BIT", math::to_integral(prosper::util::BufferCreateInfo::Flags::DontAllocateMemory));
@@ -1199,24 +1212,24 @@ void pragma::ClientState::RegisterVulkanLuaInterface(Lua::Interface &lua)
 
 	auto defSamplerCreateInfo = luabind::class_<prosper::util::SamplerCreateInfo>("SamplerCreateInfo");
 	defSamplerCreateInfo.def(luabind::constructor<>());
-	defSamplerCreateInfo.def_readwrite("minFilter", reinterpret_cast<uint32_t prosper::util::SamplerCreateInfo::*>(&prosper::util::SamplerCreateInfo::minFilter));
-	defSamplerCreateInfo.def_readwrite("magFilter", reinterpret_cast<uint32_t prosper::util::SamplerCreateInfo::*>(&prosper::util::SamplerCreateInfo::magFilter));
-	defSamplerCreateInfo.def_readwrite("mipmapMode", reinterpret_cast<uint32_t prosper::util::SamplerCreateInfo::*>(&prosper::util::SamplerCreateInfo::mipmapMode));
-	defSamplerCreateInfo.def_readwrite("addressModeU", reinterpret_cast<uint32_t prosper::util::SamplerCreateInfo::*>(&prosper::util::SamplerCreateInfo::addressModeU));
-	defSamplerCreateInfo.def_readwrite("addressModeV", reinterpret_cast<uint32_t prosper::util::SamplerCreateInfo::*>(&prosper::util::SamplerCreateInfo::addressModeV));
-	defSamplerCreateInfo.def_readwrite("addressModeW", reinterpret_cast<uint32_t prosper::util::SamplerCreateInfo::*>(&prosper::util::SamplerCreateInfo::addressModeW));
+	def_enum_property<&prosper::util::SamplerCreateInfo::minFilter, prosper::util::SamplerCreateInfo>(defSamplerCreateInfo, "minFilter");
+	def_enum_property<&prosper::util::SamplerCreateInfo::magFilter, prosper::util::SamplerCreateInfo>(defSamplerCreateInfo, "magFilter");
+	def_enum_property<&prosper::util::SamplerCreateInfo::mipmapMode, prosper::util::SamplerCreateInfo>(defSamplerCreateInfo, "mipmapMode");
+	def_enum_property<&prosper::util::SamplerCreateInfo::addressModeU, prosper::util::SamplerCreateInfo>(defSamplerCreateInfo, "addressModeU");
+	def_enum_property<&prosper::util::SamplerCreateInfo::addressModeV, prosper::util::SamplerCreateInfo>(defSamplerCreateInfo, "addressModeV");
+	def_enum_property<&prosper::util::SamplerCreateInfo::addressModeW, prosper::util::SamplerCreateInfo>(defSamplerCreateInfo, "addressModeW");
 	defSamplerCreateInfo.def_readwrite("mipLodBias", &prosper::util::SamplerCreateInfo::mipLodBias);
 	defSamplerCreateInfo.def_readwrite("maxAnisotropy", &prosper::util::SamplerCreateInfo::maxAnisotropy);
 	defSamplerCreateInfo.def_readwrite("compareEnable", &prosper::util::SamplerCreateInfo::compareEnable);
-	defSamplerCreateInfo.def_readwrite("compareOp", reinterpret_cast<uint32_t prosper::util::SamplerCreateInfo::*>(&prosper::util::SamplerCreateInfo::compareOp));
+	def_enum_property<&prosper::util::SamplerCreateInfo::compareOp, prosper::util::SamplerCreateInfo>(defSamplerCreateInfo, "compareOp");
 	defSamplerCreateInfo.def_readwrite("minLod", &prosper::util::SamplerCreateInfo::minLod);
 	defSamplerCreateInfo.def_readwrite("maxLod", &prosper::util::SamplerCreateInfo::maxLod);
-	defSamplerCreateInfo.def_readwrite("borderColor", reinterpret_cast<uint32_t prosper::util::SamplerCreateInfo::*>(&prosper::util::SamplerCreateInfo::borderColor));
+	def_enum_property<&prosper::util::SamplerCreateInfo::borderColor, prosper::util::SamplerCreateInfo>(defSamplerCreateInfo, "borderColor");
 	// defSamplerCreateInfo.def_readwrite("useUnnormalizedCoordinates",&prosper::util::SamplerCreateInfo::useUnnormalizedCoordinates);
 	prosperMod[defSamplerCreateInfo];
 
 	auto defTextureCreateInfo = luabind::class_<prosper::util::TextureCreateInfo>("TextureCreateInfo");
-	defTextureCreateInfo.def_readwrite("flags", reinterpret_cast<uint32_t prosper::util::TextureCreateInfo::*>(&prosper::util::TextureCreateInfo::flags));
+	def_enum_property<&prosper::util::TextureCreateInfo::flags, prosper::util::TextureCreateInfo>(defTextureCreateInfo, "flags");
 	defTextureCreateInfo.def_readwrite("sampler", &prosper::util::TextureCreateInfo::sampler);
 	defTextureCreateInfo.def_readwrite("imageView", &prosper::util::TextureCreateInfo::imageView);
 	defTextureCreateInfo.add_static_constant("FLAG_NONE", math::to_integral(prosper::util::TextureCreateInfo::Flags::None));
@@ -1236,18 +1249,18 @@ void pragma::ClientState::RegisterVulkanLuaInterface(Lua::Interface &lua)
 		  auto gname = util::register_global_string(name);
 		  imgCreateInfo.debugName = gname;
 	  });
-	defImageCreateInfo.def_readwrite("type", reinterpret_cast<uint32_t prosper::util::ImageCreateInfo::*>(&prosper::util::ImageCreateInfo::type));
+	def_enum_property<&prosper::util::ImageCreateInfo::type, prosper::util::ImageCreateInfo>(defImageCreateInfo, "type");
 	defImageCreateInfo.def_readwrite("width", &prosper::util::ImageCreateInfo::width);
 	defImageCreateInfo.def_readwrite("height", &prosper::util::ImageCreateInfo::height);
-	defImageCreateInfo.def_readwrite("format", reinterpret_cast<uint32_t prosper::util::ImageCreateInfo::*>(&prosper::util::ImageCreateInfo::format));
+	def_enum_property<&prosper::util::ImageCreateInfo::format, prosper::util::ImageCreateInfo>(defImageCreateInfo, "format");
 	defImageCreateInfo.def_readwrite("layers", &prosper::util::ImageCreateInfo::layers);
-	defImageCreateInfo.def_readwrite("usageFlags", reinterpret_cast<uint32_t prosper::util::ImageCreateInfo::*>(&prosper::util::ImageCreateInfo::usage));
-	defImageCreateInfo.def_readwrite("samples", reinterpret_cast<uint32_t prosper::util::ImageCreateInfo::*>(&prosper::util::ImageCreateInfo::samples));
-	defImageCreateInfo.def_readwrite("tiling", reinterpret_cast<uint32_t prosper::util::ImageCreateInfo::*>(&prosper::util::ImageCreateInfo::tiling));
-	defImageCreateInfo.def_readwrite("postCreateLayout", reinterpret_cast<uint32_t prosper::util::ImageCreateInfo::*>(&prosper::util::ImageCreateInfo::postCreateLayout));
-	defImageCreateInfo.def_readwrite("flags", reinterpret_cast<uint32_t prosper::util::ImageCreateInfo::*>(&prosper::util::ImageCreateInfo::flags));
-	defImageCreateInfo.def_readwrite("queueFamilyMask", reinterpret_cast<uint32_t prosper::util::ImageCreateInfo::*>(&prosper::util::ImageCreateInfo::queueFamilyMask));
-	defImageCreateInfo.def_readwrite("memoryFeatures", reinterpret_cast<uint32_t prosper::util::ImageCreateInfo::*>(&prosper::util::ImageCreateInfo::memoryFeatures));
+	def_enum_property<&prosper::util::ImageCreateInfo::usage, prosper::util::ImageCreateInfo>(defImageCreateInfo, "usageFlags");
+	def_enum_property<&prosper::util::ImageCreateInfo::samples, prosper::util::ImageCreateInfo>(defImageCreateInfo, "samples");
+	def_enum_property<&prosper::util::ImageCreateInfo::tiling, prosper::util::ImageCreateInfo>(defImageCreateInfo, "tiling");
+	def_enum_property<&prosper::util::ImageCreateInfo::postCreateLayout, prosper::util::ImageCreateInfo>(defImageCreateInfo, "postCreateLayout");
+	def_enum_property<&prosper::util::ImageCreateInfo::flags, prosper::util::ImageCreateInfo>(defImageCreateInfo, "flags");
+	def_enum_property<&prosper::util::ImageCreateInfo::queueFamilyMask, prosper::util::ImageCreateInfo>(defImageCreateInfo, "queueFamilyMask");
+	def_enum_property<&prosper::util::ImageCreateInfo::memoryFeatures, prosper::util::ImageCreateInfo>(defImageCreateInfo, "memoryFeatures");
 	defImageCreateInfo.add_static_constant("FLAG_NONE", math::to_integral(prosper::util::ImageCreateInfo::Flags::None));
 	defImageCreateInfo.add_static_constant("FLAG_CUBEMAP_BIT", math::to_integral(prosper::util::ImageCreateInfo::Flags::Cubemap));
 	defImageCreateInfo.add_static_constant("FLAG_CONCURRENT_SHARING_BIT", math::to_integral(prosper::util::ImageCreateInfo::Flags::ConcurrentSharing));
@@ -1272,11 +1285,11 @@ void pragma::ClientState::RegisterVulkanLuaInterface(Lua::Interface &lua)
 	defImageViewCreateInfo.def_readwrite("levelCount", &prosper::util::ImageViewCreateInfo::levelCount);
 	defImageViewCreateInfo.def_readwrite("baseMipmap", &prosper::util::ImageViewCreateInfo::baseMipmap);
 	defImageViewCreateInfo.def_readwrite("mipmapLevels", &prosper::util::ImageViewCreateInfo::mipmapLevels);
-	defImageViewCreateInfo.def_readwrite("format", reinterpret_cast<uint32_t prosper::util::ImageViewCreateInfo::*>(&prosper::util::ImageViewCreateInfo::format));
-	defImageViewCreateInfo.def_readwrite("swizzleRed", reinterpret_cast<uint32_t prosper::util::ImageViewCreateInfo::*>(&prosper::util::ImageViewCreateInfo::swizzleRed));
-	defImageViewCreateInfo.def_readwrite("swizzleGreen", reinterpret_cast<uint32_t prosper::util::ImageViewCreateInfo::*>(&prosper::util::ImageViewCreateInfo::swizzleGreen));
-	defImageViewCreateInfo.def_readwrite("swizzleBlue", reinterpret_cast<uint32_t prosper::util::ImageViewCreateInfo::*>(&prosper::util::ImageViewCreateInfo::swizzleBlue));
-	defImageViewCreateInfo.def_readwrite("swizzleAlpha", reinterpret_cast<uint32_t prosper::util::ImageViewCreateInfo::*>(&prosper::util::ImageViewCreateInfo::swizzleAlpha));
+	def_enum_property<&prosper::util::ImageViewCreateInfo::format, prosper::util::ImageViewCreateInfo>(defImageViewCreateInfo, "format");
+	def_enum_property<&prosper::util::ImageViewCreateInfo::swizzleRed, prosper::util::ImageViewCreateInfo>(defImageViewCreateInfo, "swizzleRed");
+	def_enum_property<&prosper::util::ImageViewCreateInfo::swizzleGreen, prosper::util::ImageViewCreateInfo>(defImageViewCreateInfo, "swizzleGreen");
+	def_enum_property<&prosper::util::ImageViewCreateInfo::swizzleBlue, prosper::util::ImageViewCreateInfo>(defImageViewCreateInfo, "swizzleBlue");
+	def_enum_property<&prosper::util::ImageViewCreateInfo::swizzleAlpha, prosper::util::ImageViewCreateInfo>(defImageViewCreateInfo, "swizzleAlpha");
 	prosperMod[defImageViewCreateInfo];
 
 	auto defRenderPassCreateInfo = luabind::class_<prosper::util::RenderPassCreateInfo>("RenderPassCreateInfo");
@@ -1321,7 +1334,7 @@ void pragma::ClientState::RegisterVulkanLuaInterface(Lua::Interface &lua)
 
 	auto defImageSubresourceLayers = luabind::class_<prosper::util::ImageSubresourceLayers>("ImageSubresourceLayers");
 	defImageSubresourceLayers.def(luabind::constructor<>());
-	defImageSubresourceLayers.def_readwrite("aspectMask", reinterpret_cast<std::underlying_type_t<decltype(prosper::util::ImageSubresourceLayers::aspectMask)> prosper::util::ImageSubresourceLayers::*>(&prosper::util::ImageSubresourceLayers::aspectMask));
+	def_enum_property<&prosper::util::ImageSubresourceLayers::aspectMask, prosper::util::ImageSubresourceLayers>(defImageSubresourceLayers, "aspectMask");
 	defImageSubresourceLayers.def_readwrite("mipLevel", &prosper::util::ImageSubresourceLayers::mipLevel);
 	defImageSubresourceLayers.def_readwrite("baseArrayLayer", &prosper::util::ImageSubresourceLayers::baseArrayLayer);
 	defImageSubresourceLayers.def_readwrite("layerCount", &prosper::util::ImageSubresourceLayers::layerCount);
@@ -1374,8 +1387,9 @@ void pragma::ClientState::RegisterVulkanLuaInterface(Lua::Interface &lua)
 	defCopyInfo.def_readwrite("dstSubresource", &prosper::util::CopyInfo::dstSubresource);
 	defCopyInfo.def_readwrite("srcOffset", reinterpret_cast<Vector3i prosper::util::CopyInfo::*>(&prosper::util::CopyInfo::srcOffset));
 	defCopyInfo.def_readwrite("dstOffset", reinterpret_cast<Vector3i prosper::util::CopyInfo::*>(&prosper::util::CopyInfo::dstOffset));
-	defCopyInfo.def_readwrite("srcImageLayout", reinterpret_cast<uint32_t prosper::util::CopyInfo::*>(&prosper::util::CopyInfo::srcImageLayout));
-	defCopyInfo.def_readwrite("dstImageLayout", reinterpret_cast<uint32_t prosper::util::CopyInfo::*>(&prosper::util::CopyInfo::dstImageLayout));
+	static_assert(sizeof(Vector3i) == sizeof(prosper::Offset3D));
+	def_enum_property<&prosper::util::CopyInfo::srcImageLayout, prosper::util::CopyInfo>(defCopyInfo, "srcImageLayout");
+	def_enum_property<&prosper::util::CopyInfo::dstImageLayout, prosper::util::CopyInfo>(defCopyInfo, "dstImageLayout");
 	prosperMod[defCopyInfo];
 
 	auto defBufferCopyInfo = luabind::class_<prosper::util::BufferCopy>("BufferCopyInfo");
@@ -1399,14 +1413,14 @@ void pragma::ClientState::RegisterVulkanLuaInterface(Lua::Interface &lua)
 	defBufferImageCopyInfo.def_readwrite("mipLevel", &prosper::util::BufferImageCopyInfo::mipLevel);
 	defBufferImageCopyInfo.def_readwrite("baseArrayLayer", &prosper::util::BufferImageCopyInfo::baseArrayLayer);
 	defBufferImageCopyInfo.def_readwrite("layerCount", &prosper::util::BufferImageCopyInfo::layerCount);
-	defBufferImageCopyInfo.def_readwrite("aspectMask", reinterpret_cast<uint32_t prosper::util::BufferImageCopyInfo::*>(&prosper::util::BufferImageCopyInfo::aspectMask));
-	defBufferImageCopyInfo.def_readwrite("dstImageLayout", reinterpret_cast<uint32_t prosper::util::BufferImageCopyInfo::*>(&prosper::util::BufferImageCopyInfo::dstImageLayout));
+	def_enum_property<&prosper::util::BufferImageCopyInfo::aspectMask, prosper::util::BufferImageCopyInfo>(defBufferImageCopyInfo, "aspectMask");
+	def_enum_property<&prosper::util::BufferImageCopyInfo::dstImageLayout, prosper::util::BufferImageCopyInfo>(defBufferImageCopyInfo, "dstImageLayout");
 	prosperMod[defBufferImageCopyInfo];
 
 	auto defPipelineBarrierInfo = luabind::class_<prosper::util::PipelineBarrierInfo>("PipelineBarrierInfo");
 	defPipelineBarrierInfo.def(luabind::constructor<>());
-	defPipelineBarrierInfo.def_readwrite("srcStageMask", reinterpret_cast<uint32_t prosper::util::PipelineBarrierInfo::*>(&prosper::util::PipelineBarrierInfo::srcStageMask));
-	defPipelineBarrierInfo.def_readwrite("dstStageMask", reinterpret_cast<uint32_t prosper::util::PipelineBarrierInfo::*>(&prosper::util::PipelineBarrierInfo::dstStageMask));
+	def_enum_property<&prosper::util::PipelineBarrierInfo::srcStageMask, prosper::util::PipelineBarrierInfo>(defPipelineBarrierInfo, "srcStageMask");
+	def_enum_property<&prosper::util::PipelineBarrierInfo::dstStageMask, prosper::util::PipelineBarrierInfo>(defPipelineBarrierInfo, "dstStageMask");
 	//defPipelineBarrierInfo.def_readwrite("bufferBarriers",&prosper::util::PipelineBarrierInfo::bufferBarriers); // prosper TODO
 	//defPipelineBarrierInfo.def_readwrite("imageBarriers",&prosper::util::PipelineBarrierInfo::imageBarriers); // prosper TODO
 	prosperMod[defPipelineBarrierInfo];

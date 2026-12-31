@@ -35,7 +35,7 @@ pr_fetch_external_lib("datasystem"              "https://github.com/Silverlan/da
 pr_fetch_external_lib("iglfw"                   "https://github.com/Silverlan/iglfw"                  "3440468abcd744a768a960d35b845a29c945e170")
 pr_fetch_external_lib("luasystem"               "https://github.com/Silverlan/luasystem"              "a2a64cc780a73bad377750c6873dab6dbfe4584f")
 pr_fetch_external_lib("materialsystem"          "https://github.com/Silverlan/materialsystem"         "90e67a063bee942d110eeae92ea175c1595ee0d5")
-pr_fetch_external_lib("mathutil"                "https://github.com/Silverlan/mathutil"               "f7efe2a7e15c2e2480c5d5a9f8d267e1ca20d085")
+pr_fetch_external_lib("mathutil"                "https://github.com/Silverlan/mathutil"               "45d1dafdc6b0884c8bea92bf8cc61d78c8882319")
 pr_fetch_external_lib("networkmanager"          "https://github.com/Silverlan/networkmanager"         "307e83426280669624ee25f8e3058af96e4e0db3")
 pr_fetch_external_lib("oskit"                   "https://github.com/Silverlan/oskit"                  "897e250eff19d640db31535758f8737a306056ac")
 pr_fetch_external_lib("panima"                  "https://github.com/Silverlan/panima"                 "78d454726fdd3aca3512fb52844af11fe33f11cf")

@@ -60,6 +60,7 @@ export namespace pragma::console {
 		uint32_t m_ID;
 		ConVarFlags m_flags;
 	  public:
+		virtual ~ConConf() = default;
 		const std::string &GetHelpText() const;
 		const std::string &GetUsageHelp() const;
 		ConType GetType() const;

@@ -26,6 +26,7 @@ function(pr_setup_default_project_settings TARGET_NAME)
             -Werror=sometimes-uninitialized
             -Werror=delete-non-virtual-dtor
         )
+        add_compile_options(-Wnon-virtual-dtor)
     elseif(MSVC)
         add_compile_options(
             /we4172 # returning address of a local or temporary

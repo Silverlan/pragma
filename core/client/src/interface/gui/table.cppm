@@ -41,7 +41,7 @@ export namespace pragma::gui::types {
 		enum class SelectableMode : uint8_t { None = 0u, Single, Multi };
 
 		WITable();
-		~WITable() override;
+		void OnRemove() override;
 		void Initialize() override;
 		void SetColumnWidth(unsigned int col, int width);
 		virtual WITableRow *AddRow();
@@ -75,6 +75,7 @@ export namespace pragma::gui::types {
 			bool ascending;
 			unsigned int column;
 		};
+		void ClearSortableState();
 		std::unordered_map<unsigned int, int> m_columnWidths;
 		SelectableMode m_selectableMode = SelectableMode::None;
 		bool m_bSortable;

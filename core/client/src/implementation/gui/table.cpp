@@ -154,6 +154,18 @@ void pragma::gui::types::WITable::OnHeaderCellPressed(WITableCell *cell)
 	}
 }
 
+void pragma::gui::types::WITable::ClearSortableState()
+{
+	std::vector<CallbackHandle>::iterator it;
+	for(it = m_sortCallbacks.begin(); it != m_sortCallbacks.end(); it++) {
+		CallbackHandle &hCallback = *it;
+		if(hCallback.IsValid())
+			hCallback.Remove();
+	}
+	if(m_hSortArrow.IsValid())
+		m_hSortArrow->Remove();
+}
+
 void pragma::gui::types::WITable::SetSortable(bool b)
 {
 	if(b == m_bSortable)
@@ -165,14 +177,7 @@ void pragma::gui::types::WITable::SetSortable(bool b)
 	util::ScopeGuard sg {[this]() { RefreshSkin(); }};
 	m_bSortable = b;
 	if(b == false) {
-		std::vector<CallbackHandle>::iterator it;
-		for(it = m_sortCallbacks.begin(); it != m_sortCallbacks.end(); it++) {
-			CallbackHandle &hCallback = *it;
-			if(hCallback.IsValid())
-				hCallback.Remove();
-		}
-		if(m_hSortArrow.IsValid())
-			m_hSortArrow->Remove();
+		ClearSortableState();
 		WITableRow *row = GetHeaderRow();
 		if(row == nullptr)
 			return;
@@ -574,7 +579,7 @@ pragma::gui::types::WITableRow::WITableRow() : WIContainer(), m_bSelected(false)
 
 	AddStyleClass("table__row");
 }
-pragma::gui::types::WITableRow::~WITableRow() {}
+void pragma::gui::types::WITableRow::OnRemove() { ClearSortableState(); }
 void pragma::gui::types::WITableRow::OnChildAdded(WIBase *child)
 {
 	WIBase::OnChildAdded(child);

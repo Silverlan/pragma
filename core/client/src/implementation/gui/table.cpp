@@ -31,7 +31,7 @@ bool pragma::gui::types::WITable::SortData::operator()(const WIHandle &a, const 
 
 pragma::gui::types::WITable::WITable() : WIContainer(), m_bSortAsc(true), m_sortColumn(CUInt32(-1)), m_bSortable(false), m_bScrollable(false) { RegisterCallback<void, WITableRow *>("OnRowCreated"); }
 
-pragma::gui::types::WITable::~WITable() { SetSortable(false); }
+pragma::gui::types::WITable::~WITable() {}
 
 void pragma::gui::types::WITable::OnSizeChanged(const Vector2i &oldSize, ChangeSource changeSource) { UpdateTableBounds(); }
 

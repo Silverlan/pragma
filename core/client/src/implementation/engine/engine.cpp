@@ -330,6 +330,7 @@ void pragma::CEngine::Input(int key, platform::KeyState inputState, platform::Ke
 void pragma::CEngine::Input(int key, platform::KeyState state, platform::Modifier mods, float magnitude) { Input(key, state, state, mods, magnitude); }
 void pragma::CEngine::MouseInput(prosper::Window &window, platform::MouseButton button, platform::KeyState state, platform::Modifier mods)
 {
+	spdlog::debug("MouseInput: Button {}, State {}, Mods {}", magic_enum::enum_name(button), magic_enum::enum_name(state), magic_enum::enum_flags_name(mods));
 	auto handled = false;
 	if(CallCallbacksWithOptionalReturn<bool, std::reference_wrapper<prosper::Window>, platform::MouseButton, platform::KeyState, platform::Modifier>("OnMouseInput", handled, window, button, state, mods) == CallbackReturnType::HasReturnValue && handled == true)
 		return;
@@ -452,6 +453,7 @@ bool pragma::CEngine::GetInputButtonState(float axisInput, platform::Modifier mo
 }
 void pragma::CEngine::KeyboardInput(prosper::Window &window, platform::Key key, int scanCode, platform::KeyState state, platform::Modifier mods, float magnitude)
 {
+	spdlog::debug("KeyboardInput: Key {}, ScanCode {}, State {}, Modifier {}, Magnitude {}", magic_enum::enum_name(key), scanCode, magic_enum::enum_name(state), magic_enum::enum_flags_name(mods), magnitude);
 	auto handled = false;
 	if(CallCallbacksWithOptionalReturn<bool, std::reference_wrapper<prosper::Window>, platform::Key, int, platform::KeyState, platform::Modifier, float>("OnKeyboardInput", handled, window, key, scanCode, state, mods, magnitude) == CallbackReturnType::HasReturnValue && handled == true)
 		return;
@@ -488,6 +490,7 @@ void pragma::CEngine::KeyboardInput(prosper::Window &window, platform::Key key, 
 }
 void pragma::CEngine::CharInput(prosper::Window &window, unsigned int c)
 {
+	spdlog::debug("CharInput: {}", c);
 	auto handled = false;
 	if(CallCallbacksWithOptionalReturn<bool, std::reference_wrapper<prosper::Window>, unsigned int>("OnCharInput", handled, window, c) == CallbackReturnType::HasReturnValue && handled == true)
 		return;
@@ -501,6 +504,7 @@ void pragma::CEngine::CharInput(prosper::Window &window, unsigned int c)
 }
 void pragma::CEngine::ScrollInput(prosper::Window &window, Vector2 offset)
 {
+	spdlog::debug("ScrollInput: {}, {}", offset.x, offset.y);
 	auto handled = false;
 	if(CallCallbacksWithOptionalReturn<bool, std::reference_wrapper<prosper::Window>, Vector2>("OnScrollInput", handled, window, offset) == CallbackReturnType::HasReturnValue && handled == true)
 		return;

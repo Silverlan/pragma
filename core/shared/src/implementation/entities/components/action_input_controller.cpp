@@ -52,6 +52,7 @@ void ActionInputControllerComponent::SetActionInput(Action action, bool b, float
 	SetActionInputAxisMagnitude(action, (b == true) ? magnitude : 0.f);
 	if(((m_rawInputs & action) != Action::None) == b)
 		return;
+	LogDebug("Setting raw input state for action {} to {}", magic_enum::enum_name(action), b ? "enabled" : "disabled");
 	if(b == false)
 		m_rawInputs &= ~action;
 	else
@@ -70,6 +71,7 @@ void ActionInputControllerComponent::SetActionInput(Action action, bool b, float
 	}
 	if(b == false) {
 		if(GetActionInput(action) == true) {
+			LogDebug("Disabling action input {}", magic_enum::enum_name(action));
 			m_actionInputs &= ~action;
 			InvokeEventCallbacks(actionInputControllerComponent::EVENT_ON_ACTION_INPUT_CHANGED, CEOnActionInputChanged {action, b});
 		}
@@ -77,6 +79,7 @@ void ActionInputControllerComponent::SetActionInput(Action action, bool b, float
 	}
 	if(GetActionInput(action))
 		return;
+	LogDebug("Enabling action input {}", magic_enum::enum_name(action));
 	m_actionInputs |= action;
 	InvokeEventCallbacks(actionInputControllerComponent::EVENT_ON_ACTION_INPUT_CHANGED, CEOnActionInputChanged {action, b});
 }

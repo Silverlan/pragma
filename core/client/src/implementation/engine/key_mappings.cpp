@@ -33,13 +33,17 @@ void pragma::CEngine::UpdateDirtyInputBindings()
 	if(!math::is_flag_set(m_stateFlags, StateFlags::InputBindingsDirty))
 		return;
 	math::set_flag(m_stateFlags, StateFlags::InputBindingsDirty, false);
+	spdlog::debug("Updating dirty input bindings...");
 	auto &keybinds = m_coreInputBindingLayer->GetKeyMappings();
 	keybinds.clear();
 	for(auto &layer : m_inputBindingLayers) {
 		if(!layer->enabled)
 			continue;
-		for(auto &pair : layer->GetKeyMappings())
+		spdlog::debug("Enabling binding layer {}...", layer->identifier);
+		for(auto &pair : layer->GetKeyMappings()) {
+			spdlog::debug("Activating keybind {} = {}", pair.first, pair.second.GetBind());
 			keybinds[pair.first] = pair.second;
+		}
 	}
 }
 
